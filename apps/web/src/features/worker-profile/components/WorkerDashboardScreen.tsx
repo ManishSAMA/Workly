@@ -18,11 +18,12 @@ import { OffersPanel } from "@/features/offers";
 import { ApiError } from "@/lib/api/errors";
 import { api } from "@/lib/api/marketplace";
 import { Link } from "@/i18n/navigation";
-import { humanize } from "@/lib/utils";
+import { useLabels } from "@/lib/i18n/useLabels";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export function WorkerDashboardScreen() {
   const t = useTranslations("workerDashboard");
+  const L = useLabels();
   const profile = useQuery({
     queryKey: ["worker-profile"],
     queryFn: () => api.workerProfile().catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e))),
@@ -33,9 +34,9 @@ export function WorkerDashboardScreen() {
   if (profile.isSuccess && !p) {
     return (
       <EmptyState
-        title="Create your worker profile"
-        body="Add your trade, skills and area so hirers near you can find you."
-        action={<Link href="/worker/profile"><Button>Create profile</Button></Link>}
+        title={t("createTitle")}
+        body={t("createBody")}
+        action={<Link href="/worker/profile"><Button>{t("createCta")}</Button></Link>}
       />
     );
   }
@@ -50,8 +51,8 @@ export function WorkerDashboardScreen() {
   }
   const stats = [
     { label: t("rating"), value: p?.reputation?.smoothed_score ?? 4, format: (n: number) => n.toFixed(2) },
-    { label: "Reviews", value: p?.reputation?.review_count ?? 0 },
-    { label: "Jobs done", value: p?.reputation?.completed_assignments ?? 0 },
+    { label: t("reviews"), value: p?.reputation?.review_count ?? 0 },
+    { label: t("jobsDone"), value: p?.reputation?.completed_assignments ?? 0 },
   ];
   return (
     <div className="space-y-8">
@@ -69,7 +70,7 @@ export function WorkerDashboardScreen() {
               <Pulse /> {t("availableNow")}
             </span>
           ) : (
-            <Link href="/worker/profile" className="inline-flex min-h-touch items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">Go available now →</Link>
+            <Link href="/worker/profile" className="inline-flex min-h-touch items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">{t("goAvailable")}</Link>
           )}
         </div>
       </FadeIn>
@@ -102,10 +103,10 @@ export function WorkerDashboardScreen() {
                 job={{
                   id: j.position_id,
                   title: j.title,
-                  trade: humanize(j.trade_code),
+                  trade: j.trade_label ?? L.status(j.trade_code),
                   locality: j.locality_name,
                   payPaise: j.pay_paise,
-                  unit: j.pay_unit === "MONTH" ? "month" : j.pay_unit === "DAY" ? "day" : "job",
+                  unit: L.unit(j.pay_unit),
                   distanceKm: Number(j.distance_km),
                 }}
               />

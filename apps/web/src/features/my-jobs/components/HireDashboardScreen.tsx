@@ -3,5 +3,5 @@
 import { MyJobsScreen } from "./MyJobsScreen";
 
 export function HireDashboardScreen() {
-  return <MyJobsScreen title="Hire workers" />;
+  return <MyJobsScreen hire />;
 }

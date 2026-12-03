@@ -54,6 +54,38 @@ export const api = {
 
   notifications: () => apiFetch<Items>("/notifications"),
   readAll: () => apiFetch<void>("/notifications/read-all", { method: "POST" }),
+
+  demandProfile: () => apiFetch<Row>("/demand/profile"),
+  saveDemandProfile: (body: Row) => apiFetch<Row>("/demand/profile", { method: "PUT", body }),
+
+  consents: () => apiFetch<{ items: Row[]; pending: string[] }>("/privacy/consents"),
+  grantConsent: (purpose: string) =>
+    apiFetch<{ items: Row[]; pending: string[] }>("/privacy/consents", { method: "POST", body: { purpose } }),
+
+  verifications: () => apiFetch<Items>("/me/verifications"),
+  startVerification: (kind: string, note: string) =>
+    apiFetch<Row>(`/verification/${kind}/start`, { method: "POST", body: { consent: true, note: note || null } }),
+};
+
+/** Admin console calls (API §22). Every write needs a reason; the server writes the audit log. */
+export const adminApi = {
+  me: () => apiFetch<{ user_id: string; roles: string[] }>("/admin/me"),
+  overview: () => apiFetch<Row>("/admin/metrics/overview"),
+  users: (q: string, status: string) =>
+    apiFetch<Items>(`/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}) })}`),
+  user: (id: string) => apiFetch<Row>(`/admin/users/${id}`),
+  setSuspended: (id: string, suspend: boolean, reason: string) =>
+    apiFetch<Row>(`/admin/users/${id}/${suspend ? "suspend" : "reinstate"}`, { method: "POST", body: { reason } }),
+  verificationQueue: (status: string) => apiFetch<Items>(`/admin/verification?status=${status}`),
+  decide: (id: string, decision: "VERIFIED" | "REJECTED", reason: string) =>
+    apiFetch<Row>(`/admin/verification/${id}/decide`, { method: "POST", body: { decision, reason } }),
+  jobs: (status: string) => apiFetch<Items>(`/admin/jobs${status ? `?status=${status}` : ""}`),
+  audit: () => apiFetch<Items>("/admin/audit"),
+  roles: () => apiFetch<Items>("/admin/roles"),
+  grantRole: (user_id: string, role: string, reason: string) =>
+    apiFetch<Row>("/admin/roles", { method: "POST", body: { user_id, role, reason } }),
+  revokeRole: (id: string, reason: string) =>
+    apiFetch<Row>(`/admin/roles/${id}/revoke`, { method: "POST", body: { reason } }),
 };
 
 /** Upload one picture (multipart). apiFetch only sends JSON, so this one call uses fetch directly. */
@@ -70,10 +102,4 @@ export async function uploadPhoto(file: File, kind: "PROFILE_PHOTO" | "PORTFOLIO
   });
   if (!res.ok) throw await ApiError.fromResponse(res);
   return res.json();
-}
-
-/** One readable line for an error, for the simple MVP screens. */
-export function errorText(e: unknown): string {
-  if (e instanceof ApiError) return `${e.code.replaceAll("_", " ").toLowerCase()} (${e.status})`;
-  return "Something went wrong. Please try again.";
 }

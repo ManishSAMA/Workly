@@ -14,28 +14,31 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDistanceKm } from "@/lib/format/distance";
 import { formatPaise } from "@/lib/format/money";
-import { api, errorText } from "@/lib/api/marketplace";
-import { humanize } from "@/lib/utils";
+import { api } from "@/lib/api/marketplace";
+import { useTranslations } from "next-intl";
+import { useLabels } from "@/lib/i18n/useLabels";
 
 export function JobFeedScreen() {
   const qc = useQueryClient();
+  const t = useTranslations("jobFeed");
+  const L = useLabels();
   const [note, setNote] = useState("");
   const feed = useQuery({ queryKey: ["job-feed"], queryFn: api.jobFeed });
   const apply = useMutation({
     mutationFn: api.apply,
     onSuccess: () => {
-      setNote("Applied. The hirer will see your application ranked by match score.");
+      setNote(t("applied"));
       qc.invalidateQueries({ queryKey: ["job-feed"] });
     },
-    onError: (e) => setNote(errorText(e)),
+    onError: (e) => setNote(L.error(e)),
   });
   const items = feed.data?.items ?? [];
   return (
     <section className="space-y-6">
-      <ScreenHeader title="Find jobs" description="Open jobs near you in your trades, nearest first." />
+      <ScreenHeader title={t("title")} description={t("description")} />
       {note ? <p role="status" className="text-sm text-muted">{note}</p> : null}
       {feed.isSuccess && items.length === 0 ? (
-        <EmptyState title="No jobs nearby right now" body="Publish your profile and check again later." />
+        <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
       ) : (
         <StaggerList
           items={items}
@@ -45,20 +48,20 @@ export function JobFeedScreen() {
             <Card className="flex h-full flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-semibold">{j.title}</h3>
-                <Badge tone="brand">{j.demand_type === "PROJECT" ? "Project" : "Job"}</Badge>
+                <Badge tone="brand">{j.demand_type === "PROJECT" ? L.status("PROJECT") : t("job")}</Badge>
               </div>
               <p className="text-sm text-muted">
-                {j.locality_name} · {formatDistanceKm(Number(j.distance_km))} · {j.openings - j.filled_count} opening(s)
+                {j.locality_name} · {formatDistanceKm(Number(j.distance_km))} · {t("openings", { count: j.openings - j.filled_count })}
               </p>
               <p className="text-lg font-bold">
-                {formatPaise(j.pay_paise)} <span className="text-sm font-normal text-muted">/ {String(j.pay_unit).toLowerCase()}</span>
+                {formatPaise(j.pay_paise)} <span className="text-sm font-normal text-muted">/ {L.unit(j.pay_unit)}</span>
               </p>
               <div className="mt-auto">
                 {j.my_application_status ? (
-                  <Badge tone="success">Applied · {humanize(j.my_application_status).toLowerCase()}</Badge>
+                  <Badge tone="success">{t("appliedBadge", { status: L.status(j.my_application_status) })}</Badge>
                 ) : (
                   <Button onClick={() => apply.mutate(j.position_id)} disabled={apply.isPending}>
-                    Apply
+                    {t("apply")}
                   </Button>
                 )}
               </div>

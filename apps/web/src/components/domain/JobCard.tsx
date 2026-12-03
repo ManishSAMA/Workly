@@ -13,7 +13,7 @@ export type JobCardData = {
   trade: string;
   locality: string;
   payPaise: number;
-  unit: "job" | "day" | "month";
+  unit: string; // already in the reader's language
   distanceKm: number;
 };
 

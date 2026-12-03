@@ -17,11 +17,15 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/api/errors";
-import { api, errorText, uploadPhoto, type Row } from "@/lib/api/marketplace";
-import { humanize } from "@/lib/utils";
+import { api, uploadPhoto, type Row } from "@/lib/api/marketplace";
+import { useTranslations } from "next-intl";
+import { useLabels } from "@/lib/i18n/useLabels";
 
 export function WorkerProfileScreen() {
   const qc = useQueryClient();
+  const t = useTranslations("workerProfile");
+  const tc = useTranslations("common2");
+  const L = useLabels();
   const profile = useQuery({
     queryKey: ["worker-profile"],
     queryFn: () => api.workerProfile().catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e))),
@@ -77,19 +81,19 @@ export function WorkerProfileScreen() {
       }),
     onSuccess: (data) => {
       qc.setQueryData(["worker-profile"], data);
-      setMessage("Saved.");
+      setMessage(tc("saved"));
     },
-    onError: (e) => setMessage(errorText(e)),
+    onError: (e) => setMessage(L.error(e)),
   });
   const publish = useMutation({
     mutationFn: (on: boolean) => api.publishProfile(on),
     onSuccess: (data) => qc.setQueryData(["worker-profile"], data),
-    onError: (e) => setMessage(errorText(e)),
+    onError: (e) => setMessage(L.error(e)),
   });
   const available = useMutation({
     mutationFn: (on: boolean) => api.setAvailability(on),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["worker-profile"] }),
-    onError: (e) => setMessage(errorText(e)),
+    onError: (e) => setMessage(L.error(e)),
   });
 
   const p = profile.data;
@@ -98,24 +102,24 @@ export function WorkerProfileScreen() {
   return (
     <section className="space-y-6">
       <ScreenHeader
-        title="My worker profile"
-        description="Hirers near you see this. Your exact location is never shown."
-        action={p ? <Badge tone={p.publication_state === "PUBLISHED" ? "success" : "warning"}>{humanize(p.publication_state)}</Badge> : null}
+        title={t("title")}
+        description={t("description")}
+        action={p ? <Badge tone={p.publication_state === "PUBLISHED" ? "success" : "warning"}>{L.status(p.publication_state)}</Badge> : null}
       />
 
       {p ? (
         <FadeIn delay={0.04}>
           <Card className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-semibold">{p.available_now ? "You are available now" : "You are not available now"}</p>
-              <p className="text-sm text-muted">Instant jobs are offered only to workers who are available.</p>
+              <p className="font-semibold">{p.available_now ? t("availableNow") : t("notAvailable")}</p>
+              <p className="text-sm text-muted">{t("availableHint")}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant={p.available_now ? "secondary" : "primary"} onClick={() => available.mutate(!p.available_now)}>
-                {p.available_now ? "Stop" : "Available now (4 h)"}
+                {p.available_now ? t("stop") : t("goAvailable")}
               </Button>
               <Button variant="secondary" onClick={() => publish.mutate(p.publication_state !== "PUBLISHED")}>
-                {p.publication_state === "PUBLISHED" ? "Pause profile" : "Publish profile"}
+                {p.publication_state === "PUBLISHED" ? t("pause") : t("publish")}
               </Button>
             </div>
           </Card>
@@ -131,28 +135,28 @@ export function WorkerProfileScreen() {
               save.mutate();
             }}
           >
-            <Input label="Name" value={form.name} onChange={set("name")} minLength={2} maxLength={60} required />
+            <Input label={t("name")} value={form.name} onChange={set("name")} minLength={2} maxLength={60} required />
             <Select
-              label="Locality"
+              label={t("locality")}
               value={form.locality}
               onChange={set("locality")}
-              options={(localities.data?.items ?? []).map((l) => ({ value: l.id, label: `${l.name_en}` }))}
+              options={(localities.data?.items ?? []).map((l) => ({ value: l.id, label: L.place(l) }))}
             />
             <Select
-              label="Trade"
+              label={t("trade")}
               value={form.trade}
               onChange={(e) => {
                 setForm({ ...form, trade: e.target.value });
                 setSkills([]);
               }}
-              options={(trades.data?.items ?? []).map((t) => ({ value: t.code, label: `${t.label_en} / ${t.label_hi}` }))}
+              options={(trades.data?.items ?? []).map((tr) => ({ value: tr.code, label: L.label(tr) }))}
             />
-            <Input label="Years of experience" type="number" min={0} max={60} value={form.years} onChange={set("years")} />
-            <Input label="Expected daily wage (₹)" type="number" min={0} value={form.wage} onChange={set("wage")} />
-            <Input label="About you (optional)" value={form.bio} onChange={set("bio")} maxLength={500} />
+            <Input label={t("years")} type="number" min={0} max={60} value={form.years} onChange={set("years")} />
+            <Input label={t("wage")} type="number" min={0} value={form.wage} onChange={set("wage")} />
+            <Input label={t("bio")} value={form.bio} onChange={set("bio")} maxLength={500} />
 
             <fieldset className="md:col-span-2">
-              <legend className="mb-2 text-sm font-medium">Skills</legend>
+              <legend className="mb-2 text-sm font-medium">{t("skills")}</legend>
               <div className="flex flex-wrap gap-2">
                 {(skillList.data?.items ?? []).map((s) => {
                   const on = skills.includes(s.code);
@@ -164,7 +168,7 @@ export function WorkerProfileScreen() {
                       onClick={() => setSkills(on ? skills.filter((x) => x !== s.code) : [...skills, s.code])}
                       className={`min-h-touch rounded-pill border px-4 text-sm transition-colors ${on ? "border-brand bg-brand-soft text-brand" : "border-border"}`}
                     >
-                      {s.label_en}
+                      {L.label(s)}
                     </button>
                   );
                 })}
@@ -173,7 +177,7 @@ export function WorkerProfileScreen() {
 
             <div className="flex flex-wrap items-center gap-3 md:col-span-2">
               <label className="inline-flex min-h-touch cursor-pointer items-center rounded-pill border border-border px-4 text-sm">
-                {photoId ? "Change photo" : "Add photo"}
+                {photoId ? t("changePhoto") : t("addPhoto")}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -183,9 +187,9 @@ export function WorkerProfileScreen() {
                     if (!file) return;
                     try {
                       setPhotoId((await uploadPhoto(file, "PROFILE_PHOTO")).media_id);
-                      setMessage("Photo uploaded. Save to keep it.");
+                      setMessage(t("photoUploaded"));
                     } catch (err) {
-                      setMessage(errorText(err));
+                      setMessage(L.error(err));
                     }
                   }}
                 />
@@ -200,16 +204,16 @@ export function WorkerProfileScreen() {
                   navigator.geolocation?.getCurrentPosition(
                     (pos) => {
                       setPoint({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-                      setMessage("Location added. Save to keep it.");
+                      setMessage(t("locationAdded"));
                     },
-                    () => setMessage("Location not available. The locality centre is used."),
+                    () => setMessage(t("locationFailed")),
                   )
                 }
               >
-                {point ? "Location added" : "Use my location"}
+                {point ? t("locationDone") : t("useLocation")}
               </Button>
               <Button type="submit" disabled={save.isPending} className="ml-auto">
-                {save.isPending ? "Saving…" : "Save profile"}
+                {save.isPending ? tc("saving") : t("save")}
               </Button>
             </div>
             {message ? (

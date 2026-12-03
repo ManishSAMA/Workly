@@ -9,9 +9,10 @@ import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { StaggerList } from "@/components/motion/StaggerList";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { formatAgo, formatDateTime } from "@/lib/format/dates";
 import { api, type Row } from "@/lib/api/marketplace";
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { useLabels } from "@/lib/i18n/useLabels";
 
 const HIRER_KINDS = new Set(["OFFER_ACCEPTED", "DISPATCH_FALLBACK", "APPLICATION_RECEIVED"]);
 
@@ -25,6 +26,8 @@ function linkFor(n: Row): string | null {
 }
 
 export function InboxScreen() {
+  const t = useTranslations("inbox");
+  const L = useLabels();
   const list = useQuery({ queryKey: ["notifications"], queryFn: api.notifications, refetchInterval: 15000 });
   const readAll = useMutation({ mutationFn: api.readAll });
   const hasUnread = (list.data?.items ?? []).some((n) => !n.read_at);
@@ -35,9 +38,9 @@ export function InboxScreen() {
   const items = list.data?.items ?? [];
   return (
     <section className="space-y-6">
-      <ScreenHeader title="Inbox" description="Offers, hires and reviews." />
+      <ScreenHeader title={t("title")} description={t("description")} />
       {list.isSuccess && items.length === 0 ? (
-        <EmptyState icon="bell" title="No notifications yet" body="Offers, hires and reviews show up here." />
+        <EmptyState icon="bell" title={t("emptyTitle")} body={t("emptyBody")} />
       ) : (
         <StaggerList
           items={items}
@@ -49,14 +52,14 @@ export function InboxScreen() {
               <Card className={`flex items-start gap-3 py-4 ${href ? "transition-shadow hover:shadow-lift" : ""}`}>
                 <span
                   className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand"}`}
-                  aria-label={n.read_at ? undefined : "New"}
+                  aria-label={n.read_at ? undefined : t("new")}
                   role={n.read_at ? undefined : "img"}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="font-semibold">{n.title}</p>
-                    <time dateTime={n.created_at} title={formatDateTime(n.created_at)} className="shrink-0 text-xs text-muted">
-                      {formatAgo(n.created_at)}
+                    <time dateTime={n.created_at} title={L.dateTime(n.created_at)} className="shrink-0 text-xs text-muted">
+                      {L.ago(n.created_at)}
                     </time>
                   </div>
                   {n.body ? <p className="mt-0.5 text-sm text-muted">{n.body}</p> : null}

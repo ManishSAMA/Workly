@@ -12,23 +12,26 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { api, errorText, uploadPhoto } from "@/lib/api/marketplace";
+import { useTranslations } from "next-intl";
+import { api, uploadPhoto } from "@/lib/api/marketplace";
+import { useLabels } from "@/lib/i18n/useLabels";
 import { useRouter } from "@/i18n/navigation";
-
-const TYPES = [
-  { value: "INSTANT", label: "Need someone now (instant)" },
-  { value: "PROJECT", label: "Project (some days of work)" },
-  { value: "EMPLOYMENT", label: "Job opening (employment)" },
-];
-const UNITS = [
-  { value: "DAY", label: "per day" },
-  { value: "JOB", label: "for the whole job" },
-  { value: "HOUR", label: "per hour" },
-  { value: "MONTH", label: "per month" },
-];
 
 export function JobPostScreen() {
   const router = useRouter();
+  const t = useTranslations("jobPost");
+  const L = useLabels();
+  const TYPES = [
+    { value: "INSTANT", label: t("kindInstant") },
+    { value: "PROJECT", label: t("kindProject") },
+    { value: "EMPLOYMENT", label: t("kindEmployment") },
+  ];
+  const UNITS = [
+    { value: "DAY", label: t("unitDay") },
+    { value: "JOB", label: t("unitJob") },
+    { value: "HOUR", label: t("unitHour") },
+    { value: "MONTH", label: t("unitMonth") },
+  ];
   const trades = useQuery({ queryKey: ["trades"], queryFn: api.trades });
   const localities = useQuery({ queryKey: ["localities"], queryFn: api.localities });
   const [f, setF] = useState({
@@ -65,12 +68,12 @@ export function JobPostScreen() {
       return job;
     },
     onSuccess: (job) => router.push(`/hire/jobs/${job.id}`),
-    onError: (e) => setError(errorText(e)),
+    onError: (e) => setError(L.error(e)),
   });
 
   return (
     <section className="space-y-6">
-      <ScreenHeader title="Post a job" description="Tell us what you need. We rank the best workers nearby." />
+      <ScreenHeader title={t("title")} description={t("description")} />
       <FadeIn delay={0.05}>
         <Card>
           <form
@@ -81,29 +84,29 @@ export function JobPostScreen() {
               post.mutate();
             }}
           >
-            <Select label="What kind of work?" value={f.type} onChange={set("type")} options={TYPES} />
-            <Input label="Title" value={f.title} onChange={set("title")} minLength={5} maxLength={100} placeholder="Kitchen tap leaking" required />
-            <Select label="Trade" value={f.trade} onChange={(e) => { setF({ ...f, trade: e.target.value }); setSkills([]); }}
-              options={(trades.data?.items ?? []).map((t) => ({ value: t.code, label: `${t.label_en} / ${t.label_hi}` }))} />
-            <Select label="Locality" value={f.locality} onChange={set("locality")}
-              options={(localities.data?.items ?? []).map((l) => ({ value: l.id, label: l.name_en }))} />
-            <Input label="Pay (₹)" type="number" min={1} value={f.pay} onChange={set("pay")} required />
-            <Select label="Pay is" value={f.unit} onChange={set("unit")} options={UNITS} />
-            <Input label="Workers needed" type="number" min={1} max={100} value={f.openings} onChange={set("openings")} />
+            <Select label={t("kind")} value={f.type} onChange={set("type")} options={TYPES} />
+            <Input label={t("jobTitle")} value={f.title} onChange={set("title")} minLength={5} maxLength={100} placeholder={t("titlePlaceholder")} required />
+            <Select label={t("trade")} value={f.trade} onChange={(e) => { setF({ ...f, trade: e.target.value }); setSkills([]); }}
+              options={(trades.data?.items ?? []).map((tr) => ({ value: tr.code, label: L.label(tr) }))} />
+            <Select label={t("locality")} value={f.locality} onChange={set("locality")}
+              options={(localities.data?.items ?? []).map((l) => ({ value: l.id, label: L.place(l) }))} />
+            <Input label={t("pay")} type="number" min={1} value={f.pay} onChange={set("pay")} required />
+            <Select label={t("payIs")} value={f.unit} onChange={set("unit")} options={UNITS} />
+            <Input label={t("openings")} type="number" min={1} max={100} value={f.openings} onChange={set("openings")} />
             {f.type === "INSTANT" ? (
-              <Select label="Arrive within" value={f.arrive} onChange={set("arrive")}
-                options={[{ value: "30", label: "30 minutes" }, { value: "60", label: "1 hour" }, { value: "120", label: "2 hours" }]} />
+              <Select label={t("arrive")} value={f.arrive} onChange={set("arrive")}
+                options={[{ value: "30", label: t("min30") }, { value: "60", label: t("h1") }, { value: "120", label: t("h2") }]} />
             ) : null}
             {f.type === "PROJECT" ? (
               <>
-                <Input label="Start" type="datetime-local" value={f.start} onChange={set("start")} required />
-                <Input label="Days of work" type="number" min={1} max={365} value={f.days} onChange={set("days")} />
+                <Input label={t("start")} type="datetime-local" value={f.start} onChange={set("start")} required />
+                <Input label={t("days")} type="number" min={1} max={365} value={f.days} onChange={set("days")} />
               </>
             ) : null}
-            <Input label="Address (shown only to the worker you hire)" value={f.address} onChange={set("address")} maxLength={200} />
-            <Input label="Details (optional)" value={f.description} onChange={set("description")} maxLength={2000} />
+            <Input label={t("address")} value={f.address} onChange={set("address")} maxLength={200} />
+            <Input label={t("details")} value={f.description} onChange={set("description")} maxLength={2000} />
             <fieldset className="md:col-span-2">
-              <legend className="mb-2 text-sm font-medium">Skills needed (optional)</legend>
+              <legend className="mb-2 text-sm font-medium">{t("skills")}</legend>
               <div className="flex flex-wrap gap-2">
                 {(skillList.data?.items ?? []).map((s) => {
                   const on = skills.includes(s.code);
@@ -111,7 +114,7 @@ export function JobPostScreen() {
                     <button type="button" key={s.code} aria-pressed={on}
                       onClick={() => setSkills(on ? skills.filter((x) => x !== s.code) : [...skills, s.code])}
                       className={`min-h-touch rounded-pill border px-4 text-sm transition-colors ${on ? "border-brand bg-brand-soft text-brand" : "border-border"}`}>
-                      {s.label_en}
+                      {L.label(s)}
                     </button>
                   );
                 })}
@@ -119,16 +122,16 @@ export function JobPostScreen() {
             </fieldset>
             <div className="flex flex-wrap items-center gap-3 md:col-span-2">
               <label className="inline-flex min-h-touch cursor-pointer items-center rounded-pill border border-border px-4 text-sm">
-                {photo ? "Photo added" : "Add a photo (optional)"}
+                {photo ? t("photoAdded") : t("photoAdd")}
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
-                    try { setPhoto((await uploadPhoto(file, "JOB_PHOTO")).media_id); } catch (err) { setError(errorText(err)); }
+                    try { setPhoto((await uploadPhoto(file, "JOB_PHOTO")).media_id); } catch (err) { setError(L.error(err)); }
                   }} />
               </label>
               <Button type="submit" className="ml-auto" disabled={post.isPending}>
-                {post.isPending ? "Posting…" : f.type === "INSTANT" ? "Find a worker now" : "Post job"}
+                {post.isPending ? t("posting") : f.type === "INSTANT" ? t("findNow") : t("post")}
               </Button>
             </div>
             {error ? <p role="alert" className="text-sm text-danger md:col-span-2">{error}</p> : null}
