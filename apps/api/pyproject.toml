@@ -61,7 +61,8 @@ ignore = [
 "**/tests/**" = ["S"]
 "migrations/**" = ["E501"]
 # MVP modules use hand-written SQL strings; splitting them hurts readability more than long lines do.
-"app/modules/{catalog,hiring,jobs,reviews,workers}/*.py" = ["E501"]
+"app/modules/{catalog,hiring,jobs,reviews,workers,verification,privacy}/*.py" = ["E501"]
+"app/modules/admin/routers/*.py" = ["E501"]
 "seeds/demo.py" = ["E501"]
 
 # ---------------------------------------------------------------- mypy

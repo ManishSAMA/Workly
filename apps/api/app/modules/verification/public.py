@@ -29,6 +29,14 @@ async def record_phone_verified(session: AsyncSession, user_id: uuid.UUID) -> No
     )
 
 
-async def get_badges(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.11 for its contract."""
-    raise NotImplementedError("verification.get_badges")
+async def get_badges(session: AsyncSession, user_id: uuid.UUID) -> list[dict]:
+    """Verified kinds for a user, for profiles and ranked lists. Mock ones carry is_mock=true
+    and the web app labels them "Demo" (TRUST-002: the MVP never claims a real ID check)."""
+    rows = await session.execute(
+        text(
+            "SELECT kind, is_mock FROM verification_records WHERE subject_user_id = :uid AND status = 'VERIFIED' "
+            "AND (expires_at IS NULL OR expires_at > now()) ORDER BY kind"
+        ),
+        {"uid": user_id},
+    )
+    return [{"kind": k, "is_mock": m} for k, m in rows]

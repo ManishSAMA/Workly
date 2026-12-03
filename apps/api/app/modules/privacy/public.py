@@ -29,14 +29,40 @@ async def pending_consents(session: AsyncSession, user_id: uuid.UUID) -> list[st
     return [p for p in REQUIRED_CONSENTS if p not in granted]
 
 
-async def has_consent(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.14 for its contract."""
-    raise NotImplementedError("privacy.has_consent")
+# Bump when the Terms or Privacy notice text changes; users then see the consent screen again
+# only if REQUIRED_CONSENTS checks the version (it does not in the MVP).
+NOTICE_VERSION = "terms-2026-12"
 
 
-async def record_consent(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.14 for its contract."""
-    raise NotImplementedError("privacy.record_consent")
+async def has_consent(session: AsyncSession, user_id: uuid.UUID, purpose: str) -> bool:
+    """True when the latest record for `purpose` is a GRANT."""
+    row = await session.execute(
+        text(
+            "SELECT action FROM consent_records WHERE user_id = :uid AND purpose = :p ORDER BY created_at DESC LIMIT 1"
+        ),
+        {"uid": user_id, "p": purpose},
+    )
+    return row.scalar_one_or_none() == "GRANT"
+
+
+async def record_consent(
+    session: AsyncSession,
+    user_id: uuid.UUID,
+    purpose: str,
+    action: str = "GRANT",
+    notice_version: str = NOTICE_VERSION,
+    context: str | None = None,
+) -> None:
+    """Append a consent decision (the table is a history; the latest row per purpose wins)."""
+    from app.core.ids import new_id
+
+    await session.execute(
+        text(
+            "INSERT INTO consent_records (id, user_id, purpose, notice_version, action, context) "
+            "VALUES (:id, :uid, :p, :v, :a, :c)"
+        ),
+        {"id": new_id(), "uid": user_id, "p": purpose, "v": notice_version, "a": action, "c": context},
+    )
 
 
 async def deletion_scheduled_for(session: AsyncSession, user_id: uuid.UUID) -> datetime | None:

@@ -3,6 +3,7 @@ Table 5.1 around Sector 14, Gurugram, and one hirer. Every row carries is_demo =
 
 Sign in as any of them with the phone numbers below; the OTP is shown on screen in demo mode.
     Hirer  Priya   +91 90000 00010
+    Admin  Demo Admin +91 90000 00099 (SUPER_ADMIN: every admin area)
     Rakesh +91 90000 00001   Suresh +91 90000 00002   Amit +91 90000 00003   Vikas +91 90000 00004
 Re-running updates the same rows (idempotent).
 """
@@ -29,9 +30,12 @@ WORKERS = [
     ("Vikas", "+919000000004", 0.8, [], 3, 4.29, 2, 5.0, 700, True, True),
 ]
 HIRER = ("Priya", "+919000000010")
+ADMIN = ("Demo Admin", "+919000000099")
+# Demo verification states, so profiles show a badge and the admin queue is not empty.
+VERIFICATIONS = [("+919000000001", "IDENTITY", "VERIFIED"), ("+919000000002", "SKILL", "PENDING")]
 
 
-async def _user(conn, name: str, phone: str, cap: str) -> uuid.UUID:
+async def _user(conn, name: str, phone: str, cap: str | None) -> uuid.UUID:
     row = await conn.execute(
         text(
             "INSERT INTO users (id, phone_e164, phone_hash, display_name, phone_verified_at, is_demo) "
@@ -41,6 +45,8 @@ async def _user(conn, name: str, phone: str, cap: str) -> uuid.UUID:
         {"id": uuid.uuid4(), "p": phone, "h": hash_phone(phone), "n": name},
     )
     user_id = row.scalar_one()
+    if cap is None:
+        return user_id
     await conn.execute(
         text("INSERT INTO user_capabilities (user_id, capability) VALUES (:u, :c) ON CONFLICT DO NOTHING"),
         {"u": user_id, "c": cap},
@@ -121,5 +127,43 @@ async def run() -> None:
                 ),
                 {"u": user_id, "n": n, "avg": avg, "s": smooth},
             )
+        admin_id = await _user(conn, *ADMIN, None)
+        await grant_super_admin(conn, admin_id)
+        for phone, kind, status in VERIFICATIONS:
+            await conn.execute(
+                text(
+                    "INSERT INTO verification_records (id, subject_user_id, kind, status, evidence_type, is_mock, "
+                    "decision_reason, decided_at) SELECT :id, u.id, :k, :st, 'MOCK_SEED', true, 'Demo data', "
+                    "CASE WHEN :st = 'VERIFIED' THEN now() END FROM users u WHERE u.phone_hash = :h "
+                    "ON CONFLICT (subject_user_id, kind) DO UPDATE SET status = EXCLUDED.status, "
+                    "decided_at = EXCLUDED.decided_at, updated_at = now()"
+                ),
+                {"id": uuid.uuid4(), "k": kind, "st": status, "h": hash_phone(phone)},
+            )
     await engine.dispose()
-    print("demo seeded: hirer Priya +919000000010, plumbers +919000000001..04")
+    print("demo seeded: hirer Priya +919000000010, plumbers +919000000001..04, admin +919000000099")
+
+
+async def grant_super_admin(conn, user_id: uuid.UUID) -> None:
+    """Bootstrap grant (granted_by NULL is allowed only for this, SAD §19.15). Idempotent."""
+    await conn.execute(
+        text(
+            "INSERT INTO admin_role_grants (id, user_id, role, reason) VALUES (:id, :u, 'SUPER_ADMIN', "
+            "'Bootstrap from the seeds CLI') ON CONFLICT DO NOTHING"
+        ),
+        {"id": uuid.uuid4(), "u": user_id},
+    )
+
+
+async def make_admin(phone: str) -> None:
+    """`python -m seeds admin +91XXXXXXXXXX`: make an existing user SUPER_ADMIN (any environment)."""
+    engine = create_engine()
+    async with engine.begin() as conn:
+        user_id = (
+            await conn.execute(text("SELECT id FROM users WHERE phone_hash = :h"), {"h": hash_phone(phone)})
+        ).scalar_one_or_none()
+        if user_id is None:
+            raise SystemExit("no user with that phone: sign in once first")
+        await grant_super_admin(conn, user_id)
+    await engine.dispose()
+    print("SUPER_ADMIN granted")

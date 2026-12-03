@@ -26,7 +26,9 @@ SELECT wp.user_id, wp.display_name, wp.photo_media_id,
        COALESCE(ra.smoothed_score, 4.0) AS smoothed_score,
        COALESCE(ra.published_review_count, 0) AS review_count,
        l.name_en AS locality_name,
-       ARRAY(SELECT ws.skill_code FROM worker_skills ws WHERE ws.worker_id = wp.id) AS skills
+       ARRAY(SELECT ws.skill_code FROM worker_skills ws WHERE ws.worker_id = wp.id) AS skills,
+       ARRAY(SELECT v.kind FROM verification_records v WHERE v.subject_user_id = wp.user_id
+             AND v.status = 'VERIFIED' AND v.kind <> 'PHONE' ORDER BY v.kind) AS verified
 FROM job_positions p
 JOIN jobs j               ON j.id = p.job_id
 JOIN worker_trades wt     ON wt.trade_code = p.trade_code AND wt.experience_years >= p.min_experience_years
@@ -101,6 +103,7 @@ async def rank_candidates(session: AsyncSession, position_id: uuid.UUID, limit: 
                 "score": round(total, 1),
                 "points": {k: round(v, 1) for k, v in points.items()},
                 "reasons": explain(points, cand, request),
+                "verified": list(row["verified"] or []),  # demo badges; not part of the score
             }
         )
     ranked.sort(key=lambda c: (-c["score"], c["distance_km"], str(c["user_id"])))

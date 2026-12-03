@@ -17,6 +17,7 @@ from app.core.ids import new_id
 from app.infra.db.sql import execute, fetch_all, fetch_one
 from app.modules.catalog import public as catalog_public
 from app.modules.media import public as media_public
+from app.modules.verification import public as verification_public
 from app.modules.workers.schemas import AvailabilityIn, PortfolioIn, WorkerProfileIn
 
 type SM = async_sessionmaker[AsyncSession]
@@ -96,6 +97,7 @@ async def _full_profile(s: AsyncSession, wp: dict, *, owner_view: bool) -> dict:
             "completed_assignments": rep["completed_assignments"] if rep else 0,
         },
         "portfolio": items,
+        "badges": await verification_public.get_badges(s, wp["user_id"]),
     }
     if owner_view:
         out |= {
