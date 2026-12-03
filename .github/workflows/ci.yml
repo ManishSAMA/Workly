@@ -1,0 +1,96 @@
+# CI pipeline (SAD §23.11). Path filters keep a frontend-only change from running backend jobs.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api: ['apps/api/**', 'scripts/**', '.env.example', 'docs/api/**']
+            web: ['apps/web/**', 'docs/api/**']
+
+  api-lint:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: lint-imports
+      - run: python ../../scripts/check_env_example.py
+
+  api-test:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/api } }
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_DB: workly, POSTGRES_USER: workly_owner, POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U workly_owner" --health-interval 5s --health-retries 20
+      mongo:
+        image: mongo:8.0
+        ports: ["27017:27017"]
+    env:
+      ENV: ci
+      DATABASE_URL: postgresql+asyncpg://workly_owner:ci@localhost:5432/workly
+      MONGO_URI: mongodb://localhost:27017/workly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+      - run: alembic upgrade head && alembic check
+      - run: python -m app.infra.mongo.migrate
+      - run: pytest
+
+  api-contract:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e "apps/api"
+      - run: cd apps/api && ENV=ci python ../../scripts/export_openapi.py
+      - run: git diff --exit-code docs/api/openapi.json || (echo "Run 'make openapi' and commit docs/api/openapi.json" && exit 1)
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint && npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2

@@ -1,0 +1,38 @@
+# Same-origin edge routing for Workly (SAD §23.9, ADR-012).
+# The browser talks to one origin, so the API needs no CORS.
+{$SITE_ADDRESS:workly.localhost} {
+	encode zstd gzip
+
+	# API: same origin, no CORS needed.
+	handle /api/* {
+		reverse_proxy api:8000 {
+			header_up X-Correlation-ID {http.request.uuid}
+			health_uri /api/v1/health/ready
+			# Re-check every 5 s so the API is reachable again within seconds after a restart.
+			health_interval 5s
+		}
+	}
+
+	# Presigned media downloads served on the same origin.
+	handle_path /media/* {
+		reverse_proxy minio:9000
+	}
+
+	# Everything else is the Next.js app.
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	request_body {
+		max_size 6MB
+	}
+	log {
+		output stdout
+		format json
+	}
+}

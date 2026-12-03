@@ -1,0 +1,350 @@
+{
+  "common": {
+    "switchLanguage": "भाषा बदलें",
+    "comingSoon": "बन रहा है",
+    "demo": "डेमो",
+    "skipToContent": "मुख्य सामग्री पर जाएँ",
+    "backHome": "होम पर वापस जाएँ",
+    "notFoundTitle": "पेज नहीं मिला",
+    "notFoundBody": "आप जो पेज ढूँढ रहे हैं वह मौजूद नहीं है।"
+  },
+  "nav": {
+    "main": "मुख्य नेविगेशन",
+    "home": "होम",
+    "findJobs": "काम खोजें",
+    "myWork": "मेरा काम",
+    "inbox": "सूचनाएँ",
+    "profile": "प्रोफ़ाइल",
+    "findWorkers": "कामगार खोजें",
+    "myJobs": "मेरी नौकरियाँ",
+    "settings": "सेटिंग्स",
+    "role": "भूमिका चुनें",
+    "roleWorker": "काम",
+    "roleHire": "भर्ती",
+    "account": "खाता"
+  },
+  "public": {
+    "signIn": "साइन इन",
+    "policies": "नीतियाँ",
+    "privacy": "गोपनीयता",
+    "terms": "शर्तें"
+  },
+  "landing": {
+    "eyebrow": "गुरुग्राम · रोहतक",
+    "title": "पास के कुशल कामगार, मिनटों में।",
+    "subtitle": "प्लंबर, इलेक्ट्रीशियन, बढ़ई और भी बहुत कुछ। कामगार हिंदी या अंग्रेज़ी में बोलकर प्रोफ़ाइल बनाते हैं। काम देने वाले देखते हैं कि कौन पास है, उपलब्ध है और भरोसेमंद है।",
+    "ctaWork": "मुझे काम चाहिए",
+    "ctaHire": "मुझे कामगार चाहिए",
+    "statWorkers": "पास के कामगार",
+    "statTrades": "काम के प्रकार",
+    "statMinutes": "मिनट में मिलान",
+    "sampleNote": "नमूना डेटा के साथ उदाहरण",
+    "howTitle": "यह कैसे काम करता है",
+    "step1Title": "बताइए आपको क्या चाहिए",
+    "step1Body": "कुछ टैप में काम पोस्ट करें, या बोलकर बताएँ।",
+    "step2Title": "क्रम से मिलान देखें",
+    "step2Body": "दूरी, कौशल, उपलब्धता और समीक्षाएँ, कारणों के साथ।",
+    "step3Title": "काम पर रखें और समीक्षा दें",
+    "step3Body": "पुष्टि करें, काम पूरा कराएँ, और एक-दूसरे को रेटिंग दें।"
+  },
+  "signIn": {
+    "title": "साइन इन",
+    "subtitle": "हम आपके फ़ोन पर 6 अंकों का कोड भेजेंगे।",
+    "phoneLabel": "मोबाइल नंबर",
+    "phoneHint": "10 अंक, +91 के बिना",
+    "phoneError": "6–9 से शुरू होने वाला 10 अंकों का मोबाइल नंबर दर्ज करें।",
+    "submit": "कोड भेजें",
+    "demoNote": "डेमो मोड: कोड अगली स्क्रीन पर दिखेगा।",
+    "rateLimited": "बहुत सारे कोड माँगे गए। {seconds} सेकंड बाद फिर कोशिश करें।",
+    "genericError": "कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।"
+  },
+  "workerDashboard": {
+    "greeting": "आपका स्वागत है",
+    "subtitle": "आपके आसपास क्या हो रहा है।",
+    "jobsNearby": "पास की नौकरियाँ",
+    "applications": "आवेदन",
+    "rating": "रेटिंग",
+    "availableNow": "अभी उपलब्ध",
+    "recentJobs": "आपके लिए नौकरियाँ",
+    "sampleNote": "नौकरी API बनने तक नमूना डेटा।"
+  },
+  "dispatch": {
+    "title": "कामगार ढूँढ रहे हैं",
+    "subtitle": "यह काम पास के 5 सबसे अच्छे कामगारों को भेजा गया है। जो पहले स्वीकार करेगा उसे मिलेगा।",
+    "waiting": "5 कामगारों का इंतज़ार…",
+    "sampleNote": "तुरंत भेजने वाली स्क्रीन का पूर्वावलोकन।"
+  },
+  "placeholder": {
+    "endpoints": "बैकएंड एंडपॉइंट",
+    "body": "यह स्क्रीन योजना का हिस्सा है और इसके बैकएंड मॉड्यूल के साथ बनेगी।"
+  },
+  "screens": {
+    "register": {
+      "title": "अपना खाता बनाएँ",
+      "description": "Sign up with your phone number. You can be a worker, hire, or both."
+    },
+    "verifyOtp": {
+      "title": "कोड दर्ज करें",
+      "description": "We sent a 6-digit code to your phone."
+    },
+    "policy": {
+      "title": "नीति",
+      "description": "Privacy policy and terms of use."
+    },
+    "onboarding": {
+      "title": "अपनी प्रोफ़ाइल बनाएँ",
+      "description": "Fill in your profile by typing, or just speak and we fill it in for you."
+    },
+    "workerProfile": {
+      "title": "मेरी प्रोफ़ाइल",
+      "description": "Your trades, skills, rate and service area."
+    },
+    "workerProfilePreview": {
+      "title": "प्रोफ़ाइल पूर्वावलोकन",
+      "description": "See your profile the way people hiring see it."
+    },
+    "availability": {
+      "title": "उपलब्धता",
+      "description": "Your weekly schedule and days you are away."
+    },
+    "portfolio": {
+      "title": "पोर्टफ़ोलियो",
+      "description": "Photos of your past work."
+    },
+    "workHistory": {
+      "title": "कार्य इतिहास",
+      "description": "Places and people you have worked for before."
+    },
+    "jobFeed": {
+      "title": "आपके पास की नौकरियाँ",
+      "description": "Jobs that match your trades, ranked for you."
+    },
+    "jobDetail": {
+      "title": "नौकरी का विवरण",
+      "description": "Pay, place, timing and how to apply."
+    },
+    "myApplications": {
+      "title": "मेरे आवेदन",
+      "description": "Jobs you applied to and offers you received."
+    },
+    "offerDetail": {
+      "title": "प्रस्ताव",
+      "description": "Accept or decline this offer."
+    },
+    "workerAssignments": {
+      "title": "मेरा काम",
+      "description": "Jobs you are hired for."
+    },
+    "assignmentDetail": {
+      "title": "कार्य",
+      "description": "Status, timeline, contact and next steps."
+    },
+    "myReviews": {
+      "title": "समीक्षाएँ",
+      "description": "What people said about your work."
+    },
+    "hireDashboard": {
+      "title": "काम पर रखें",
+      "description": "Post a job or find a worker nearby."
+    },
+    "demandProfile": {
+      "title": "आपकी प्रोफ़ाइल",
+      "description": "Household or business details shown to workers."
+    },
+    "workerSearch": {
+      "title": "कामगार खोजें",
+      "description": "Search by trade and area. Filters, list and map."
+    },
+    "publicWorker": {
+      "title": "कामगार प्रोफ़ाइल",
+      "description": "Skills, reviews and trust badges. Send an offer."
+    },
+    "myJobs": {
+      "title": "मेरी नौकरियाँ",
+      "description": "Jobs you posted."
+    },
+    "jobPost": {
+      "title": "नौकरी पोस्ट करें",
+      "description": "A few short steps. Your draft is saved as you go."
+    },
+    "myJobDetail": {
+      "title": "नौकरी",
+      "description": "Details, edit, close or repost."
+    },
+    "candidates": {
+      "title": "उम्मीदवार",
+      "description": "Shortlist, reject or select applicants."
+    },
+    "hireAssignments": {
+      "title": "काम पर रखे कामगार",
+      "description": "Workers you hired and their progress."
+    },
+    "inbox": {
+      "title": "सूचनाएँ",
+      "description": "Updates about your jobs and work."
+    },
+    "myReports": {
+      "title": "मेरी शिकायतें",
+      "description": "Problems you reported and their status."
+    },
+    "reportDetail": {
+      "title": "शिकायत",
+      "description": "Report details and your statement."
+    },
+    "settings": {
+      "title": "सेटिंग्स",
+      "description": "Account, language, privacy and safety."
+    },
+    "accountSettings": {
+      "title": "खाता",
+      "description": "Name, language, roles and deactivation."
+    },
+    "sessions": {
+      "title": "साइन-इन डिवाइस",
+      "description": "See and sign out other devices."
+    },
+    "notificationPrefs": {
+      "title": "सूचना सेटिंग्स",
+      "description": "Choose which optional updates you get."
+    },
+    "verification": {
+      "title": "सत्यापन (डेमो)",
+      "description": "Trust badges. Verification is simulated in this version."
+    },
+    "blockedUsers": {
+      "title": "ब्लॉक किए गए लोग",
+      "description": "People you blocked."
+    },
+    "privacySettings": {
+      "title": "गोपनीयता",
+      "description": "Consents, data export and account deletion."
+    },
+    "adminOverview": {
+      "title": "एडमिन अवलोकन",
+      "description": "Key numbers and open cases."
+    },
+    "adminUsers": {
+      "title": "उपयोगकर्ता",
+      "description": "Search, suspend, revoke sessions."
+    },
+    "adminUserDetail": {
+      "title": "उपयोगकर्ता",
+      "description": "Account details and actions."
+    },
+    "adminJobs": {
+      "title": "नौकरियाँ",
+      "description": "Moderate jobs and job photos."
+    },
+    "adminJobDetail": {
+      "title": "नौकरी",
+      "description": "Job details and moderation."
+    },
+    "adminVerification": {
+      "title": "सत्यापन",
+      "description": "Review verification records."
+    },
+    "adminReviews": {
+      "title": "समीक्षाएँ",
+      "description": "Moderate reviews and responses."
+    },
+    "adminReports": {
+      "title": "शिकायतें",
+      "description": "Safety reports queue."
+    },
+    "adminReportDetail": {
+      "title": "शिकायत",
+      "description": "Case details, notes and decision."
+    },
+    "adminAnalytics": {
+      "title": "विश्लेषण",
+      "description": "Daily metrics."
+    },
+    "adminAudit": {
+      "title": "ऑडिट लॉग",
+      "description": "Every privileged action, with reasons."
+    },
+    "adminSystem": {
+      "title": "सिस्टम",
+      "description": "Queues, dead jobs and dependencies."
+    },
+    "adminMatchConfigs": {
+      "title": "मैच कॉन्फ़िग",
+      "description": "Versions of the ranking weights."
+    },
+    "adminRoles": {
+      "title": "एडमिन भूमिकाएँ",
+      "description": "Grant and revoke admin roles."
+    }
+  },
+  "verifyOtp": {
+    "title": "कोड डालें",
+    "subtitle": "हमने {phone} पर 6 अंकों का कोड भेजा है।",
+    "codeLabel": "6 अंकों का कोड",
+    "demoCode": "डेमो कोड",
+    "useDemoCode": "डेमो कोड इस्तेमाल करें",
+    "submit": "जाँचें और आगे बढ़ें",
+    "verifying": "जाँच हो रही है…",
+    "invalid": "यह कोड सही नहीं है या इसकी समय-सीमा खत्म हो गई है। फिर कोशिश करें या नया कोड माँगें।",
+    "expired": "इस कोड की समय-सीमा खत्म हो गई है। नया कोड माँगें।",
+    "suspended": "यह खाता निलंबित है। सहायता से संपर्क करें।",
+    "rateLimited": "बहुत ज़्यादा कोशिशें। थोड़ी देर बाद फिर कोशिश करें।",
+    "genericError": "कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।",
+    "resend": "नया कोड भेजें",
+    "resendIn": "{seconds} सेकंड में नया कोड",
+    "changeNumber": "नंबर बदलें",
+    "success": "आप साइन इन हो गए",
+    "noChallenge": "पहले अपना मोबाइल नंबर डालें।",
+    "backToSignIn": "साइन इन पर जाएँ"
+  },
+  "account": {
+    "title": "आपका खाता",
+    "phone": "{phone} से साइन इन",
+    "loadError": "खाता लोड नहीं हो सका। फिर कोशिश करने के लिए पेज रीफ़्रेश करें।",
+    "welcomeTitle": "Workly में आपका स्वागत है",
+    "welcomeBody": "अपना नाम जोड़ें, फिर चुनें कि आप काम ढूँढना चाहते हैं, लोगों को काम पर रखना चाहते हैं, या दोनों।",
+    "nameLabel": "आपका नाम",
+    "nameHint": "जिनके साथ आप काम करते हैं, उन्हें दिखेगा।",
+    "nameError": "2–60 अक्षर लिखें। स्पेस, . ' और - चल सकते हैं।",
+    "save": "सेव करें",
+    "saved": "सेव हो गया",
+    "saveError": "सेव नहीं हो सका। कृपया फिर कोशिश करें।",
+    "staleVersion": "आपका खाता किसी दूसरे टैब में बदला गया। हमने उसे फिर लोड किया है; कृपया दोबारा कोशिश करें।",
+    "languageLabel": "भाषा",
+    "rolesTitle": "आप Workly कैसे इस्तेमाल करेंगे",
+    "rolesBody": "आप दोनों कर सकते हैं। भूमिका कभी भी जोड़ें।",
+    "active": "चालू",
+    "nameFirst": "पहले अपना नाम जोड़ें।",
+    "worker": {
+      "title": "काम ढूँढें",
+      "body": "आवाज़ या टेक्स्ट से प्रोफ़ाइल बनाएँ और पास के काम के ऑफ़र पाएँ।",
+      "add": "मुझे काम चाहिए",
+      "open": "मेरे काम पर जाएँ"
+    },
+    "demand": {
+      "title": "कामगार रखें",
+      "body": "काम पोस्ट करें और पास के भरोसेमंद कामगारों को रखें।",
+      "add": "मुझे काम करवाना है",
+      "open": "हायरिंग पर जाएँ"
+    },
+    "devices": "साइन-इन डिवाइस",
+    "signOut": "साइन आउट"
+  },
+  "sessions": {
+    "title": "साइन-इन डिवाइस",
+    "subtitle": "जिस डिवाइस को आप नहीं पहचानते, उससे साइन आउट करें।",
+    "back": "खाता",
+    "loadError": "डिवाइस लोड नहीं हो सके।",
+    "unknownDevice": "अनजान डिवाइस",
+    "thisDevice": "यह डिवाइस",
+    "lastUsed": "आख़िरी इस्तेमाल {when}",
+    "signOutDevice": "साइन आउट"
+  },
+  "auth": {
+    "guard": {
+      "workerTitle": "पहले कामगार की भूमिका जोड़ें",
+      "demandTitle": "पहले हायरिंग की भूमिका जोड़ें",
+      "body": "Workly के इस हिस्से के लिए आपके खाते में भूमिका चाहिए। बस एक टैप।",
+      "cta": "मेरा खाता खोलें"
+    }
+  }
+}

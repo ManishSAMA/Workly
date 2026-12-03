@@ -1,0 +1,15 @@
+{
+  "version": "mc-2026-12-v1",
+  "weights": { "skill": 0.30, "distance": 0.25, "availability": 0.15,
+               "experience": 0.15, "reputation": 0.10, "wage": 0.05 },
+  "skill": { "secondary_trade_factor": 0.8 },
+  "availability": { "now": 1.0, "soon": 0.6, "soon_window_minutes": 120 },
+  "experience": { "cap_years": 15 },
+  "reputation": { "prior": 4.0, "confidence_m": 5 },
+  "wage": { "negotiable_penalty_factor": 0.5, "unknown_expectation_score": 0.5 },
+  "candidate_limit": 500,
+  "instant_dispatch": { "batch_size": 5, "response_window_minutes": 10,
+                        "radius_widen_factor": 1.5, "max_widenings": 1 },
+  "new_worker_exposure": { "enabled": false, "slot_position": 5, "max_reviews": 4 },
+  "tie_breakers": ["score_desc", "distance_asc", "worker_id_asc"]
+}

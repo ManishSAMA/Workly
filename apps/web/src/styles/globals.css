@@ -1,0 +1,79 @@
+/*
+ * Global styles: Tailwind layers, colour tokens as CSS variables, reduced-motion overrides.
+ * Colours are "R G B" triplets so Tailwind can add opacity (bg-brand/10).
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* System fonts: fast, no download, and Devanagari-capable on Android/iOS/Windows. */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari",
+      "Nirmala UI", sans-serif;
+    --color-bg: 248 250 252;
+    --color-surface: 255 255 255;
+    --color-border: 226 232 240;
+    --color-fg: 15 23 42;
+    --color-muted: 100 116 139;
+    --color-brand: 13 148 136;       /* teal: trustworthy, readable in sunlight */
+    --color-brand-fg: 255 255 255;
+    --color-brand-soft: 204 251 241;
+    --color-success: 22 163 74;
+    --color-warning: 217 119 6;
+    --color-danger: 220 38 38;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: 2 6 23;
+      --color-surface: 15 23 42;
+      --color-border: 30 41 59;
+      --color-fg: 241 245 249;
+      --color-muted: 148 163 184;
+      --color-brand-soft: 19 78 74;
+    }
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg text-fg antialiased;
+  }
+  /* Visible keyboard focus everywhere (keyboard-only journeys, SAD §25.9). */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-bg;
+  }
+}
+
+@layer utilities {
+  /* Room for the mobile bottom tab bar plus the phone's home indicator (SAD §12.9). */
+  .pb-safe-nav {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .skeleton {
+    @apply rounded-md bg-border;
+    background-image: linear-gradient(90deg, transparent, rgb(var(--color-surface) / 0.6), transparent);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+  .motion-safe-pulse {
+    animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+/* Reduced motion: every CSS animation stops; Motion components handle themselves via MotionConfig. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

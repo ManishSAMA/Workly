@@ -1,0 +1,16 @@
+# Nightly: slow checks that would make every PR wait (Folder Structure §13.1).
+# Lighthouse, slow voice tests and the k6 smoke run are added as those parts are built.
+name: nightly
+
+on:
+  schedule: [{ cron: "30 20 * * *" }]   # 02:00 IST
+  workflow_dispatch:
+
+jobs:
+  full-stack-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait db mongo api
+      - run: curl --fail http://localhost:8000/api/v1/health/ready || docker compose logs api

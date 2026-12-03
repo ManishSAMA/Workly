@@ -1,0 +1,9 @@
+[
+  {"code": "pipe_repair", "trade_code": "plumber", "label_en": "Pipe repair", "label_hi": "पाइप मरम्मत"},
+  {"code": "tap_fitting", "trade_code": "plumber", "label_en": "Tap fitting", "label_hi": "नल फिटिंग"},
+  {"code": "wiring", "trade_code": "electrician", "label_en": "House wiring", "label_hi": "घरेलू वायरिंग"},
+  {"code": "fan_installation", "trade_code": "electrician", "label_en": "Fan installation", "label_hi": "पंखा लगाना"},
+  {"code": "furniture_repair", "trade_code": "carpenter", "label_en": "Furniture repair", "label_hi": "फर्नीचर मरम्मत"},
+  {"code": "brickwork", "trade_code": "mason", "label_en": "Brickwork", "label_hi": "ईंट का काम"},
+  {"code": "wall_painting", "trade_code": "painter", "label_en": "Wall painting", "label_hi": "दीवार पेंटिंग"}
+]

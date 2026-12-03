@@ -1,0 +1,129 @@
+"""Typed runtime configuration (SAD §11.14, §23.10; DB §15.2).
+
+All settings come from environment variables (or a .env file). Invalid or missing
+required values stop the process before it serves traffic.
+
+Import it everywhere as:
+    from app.core.config import settings
+
+Adding a variable: add the field here, a line in /.env.example, and a row in SAD §23.10.
+"""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Every environment variable the backend reads. Field name == variable name, lower-cased."""
+
+    # Looks for .env in the current folder and in the repository root (two levels up from apps/api).
+    model_config = SettingsConfigDict(env_file=(".env", "../../.env"), extra="ignore")
+
+    # --- General ---
+    env: Literal["local", "ci", "staging", "production"] = "local"
+    log_level: str = "INFO"
+    app_version: str = "0.1.0"
+
+    # --- PostgreSQL ---
+    database_url: str = "postgresql+asyncpg://workly_app:change-me-app@localhost:5432/workly"
+    # Owner role, used only by Alembic. Falls back to database_url when empty.
+    database_migrate_url: str = ""
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+
+    # --- MongoDB ---
+    mongo_uri: str = "mongodb://localhost:27017/workly"
+    mongo_migrate_uri: str = ""
+    mongo_db: str = "workly"
+
+    # --- Auth ---
+    jwt_signing_key: SecretStr = SecretStr("change-me")
+    jwt_key_id: str = "k1"
+    jwt_previous_keys: str = ""
+    access_token_ttl_seconds: int = 900
+    refresh_absolute_days: int = 30
+    refresh_idle_days: int = 7
+    otp_provider: Literal["mock", "msg91", "twilio"] = "mock"
+    otp_mock_echo: bool = False  # return the OTP in the API response (local only)
+    otp_pepper: SecretStr = SecretStr("change-me")
+    phone_pepper: SecretStr = SecretStr("change-me")
+    analytics_pepper: SecretStr = SecretStr("change-me")
+    otp_ttl_seconds: int = 300
+    otp_max_attempts: int = 5
+    otp_resend_cooldown_seconds: int = 30
+    # Secure flag on auth cookies. Browsers accept Secure cookies on http://localhost, so true
+    # works for local development too; set false only for plain-HTTP hosts other than localhost.
+    cookie_secure: bool = True
+    recent_auth_seconds: int = 600  # step-up window for sensitive actions (API §4.6)
+
+    # --- Media ---
+    media_store: Literal["minio", "local"] = "minio"
+    media_s3_endpoint: str = "http://localhost:9000"
+    media_s3_bucket: str = "workly-media"
+    media_s3_access_key: str = ""
+    media_s3_secret_key: SecretStr = SecretStr("")
+    media_public_base: str = "https://workly.localhost/media"
+
+    # --- Voice ---
+    stt_provider: str = "faster_whisper"
+    whisper_model: str = "small"
+    whisper_compute_type: str = "int8"
+    whisper_model_dir: str = "/models"
+    voice_extractor: Literal["rules", "llm", "failing"] = "rules"
+    voice_max_seconds: int = 90
+    llm_api_base: str = ""
+    llm_api_key: SecretStr = SecretStr("")
+    llm_model: str = ""
+
+    # --- Marketplace rules ---
+    instant_dispatch_batch: int = 5
+    instant_response_window_min: int = 10
+    instant_radius_widen_factor: float = 1.5
+    instant_job_ttl_min: int = 120
+    available_now_default_hours: int = 4
+    review_window_days: int = 7
+    completion_auto_confirm_hours: int = 72
+    deletion_grace_days: int = 14
+    demo_reset_enabled: bool = True
+
+    # --- Observability ---
+    sentry_dsn: str = ""
+
+    @property
+    def is_production(self) -> bool:
+        return self.env == "production"
+
+    @property
+    def effective_migrate_url(self) -> str:
+        """Alembic connection string: the owner role if configured, else the app role."""
+        return self.database_migrate_url or self.database_url
+
+    @property
+    def effective_mongo_migrate_uri(self) -> str:
+        return self.mongo_migrate_uri or self.mongo_uri
+
+    @model_validator(mode="after")
+    def forbid_unsafe_production(self) -> "Settings":
+        """Refuse to start production with demo-only shortcuts switched on (AUTH-009, SAD §11.14)."""
+        if self.env == "production":
+            if self.otp_provider == "mock" or self.otp_mock_echo:
+                raise ValueError("Mock OTP is forbidden in production")
+            if self.demo_reset_enabled:
+                raise ValueError("DEMO_RESET_ENABLED must be false in production")
+            if not self.cookie_secure:
+                raise ValueError("COOKIE_SECURE must be true in production")
+            if self.jwt_signing_key.get_secret_value().startswith("change-me"):
+                raise ValueError("JWT_SIGNING_KEY must be set to a real secret in production")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Build Settings once per process (cached)."""
+    return Settings()
+
+
+settings = get_settings()

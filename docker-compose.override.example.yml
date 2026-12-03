@@ -1,0 +1,17 @@
+# Developer overrides. Copy to docker-compose.override.yml (git-ignored);
+# Compose loads it automatically on top of docker-compose.yml.
+#
+# What it does:
+#   - exposes MongoDB and MinIO's S3 port to your machine, so you can run
+#     `uvicorn --reload` and `npm run dev` on the host against the containers;
+#   - mounts the API source into the api container and enables --reload.
+services:
+  mongo:
+    ports: ["27017:27017"]
+  minio:
+    ports: ["9000:9000", "9001:9001"]
+  api:
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./apps/api/app:/app/app
+    ports: ["8000:8000"]

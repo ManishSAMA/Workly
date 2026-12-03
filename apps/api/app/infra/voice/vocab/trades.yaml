@@ -1,0 +1,5 @@
+# Trade code -> words that mean it (English, Hindi, Hinglish). Used by rules_extractor.py.
+plumber: [plumber, "प्लंबर", nalsaaz, "नलसाज़"]
+electrician: [electrician, "इलेक्ट्रीशियन", bijli, "बिजली"]
+carpenter: [carpenter, "बढ़ई", badhai]
+painter: [painter, "पेंटर"]

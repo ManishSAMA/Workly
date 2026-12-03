@@ -1,0 +1,10 @@
+# Normalise line endings to LF for every text file.
+* text=auto eol=lf
+# Audio fixtures and images are binary.
+*.wav binary
+*.mp3 binary
+*.webm binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary

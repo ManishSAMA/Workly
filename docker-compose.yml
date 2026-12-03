@@ -1,0 +1,163 @@
+# =============================================================================
+# Workly local / demo stack (SAD §23.8 + DB §15.1, Folder Structure §11.2).
+#
+#   cp .env.example .env
+#   docker compose up --build          # whole system at https://workly.localhost
+#
+# Services start in this order:
+#   db, mongo, minio  ->  minio-init, migrate (one-shot)  ->  api, worker  ->  web  ->  caddy
+#
+# Secrets are never written here; they come from .env.
+# Hostnames inside the Compose network are the service names (db, mongo, minio),
+# so the URLs from .env (which use localhost) are overridden below.
+# =============================================================================
+name: workly
+
+# Settings shared by the api and worker containers (same image, two processes).
+x-api-env: &api-env
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://workly_app:${DB_APP_PASSWORD}@db:5432/workly
+    MONGO_URI: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASSWORD}@mongo:27017/workly?authSource=workly
+    MEDIA_S3_ENDPOINT: http://minio:9000
+
+services:
+  # --- PostgreSQL 16 + PostGIS: the authoritative business store ------------
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: workly
+      POSTGRES_USER: workly_owner
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}       # read by infra/db/init/02-app-role.sh
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro   # extensions + workly_app role (first start only)
+    ports: ["5432:5432"]                                 # local only; remove in staging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workly_owner -d workly"]
+      interval: 5s
+      retries: 20
+
+  # --- MongoDB 8: side-effect documents (notifications, voice, telemetry) ---
+  mongo:
+    image: mongo:8.0
+    command: ["--wiredTigerCacheSizeGB", "0.5"]   # small cache: shares the host with PostgreSQL and Whisper
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}        # setting these turns authentication on
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: workly
+      MONGO_APP_USER: ${MONGO_APP_USER}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD}
+      MONGO_MIGRATE_USER: ${MONGO_MIGRATE_USER}
+      MONGO_MIGRATE_PASSWORD: ${MONGO_MIGRATE_PASSWORD}
+      MONGO_READONLY_USER: ${MONGO_READONLY_USER}
+      MONGO_READONLY_PASSWORD: ${MONGO_READONLY_PASSWORD}
+    volumes:
+      - mongodata:/data/db
+      - ./infra/mongo/init-users.js:/docker-entrypoint-initdb.d/10-init-users.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    # No "ports:" entry: reachable only inside the Compose network (SAD §23.7).
+    # docker-compose.override.example.yml exposes 27017 for local development.
+
+  # --- One-shot: apply PostgreSQL (Alembic) then MongoDB migrations ---------
+  migrate:
+    build: ./apps/api
+    image: workly-api:local     # api, worker and migrate share one image (Folder Structure §11.2)
+    command: ["sh", "-c", "alembic upgrade head && python -m app.infra.mongo.migrate"]
+    env_file: .env
+    environment:
+      DATABASE_MIGRATE_URL: postgresql+asyncpg://workly_owner:${DB_OWNER_PASSWORD}@db:5432/workly
+      MONGO_MIGRATE_URI: mongodb://${MONGO_MIGRATE_USER}:${MONGO_MIGRATE_PASSWORD}@mongo:27017/workly?authSource=workly
+    depends_on:
+      db: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+    restart: "no"
+
+  # --- FastAPI HTTP server -------------------------------------------------
+  api:
+    build: ./apps/api
+    image: workly-api:local
+    <<: *api-env
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+      --proxy-headers --forwarded-allow-ips=*
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mongo: { condition: service_healthy }
+      minio: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live')"]
+      interval: 10s
+
+  # --- Background worker: job consumer + scheduler (same image as api) -----
+  worker:
+    build: ./apps/api
+    image: workly-api:local
+    <<: *api-env
+    command: python -m app.worker
+    volumes:
+      - whisper-models:/models
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mongo: { condition: service_healthy }
+
+  # --- Next.js frontend ----------------------------------------------------
+  web:
+    image: workly-web:local
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_BASE: /api/v1
+        NEXT_PUBLIC_DEMO_MODE: "true"
+    environment:
+      NEXT_PUBLIC_API_BASE: /api/v1
+      NEXT_PUBLIC_TILE_URL: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+    depends_on: [api]
+
+  # --- MinIO object storage (S3 API) for photos and voice audio ------------
+  # The official minio/minio and minio/mc images are no longer published on Docker Hub (MinIO
+  # ended its free community distribution in 2025). pgsty/minio is a community-maintained fork with
+  # the same commands and S3 API, so nothing else changes. The app only talks S3 (boto3), so any
+  # S3-compatible store (SeaweedFS, RustFS, Garage) can replace it via the MEDIA_S3_* variables.
+  minio:
+    image: pgsty/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes: [miniodata:/data]
+    ports: ["9001:9001"]                                 # console, local only
+
+  # One-shot: create the private bucket and the app's service account.
+  minio-init:
+    image: pgsty/mc
+    depends_on: [minio]
+    env_file: .env
+    volumes:
+      - ./infra/minio/init.sh:/init.sh:ro
+    entrypoint: ["sh", "/init.sh"]
+    restart: "no"
+
+  # --- Caddy: the single public entry point (same origin for web and API) --
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [web, api]
+
+volumes:
+  pgdata: {}
+  mongodata: {}
+  miniodata: {}
+  whisper-models: {}
+  caddydata: {}

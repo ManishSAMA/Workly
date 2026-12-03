@@ -1,0 +1,350 @@
+{
+  "common": {
+    "switchLanguage": "Switch language",
+    "comingSoon": "Being built",
+    "demo": "Demo",
+    "skipToContent": "Skip to content",
+    "backHome": "Back to home",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist."
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home",
+    "findJobs": "Find jobs",
+    "myWork": "My work",
+    "inbox": "Inbox",
+    "profile": "Profile",
+    "findWorkers": "Find workers",
+    "myJobs": "My jobs",
+    "settings": "Settings",
+    "role": "Choose side",
+    "roleWorker": "Work",
+    "roleHire": "Hire",
+    "account": "Account"
+  },
+  "public": {
+    "signIn": "Sign in",
+    "policies": "Policies",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "landing": {
+    "eyebrow": "Gurugram · Rohtak",
+    "title": "Skilled workers nearby, hired in minutes.",
+    "subtitle": "Plumbers, electricians, carpenters and more. Workers set up a profile by voice in Hindi or English. People hiring see who is close, available and trusted.",
+    "ctaWork": "I want work",
+    "ctaHire": "I want to hire",
+    "statWorkers": "workers nearby",
+    "statTrades": "trades",
+    "statMinutes": "minutes to a match",
+    "sampleNote": "Illustration with sample data",
+    "howTitle": "How it works",
+    "step1Title": "Tell us what you need",
+    "step1Body": "Post a job in a few taps, or say it out loud.",
+    "step2Title": "See ranked matches",
+    "step2Body": "Distance, skills, availability and reviews, with the reasons shown.",
+    "step3Title": "Hire and review",
+    "step3Body": "Confirm, get the work done, and rate each other."
+  },
+  "signIn": {
+    "title": "Sign in",
+    "subtitle": "We will text a 6-digit code to your phone.",
+    "phoneLabel": "Mobile number",
+    "phoneHint": "10 digits, without +91",
+    "phoneError": "Enter a 10-digit mobile number starting with 6–9.",
+    "submit": "Send code",
+    "demoNote": "Demo mode: the code is shown on the next screen.",
+    "rateLimited": "Too many codes requested. Try again in {seconds} seconds.",
+    "genericError": "Something went wrong. Please try again."
+  },
+  "workerDashboard": {
+    "greeting": "Good to see you",
+    "subtitle": "Here is what is happening near you.",
+    "jobsNearby": "Jobs nearby",
+    "applications": "Applications",
+    "rating": "Rating",
+    "availableNow": "Available now",
+    "recentJobs": "Jobs you may like",
+    "sampleNote": "Sample data until the jobs API is built."
+  },
+  "dispatch": {
+    "title": "Finding a worker",
+    "subtitle": "We offered this job to the 5 best matches nearby. The first to accept gets it.",
+    "waiting": "Waiting for 5 workers…",
+    "sampleNote": "Preview of the instant-dispatch screen."
+  },
+  "placeholder": {
+    "endpoints": "Backend endpoints",
+    "body": "This screen is part of the plan and will be built with its backend module."
+  },
+  "screens": {
+    "register": {
+      "title": "Create your account",
+      "description": "Sign up with your phone number. You can be a worker, hire, or both."
+    },
+    "verifyOtp": {
+      "title": "Enter the code",
+      "description": "We sent a 6-digit code to your phone."
+    },
+    "policy": {
+      "title": "Policy",
+      "description": "Privacy policy and terms of use."
+    },
+    "onboarding": {
+      "title": "Set up your profile",
+      "description": "Fill in your profile by typing, or just speak and we fill it in for you."
+    },
+    "workerProfile": {
+      "title": "My profile",
+      "description": "Your trades, skills, rate and service area."
+    },
+    "workerProfilePreview": {
+      "title": "Profile preview",
+      "description": "See your profile the way people hiring see it."
+    },
+    "availability": {
+      "title": "Availability",
+      "description": "Your weekly schedule and days you are away."
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "description": "Photos of your past work."
+    },
+    "workHistory": {
+      "title": "Work history",
+      "description": "Places and people you have worked for before."
+    },
+    "jobFeed": {
+      "title": "Jobs near you",
+      "description": "Jobs that match your trades, ranked for you."
+    },
+    "jobDetail": {
+      "title": "Job details",
+      "description": "Pay, place, timing and how to apply."
+    },
+    "myApplications": {
+      "title": "My applications",
+      "description": "Jobs you applied to and offers you received."
+    },
+    "offerDetail": {
+      "title": "Offer",
+      "description": "Accept or decline this offer."
+    },
+    "workerAssignments": {
+      "title": "My work",
+      "description": "Jobs you are hired for."
+    },
+    "assignmentDetail": {
+      "title": "Assignment",
+      "description": "Status, timeline, contact and next steps."
+    },
+    "myReviews": {
+      "title": "Reviews",
+      "description": "What people said about your work."
+    },
+    "hireDashboard": {
+      "title": "Hire",
+      "description": "Post a job or find a worker nearby."
+    },
+    "demandProfile": {
+      "title": "Your hiring profile",
+      "description": "Household or business details shown to workers."
+    },
+    "workerSearch": {
+      "title": "Find workers",
+      "description": "Search by trade and area. Filters, list and map."
+    },
+    "publicWorker": {
+      "title": "Worker profile",
+      "description": "Skills, reviews and trust badges. Send an offer."
+    },
+    "myJobs": {
+      "title": "My jobs",
+      "description": "Jobs you posted."
+    },
+    "jobPost": {
+      "title": "Post a job",
+      "description": "A few short steps. Your draft is saved as you go."
+    },
+    "myJobDetail": {
+      "title": "Job",
+      "description": "Details, edit, close or repost."
+    },
+    "candidates": {
+      "title": "Candidates",
+      "description": "Shortlist, reject or select applicants."
+    },
+    "hireAssignments": {
+      "title": "Hired workers",
+      "description": "Workers you hired and their progress."
+    },
+    "inbox": {
+      "title": "Notifications",
+      "description": "Updates about your jobs and work."
+    },
+    "myReports": {
+      "title": "My reports",
+      "description": "Problems you reported and their status."
+    },
+    "reportDetail": {
+      "title": "Report",
+      "description": "Report details and your statement."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Account, language, privacy and safety."
+    },
+    "accountSettings": {
+      "title": "Account",
+      "description": "Name, language, roles and deactivation."
+    },
+    "sessions": {
+      "title": "Signed-in devices",
+      "description": "See and sign out other devices."
+    },
+    "notificationPrefs": {
+      "title": "Notification settings",
+      "description": "Choose which optional updates you get."
+    },
+    "verification": {
+      "title": "Verification (demo)",
+      "description": "Trust badges. Verification is simulated in this version."
+    },
+    "blockedUsers": {
+      "title": "Blocked people",
+      "description": "People you blocked."
+    },
+    "privacySettings": {
+      "title": "Privacy",
+      "description": "Consents, data export and account deletion."
+    },
+    "adminOverview": {
+      "title": "Admin overview",
+      "description": "Key numbers and open cases."
+    },
+    "adminUsers": {
+      "title": "Users",
+      "description": "Search, suspend, revoke sessions."
+    },
+    "adminUserDetail": {
+      "title": "User",
+      "description": "Account details and actions."
+    },
+    "adminJobs": {
+      "title": "Jobs",
+      "description": "Moderate jobs and job photos."
+    },
+    "adminJobDetail": {
+      "title": "Job",
+      "description": "Job details and moderation."
+    },
+    "adminVerification": {
+      "title": "Verification",
+      "description": "Review verification records."
+    },
+    "adminReviews": {
+      "title": "Reviews",
+      "description": "Moderate reviews and responses."
+    },
+    "adminReports": {
+      "title": "Reports",
+      "description": "Safety reports queue."
+    },
+    "adminReportDetail": {
+      "title": "Report",
+      "description": "Case details, notes and decision."
+    },
+    "adminAnalytics": {
+      "title": "Analytics",
+      "description": "Daily metrics."
+    },
+    "adminAudit": {
+      "title": "Audit log",
+      "description": "Every privileged action, with reasons."
+    },
+    "adminSystem": {
+      "title": "System",
+      "description": "Queues, dead jobs and dependencies."
+    },
+    "adminMatchConfigs": {
+      "title": "Match configs",
+      "description": "Versions of the ranking weights."
+    },
+    "adminRoles": {
+      "title": "Admin roles",
+      "description": "Grant and revoke admin roles."
+    }
+  },
+  "verifyOtp": {
+    "title": "Enter the code",
+    "subtitle": "We sent a 6-digit code to {phone}.",
+    "codeLabel": "6-digit code",
+    "demoCode": "Demo code",
+    "useDemoCode": "Use the demo code",
+    "submit": "Verify and continue",
+    "verifying": "Checking…",
+    "invalid": "That code is not right, or it has expired. Try again or ask for a new one.",
+    "expired": "This code has expired. Ask for a new one.",
+    "suspended": "This account is suspended. Contact support.",
+    "rateLimited": "Too many attempts. Please wait a little and try again.",
+    "genericError": "Something went wrong. Please try again.",
+    "resend": "Send a new code",
+    "resendIn": "New code in {seconds}s",
+    "changeNumber": "Change number",
+    "success": "You are signed in",
+    "noChallenge": "Start by entering your mobile number.",
+    "backToSignIn": "Go to sign in"
+  },
+  "account": {
+    "title": "Your account",
+    "phone": "Signed in as {phone}",
+    "loadError": "Could not load your account. Refresh to try again.",
+    "welcomeTitle": "Welcome to Workly",
+    "welcomeBody": "Add your name, then choose whether you want to find work, hire people, or both.",
+    "nameLabel": "Your name",
+    "nameHint": "Shown to people you work with.",
+    "nameError": "Use 2–60 letters. Spaces, . ' and - are fine.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveError": "Could not save. Please try again.",
+    "staleVersion": "Your account changed in another tab. We reloaded it; please try again.",
+    "languageLabel": "Language",
+    "rolesTitle": "How you use Workly",
+    "rolesBody": "You can do both. Add a role any time.",
+    "active": "Active",
+    "nameFirst": "Add your name first.",
+    "worker": {
+      "title": "Find work",
+      "body": "Make a profile by voice or text and get job offers nearby.",
+      "add": "I want work",
+      "open": "Go to my work"
+    },
+    "demand": {
+      "title": "Hire workers",
+      "body": "Post jobs and hire trusted workers close to you.",
+      "add": "I want to hire",
+      "open": "Go to hiring"
+    },
+    "devices": "Signed-in devices",
+    "signOut": "Sign out"
+  },
+  "sessions": {
+    "title": "Signed-in devices",
+    "subtitle": "Sign out of any device you do not recognise.",
+    "back": "Account",
+    "loadError": "Could not load your devices.",
+    "unknownDevice": "Unknown device",
+    "thisDevice": "This device",
+    "lastUsed": "Last used {when}",
+    "signOutDevice": "Sign out"
+  },
+  "auth": {
+    "guard": {
+      "workerTitle": "Add the worker role first",
+      "demandTitle": "Add the hiring role first",
+      "body": "This part of Workly needs a role on your account. It takes one tap.",
+      "cta": "Open my account"
+    }
+  }
+}

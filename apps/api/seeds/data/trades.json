@@ -1,0 +1,7 @@
+[
+  {"code": "plumber", "label_en": "Plumber", "label_hi": "प्लंबर", "synonyms": ["nalsaaz", "pipe fitter"], "sort_order": 1},
+  {"code": "electrician", "label_en": "Electrician", "label_hi": "इलेक्ट्रीशियन", "synonyms": ["bijli mistri", "wireman"], "sort_order": 2},
+  {"code": "carpenter", "label_en": "Carpenter", "label_hi": "बढ़ई", "synonyms": ["badhai", "furniture mistri"], "sort_order": 3},
+  {"code": "mason", "label_en": "Mason", "label_hi": "राजमिस्त्री", "synonyms": ["mistri", "raj mistri"], "sort_order": 4},
+  {"code": "painter", "label_en": "Painter", "label_hi": "पेंटर", "synonyms": ["rangai"], "sort_order": 5}
+]

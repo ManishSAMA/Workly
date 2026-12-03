@@ -1,0 +1,96 @@
+# Workly backend: FastAPI modular monolith (SAD ADR-001, ADR-015).
+[project]
+name = "workly-api"
+version = "0.1.0"
+description = "Workly backend: FastAPI modular monolith over PostgreSQL/PostGIS and MongoDB"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "geoalchemy2>=0.16",
+    "alembic>=1.14",
+    "pymongo>=4.10",          # includes AsyncMongoClient (DB §14.2)
+    "structlog>=24.4",
+    "pyjwt>=2.10",
+    "uuid6>=2024.7.10",       # UUIDv7 (ADR-017)
+    "boto3>=1.35",            # MinIO / S3 media store
+    "pillow>=11.0",           # image processing
+    "pyyaml>=6.0",            # voice vocab files
+]
+
+[project.optional-dependencies]
+# Local speech-to-text is large; install only where the worker runs voice jobs.
+voice = ["faster-whisper>=1.1"]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*", "seeds*"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "S", "ASYNC"]
+ignore = [
+    "S101",   # assert is fine in tests
+    "N818",   # error class names are fixed by SAD §11.15 (NotFound, Conflict, ...)
+    "B008",   # Depends()/Header() in defaults is the FastAPI idiom
+    "UP046",  # keep Generic[T] for readability
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S"]
+"migrations/**" = ["E501"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["app.core.*", "app.modules.*.domain"]
+strict = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests", "app"]
+python_files = ["test_*.py"]
+
+# ---------------------------------------------------------------- import-linter
+# Module boundaries (SAD §25.11, Folder Structure §5.4). Run: lint-imports
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "core does not depend on business modules"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.modules"]
+
+[[tool.importlinter.contracts]]
+name = "domain files are pure (no FastAPI, SQLAlchemy, PyMongo)"
+type = "forbidden"
+source_modules = ["app.modules.*.domain"]
+forbidden_modules = ["fastapi", "sqlalchemy", "pymongo"]
+allow_indirect_imports = true
