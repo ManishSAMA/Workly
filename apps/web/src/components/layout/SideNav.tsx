@@ -9,12 +9,13 @@ import { Icon } from "@/components/ui/Icon";
 import { spring } from "@/components/motion/tokens";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, roleFromPath } from "./nav-items";
+import { activeHref, NAV_ITEMS, roleFromPath } from "./nav-items";
 
 export function SideNav() {
   const pathname = usePathname();
   const t = useTranslations("nav");
   const items = NAV_ITEMS[roleFromPath(pathname)];
+  const current = activeHref(items, pathname);
   return (
     <nav
       aria-label={t("main")}
@@ -22,7 +23,7 @@ export function SideNav() {
     >
       <ul className="space-y-1">
         {items.map((item) => {
-          const active = pathname.startsWith(item.href);
+          const active = item.href === current;
           return (
             <li key={item.href}>
               <Link

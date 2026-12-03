@@ -18,6 +18,8 @@ import { OffersPanel } from "@/features/offers";
 import { ApiError } from "@/lib/api/errors";
 import { api } from "@/lib/api/marketplace";
 import { Link } from "@/i18n/navigation";
+import { humanize } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export function WorkerDashboardScreen() {
   const t = useTranslations("workerDashboard");
@@ -35,6 +37,15 @@ export function WorkerDashboardScreen() {
         body="Add your trade, skills and area so hirers near you can find you."
         action={<Link href="/worker/profile"><Button>Create profile</Button></Link>}
       />
+    );
+  }
+  if (profile.isPending) {
+    return (
+      <div className="space-y-4" aria-busy="true">
+        <Skeleton className="h-9 w-2/3" />
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24" />)}</div>
+        <Skeleton className="h-40 w-full" />
+      </div>
     );
   }
   const stats = [
@@ -58,17 +69,18 @@ export function WorkerDashboardScreen() {
               <Pulse /> {t("availableNow")}
             </span>
           ) : (
-            <Link href="/worker/profile" className="text-sm font-semibold text-brand">Go available now →</Link>
+            <Link href="/worker/profile" className="inline-flex min-h-touch items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">Go available now →</Link>
           )}
         </div>
       </FadeIn>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Three across even on phones: the numbers are short, and stacking them pushes offers below the fold. */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {stats.map((s, i) => (
           <FadeIn key={s.label} delay={i * 0.05}>
-            <Card>
-              <p className="text-sm text-muted">{s.label}</p>
-              <p className="mt-1 text-3xl font-bold">
+            <Card className="p-3 sm:p-5">
+              <p className="text-xs text-muted sm:text-sm">{s.label}</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">
                 <AnimatedNumber value={s.value} format={s.format} />
               </p>
             </Card>
@@ -90,7 +102,7 @@ export function WorkerDashboardScreen() {
                 job={{
                   id: j.position_id,
                   title: j.title,
-                  trade: j.trade_code,
+                  trade: humanize(j.trade_code),
                   locality: j.locality_name,
                   payPaise: j.pay_paise,
                   unit: j.pay_unit === "MONTH" ? "month" : j.pay_unit === "DAY" ? "day" : "job",

@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDistanceKm } from "@/lib/format/distance";
 import { formatPaise } from "@/lib/format/money";
 import { api, errorText } from "@/lib/api/marketplace";
+import { humanize } from "@/lib/utils";
 
 export function JobFeedScreen() {
   const qc = useQueryClient();
@@ -54,7 +55,7 @@ export function JobFeedScreen() {
               </p>
               <div className="mt-auto">
                 {j.my_application_status ? (
-                  <Badge tone="success">{j.my_application_status}</Badge>
+                  <Badge tone="success">Applied · {humanize(j.my_application_status).toLowerCase()}</Badge>
                 ) : (
                   <Button onClick={() => apply.mutate(j.position_id)} disabled={apply.isPending}>
                     Apply

@@ -18,6 +18,9 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { formatPaise } from "@/lib/format/money";
 import { api, errorText } from "@/lib/api/marketplace";
+import { humanize } from "@/lib/utils";
+import { Icon } from "@/components/ui/Icon";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export function AssignmentDetailScreen() {
   const { assignmentId } = useParams<{ assignmentId: string }>();
@@ -25,11 +28,12 @@ export function AssignmentDetailScreen() {
   const [note, setNote] = useState("");
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const a = useQuery({ queryKey: ["assignment", assignmentId], queryFn: () => api.assignment(assignmentId) });
   const done = () => qc.invalidateQueries({ queryKey: ["assignment", assignmentId] });
   const move = useMutation({
     mutationFn: (action: "start" | "complete" | "cancel") => api.moveAssignment(assignmentId, action),
-    onSuccess: done,
+    onSuccess: () => { setConfirmCancel(false); done(); },
     onError: (e) => setNote(errorText(e)),
   });
   const review = useMutation({
@@ -38,14 +42,17 @@ export function AssignmentDetailScreen() {
     onError: (e) => setNote(errorText(e)),
   });
   const x = a.data;
-  if (!x) return null;
+  if (a.isError) return <p role="alert" className="text-danger">{errorText(a.error)}</p>;
+  if (!x) return <div className="space-y-4" aria-busy="true"><Skeleton className="h-9 w-1/2" /><Skeleton className="h-32 w-full" /></div>;
   const live = ["CONFIRMED", "IN_PROGRESS"].includes(x.status);
+  // Only the worker starts the work (the API answers 403 to the hirer).
+  const canStart = x.status === "CONFIRMED" && x.my_role === "WORKER";
   const other = x.my_role === "WORKER" ? x.hirer_name : x.worker_name;
 
   return (
     <section className="space-y-6">
       <ScreenHeader title={x.title} description={`${x.my_role === "WORKER" ? "Hirer" : "Worker"}: ${other ?? "—"}`}
-        action={<Badge tone={x.status === "COMPLETED" ? "success" : "brand"}>{x.status}</Badge>} />
+        action={<Badge tone={x.status === "COMPLETED" ? "success" : "brand"}>{humanize(x.status)}</Badge>} />
       {note ? <p role="status" className="text-sm text-muted">{note}</p> : null}
 
       <FadeIn delay={0.04}>
@@ -53,16 +60,26 @@ export function AssignmentDetailScreen() {
           <p>{x.locality_name}{x.address_line ? ` · ${x.address_line}` : ""}</p>
           <p className="font-semibold">{formatPaise(x.pay_paise)} / {String(x.pay_unit).toLowerCase()}</p>
           {x.contact_phone ? (
-            <a href={`tel:${x.contact_phone}`} className="inline-block font-semibold text-brand">Call {other}: {x.contact_phone}</a>
+            <a href={`tel:${x.contact_phone}`} className="inline-flex min-h-touch items-center gap-2 rounded-pill bg-brand px-5 text-sm font-semibold text-brand-fg shadow-card transition-transform active:scale-[0.97]">Call {other} · {x.contact_phone}</a>
           ) : null}
         </Card>
       </FadeIn>
 
       {live ? (
-        <div className="flex flex-wrap gap-2">
-          {x.status === "CONFIRMED" && x.my_role === "WORKER" ? <Button onClick={() => move.mutate("start")}>Start work</Button> : null}
-          <Button onClick={() => move.mutate("complete")}>Mark as done</Button>
-          <Button variant="ghost" onClick={() => move.mutate("cancel")}>Cancel</Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {canStart ? <Button onClick={() => move.mutate("start")} disabled={move.isPending}>Start work</Button> : null}
+          <Button variant={canStart ? "secondary" : "primary"} onClick={() => move.mutate("complete")} disabled={move.isPending}>
+            Mark as done
+          </Button>
+          {confirmCancel ? (
+            <span className="flex items-center gap-2 text-sm">
+              Cancel this work?
+              <Button variant="danger" onClick={() => move.mutate("cancel")} disabled={move.isPending}>Yes, cancel</Button>
+              <Button variant="ghost" onClick={() => setConfirmCancel(false)}>No</Button>
+            </span>
+          ) : (
+            <Button variant="ghost" onClick={() => setConfirmCancel(true)}>Cancel</Button>
+          )}
         </div>
       ) : null}
 
@@ -76,8 +93,8 @@ export function AssignmentDetailScreen() {
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} stars`}
                       onClick={() => setStars(n)}
-                      className={`min-h-touch min-w-touch text-3xl transition-transform active:scale-90 ${n <= stars ? "text-warning" : "text-border"}`}>
-                      ★
+                      className={`flex min-h-touch min-w-touch items-center justify-center transition-[transform,color] duration-150 active:scale-90 ${n <= stars ? "text-warning" : "text-border hover:text-warning/50"}`}>
+                      <Icon name="star" className="h-8 w-8 fill-current" />
                     </button>
                   ))}
                 </div>

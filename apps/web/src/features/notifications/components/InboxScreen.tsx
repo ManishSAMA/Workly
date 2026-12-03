@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { StaggerList } from "@/components/motion/StaggerList";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { formatDateTime } from "@/lib/format/dates";
+import { formatAgo, formatDateTime } from "@/lib/format/dates";
 import { api, type Row } from "@/lib/api/marketplace";
 import { Link } from "@/i18n/navigation";
 
@@ -37,7 +37,7 @@ export function InboxScreen() {
     <section className="space-y-6">
       <ScreenHeader title="Inbox" description="Offers, hires and reviews." />
       {list.isSuccess && items.length === 0 ? (
-        <EmptyState title="No notifications yet" />
+        <EmptyState icon="bell" title="No notifications yet" body="Offers, hires and reviews show up here." />
       ) : (
         <StaggerList
           items={items}
@@ -46,10 +46,21 @@ export function InboxScreen() {
           renderItem={(n) => {
             const href = linkFor(n);
             const body = (
-              <Card className={`flex flex-col gap-1 ${n.read_at ? "" : "border-brand"}`}>
-                <p className="font-semibold">{n.title}</p>
-                {n.body ? <p className="text-sm text-muted">{n.body}</p> : null}
-                <p className="text-xs text-muted">{formatDateTime(n.created_at)}</p>
+              <Card className={`flex items-start gap-3 py-4 ${href ? "transition-shadow hover:shadow-lift" : ""}`}>
+                <span
+                  className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand"}`}
+                  aria-label={n.read_at ? undefined : "New"}
+                  role={n.read_at ? undefined : "img"}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="font-semibold">{n.title}</p>
+                    <time dateTime={n.created_at} title={formatDateTime(n.created_at)} className="shrink-0 text-xs text-muted">
+                      {formatAgo(n.created_at)}
+                    </time>
+                  </div>
+                  {n.body ? <p className="mt-0.5 text-sm text-muted">{n.body}</p> : null}
+                </div>
               </Card>
             );
             return href ? <Link href={href}>{body}</Link> : body;

@@ -17,14 +17,26 @@ export const NAV_ITEMS: Record<Role, NavItem[]> = {
   ],
   hire: [
     { href: "/hire/dashboard", labelKey: "home", icon: "home" },
-    { href: "/hire/workers", labelKey: "findWorkers", icon: "search" },
+    { href: "/hire/jobs/new", labelKey: "postJob", icon: "plus" },
     { href: "/hire/jobs", labelKey: "myJobs", icon: "briefcase" },
+    { href: "/hire/assignments", labelKey: "hired", icon: "check" },
     { href: "/notifications", labelKey: "inbox", icon: "bell" },
-    { href: "/settings", labelKey: "settings", icon: "settings" },
   ],
 };
 
-/** The role is read from the URL: /hire/... is the hiring side; everything else is the worker side. */
+/** The item to highlight: the longest href that prefixes the path (/hire/jobs/new beats /hire/jobs). */
+export function activeHref(items: NavItem[], pathname: string): string | undefined {
+  return items
+    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
+
+/** Shared screens (/notifications, /settings) keep the side the user came from. */
+let lastRole: Role = "worker";
+
+/** The role is read from the URL: /hire/... is the hiring side, /worker/... the worker side. */
 export function roleFromPath(pathname: string): Role {
-  return pathname.startsWith("/hire") ? "hire" : "worker";
+  if (pathname.startsWith("/hire")) lastRole = "hire";
+  else if (pathname.startsWith("/worker")) lastRole = "worker";
+  return lastRole;
 }

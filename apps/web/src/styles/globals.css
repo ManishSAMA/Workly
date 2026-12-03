@@ -16,11 +16,12 @@
     --color-border: 226 232 240;
     --color-fg: 15 23 42;
     --color-muted: 100 116 139;
-    --color-brand: 13 148 136;       /* teal: trustworthy, readable in sunlight */
+    /* Light-mode status and brand colours are the 700 shades: >= 4.5:1 as text on white and on their tints. */
+    --color-brand: 15 118 110;       /* teal: trustworthy, readable in sunlight */
     --color-brand-fg: 255 255 255;
     --color-brand-soft: 204 251 241;
-    --color-success: 22 163 74;
-    --color-warning: 217 119 6;
+    --color-success: 21 128 61;
+    --color-warning: 180 83 9;
     --color-danger: 220 38 38;
   }
 
@@ -32,6 +33,10 @@
       --color-fg: 241 245 249;
       --color-muted: 148 163 184;
       --color-brand-soft: 19 78 74;
+      --color-brand: 45 212 191;
+      --color-brand-fg: 4 47 46;
+      --color-success: 74 222 128;
+      --color-warning: 251 191 36;
     }
   }
 
@@ -40,6 +45,20 @@
   }
   body {
     @apply bg-bg text-fg antialiased;
+  }
+  /* Browser-drawn surfaces follow the palette too. */
+  ::selection {
+    background: rgb(var(--color-brand) / 0.22);
+  }
+  input,
+  textarea {
+    caret-color: rgb(var(--color-brand));
+  }
+  html {
+    scrollbar-color: rgb(var(--color-muted) / 0.4) transparent;
+  }
+  a {
+    text-underline-offset: 4px;
   }
   /* Visible keyboard focus everywhere (keyboard-only journeys, SAD §25.9). */
   :focus-visible {

@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // lets the bottom nav use env(safe-area-inset-bottom)
-  themeColor: "#0d9488",
+  themeColor: "#0f766e",
 };
 
 export function generateStaticParams() {

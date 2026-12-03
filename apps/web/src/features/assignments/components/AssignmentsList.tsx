@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { api } from "@/lib/api/marketplace";
 import { Link } from "@/i18n/navigation";
+import { humanize } from "@/lib/utils";
 
 export function AssignmentsList({ role }: { role: "WORKER" | "DEMAND" }) {
   const list = useQuery({ queryKey: ["assignments"], queryFn: api.assignments });
@@ -28,7 +29,7 @@ export function AssignmentsList({ role }: { role: "WORKER" | "DEMAND" }) {
               <Card className="flex flex-col gap-1 transition-shadow hover:shadow-lift">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold">{a.title}</h3>
-                  <Badge tone={a.status === "COMPLETED" ? "success" : a.status === "CANCELLED" ? "danger" : "brand"}>{a.status}</Badge>
+                  <Badge tone={a.status === "COMPLETED" ? "success" : a.status === "CANCELLED" ? "danger" : "brand"}>{humanize(a.status)}</Badge>
                 </div>
                 <p className="text-sm text-muted">
                   {role === "WORKER" ? `Hirer: ${a.hirer_name ?? "—"}` : `Worker: ${a.worker_name ?? "—"}`} · {a.locality_name}

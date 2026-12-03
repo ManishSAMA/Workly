@@ -9,12 +9,13 @@ import { Icon } from "@/components/ui/Icon";
 import { spring } from "@/components/motion/tokens";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, roleFromPath } from "./nav-items";
+import { activeHref, NAV_ITEMS, roleFromPath } from "./nav-items";
 
 export function BottomNav() {
   const pathname = usePathname();
   const t = useTranslations("nav");
   const items = NAV_ITEMS[roleFromPath(pathname)];
+  const current = activeHref(items, pathname);
   return (
     <nav
       aria-label={t("main")}
@@ -22,7 +23,7 @@ export function BottomNav() {
     >
       <ul className="grid grid-cols-5">
         {items.map((item) => {
-          const active = pathname.startsWith(item.href);
+          const active = item.href === current;
           return (
             <li key={item.href}>
               <Link

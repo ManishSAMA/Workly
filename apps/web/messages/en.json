@@ -21,7 +21,9 @@
     "role": "Choose side",
     "roleWorker": "Work",
     "roleHire": "Hire",
-    "account": "Account"
+    "account": "Account",
+    "postJob": "Post a job",
+    "hired": "Hired"
   },
   "public": {
     "signIn": "Sign in",
@@ -30,9 +32,8 @@
     "terms": "Terms"
   },
   "landing": {
-    "eyebrow": "Gurugram · Rohtak",
     "title": "Skilled workers nearby, hired in minutes.",
-    "subtitle": "Plumbers, electricians, carpenters and more. Workers set up a profile by voice in Hindi or English. People hiring see who is close, available and trusted.",
+    "subtitle": "Plumbers, electricians, carpenters and more. Workers set up a profile in a few minutes, in Hindi or English. People hiring see who is close, available and trusted.",
     "ctaWork": "I want work",
     "ctaHire": "I want to hire",
     "statWorkers": "workers nearby",
@@ -41,7 +42,7 @@
     "sampleNote": "Illustration with sample data",
     "howTitle": "How it works",
     "step1Title": "Tell us what you need",
-    "step1Body": "Post a job in a few taps, or say it out loud.",
+    "step1Body": "Post a job in a few taps. Instant jobs go to the 5 best workers nearby.",
     "step2Title": "See ranked matches",
     "step2Body": "Distance, skills, availability and reviews, with the reasons shown.",
     "step3Title": "Hire and review",
@@ -316,7 +317,7 @@
     "nameFirst": "Add your name first.",
     "worker": {
       "title": "Find work",
-      "body": "Make a profile by voice or text and get job offers nearby.",
+      "body": "Make a profile and get job offers nearby.",
       "add": "I want work",
       "open": "Go to my work"
     },

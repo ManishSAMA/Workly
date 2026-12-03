@@ -67,7 +67,7 @@ Where every file goes and why: [docs/architecture/Workly_Folder_Structure_v1.0.m
 | **MVP marketplace (2026-12-03)**: catalog, media upload to Supabase Storage, worker and hirer profiles, jobs, ranked matching with explanations, instant dispatch (top 5, first to accept wins), offers from the ranked list, applications, assignments, reviews (one score, prior 4.0, m = 5), in-app notifications | **Ready** |
 | Database and pictures on **Supabase** (PostgreSQL + PostGIS, private Storage bucket, row-level security on) | Ready, see [the setup guide](docs/guides/mvp-setup-supabase-and-sms.md) |
 | OTP made and checked by FastAPI; delivered to the log (dev) or as SMS through an Android phone gateway (demo) | Ready |
-| Web: worker profile, live offers, job feed, post job, job page with dispatch radar + ranked list, assignments with reviews, inbox | Ready (simple screens; the full design comes later) |
+| Web: worker profile, live offers, job feed, post job, job page with dispatch radar + ranked list, assignments with reviews, inbox | Ready: responsive (phone bottom tabs, tablet rail, desktop sidebar), live offer countdown, dispatch radar with live answers, score legend, loading and empty states |
 | Voice input, verification, safety reports, privacy requests, admin | Not in the MVP (skeletons only) |
 
 **Start here:** [docs/guides/mvp-setup-supabase-and-sms.md](docs/guides/mvp-setup-supabase-and-sms.md).

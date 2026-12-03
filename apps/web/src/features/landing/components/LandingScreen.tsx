@@ -15,7 +15,7 @@ import { HeroCards } from "./HeroCards";
 export async function LandingScreen() {
   const t = await getTranslations("landing");
   const steps: Array<{ icon: IconName; title: string; body: string }> = [
-    { icon: "mic", title: t("step1Title"), body: t("step1Body") },
+    { icon: "plus", title: t("step1Title"), body: t("step1Body") },
     { icon: "search", title: t("step2Title"), body: t("step2Body") },
     { icon: "check", title: t("step3Title"), body: t("step3Body") },
   ];
@@ -35,8 +35,7 @@ export async function LandingScreen() {
         />
         <div className="relative mx-auto grid max-w-content items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-2">
           <FadeIn>
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand">{t("eyebrow")}</p>
-            <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t("title")}</h1>
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t("title")}</h1>
             <p className="mt-4 max-w-xl text-lg text-muted">{t("subtitle")}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link

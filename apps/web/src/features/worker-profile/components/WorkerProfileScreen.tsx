@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/api/errors";
 import { api, errorText, uploadPhoto, type Row } from "@/lib/api/marketplace";
+import { humanize } from "@/lib/utils";
 
 export function WorkerProfileScreen() {
   const qc = useQueryClient();
@@ -99,7 +100,7 @@ export function WorkerProfileScreen() {
       <ScreenHeader
         title="My worker profile"
         description="Hirers near you see this. Your exact location is never shown."
-        action={p ? <Badge tone={p.publication_state === "PUBLISHED" ? "success" : "warning"}>{p.publication_state}</Badge> : null}
+        action={p ? <Badge tone={p.publication_state === "PUBLISHED" ? "success" : "warning"}>{humanize(p.publication_state)}</Badge> : null}
       />
 
       {p ? (
