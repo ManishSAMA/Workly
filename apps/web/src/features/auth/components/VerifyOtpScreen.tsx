@@ -9,7 +9,7 @@
  * Errors: OTP_INVALID (wrong, expired or used code: one message for all, on purpose),
  * ACCOUNT_SUSPENDED, RATE_LIMITED. A resend is allowed after the server's cooldown.
  */
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -101,7 +101,7 @@ export function VerifyOtpScreen() {
     <Shell>
       <AnimatePresence mode="wait">
         {done ? (
-          <motion.div
+          <m.div
             key="done"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -109,14 +109,14 @@ export function VerifyOtpScreen() {
           >
             <CheckmarkDraw size={64} label={t("success")} />
             <p className="mt-4 text-lg font-semibold">{t("success")}</p>
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div key="form" exit={{ opacity: 0 }} transition={{ duration: duration.fast }}>
+          <m.div key="form" exit={{ opacity: 0 }} transition={{ duration: duration.fast }}>
             <h1 className="text-2xl font-bold">{t("title")}</h1>
             <p className="mt-1 text-sm text-muted">{t("subtitle", { phone: masked })}</p>
 
             {challenge.devCode ? (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: duration.base, ease: ease.standard }}
@@ -134,7 +134,7 @@ export function VerifyOtpScreen() {
                 >
                   {challenge.devCode}
                 </button>
-              </motion.div>
+              </m.div>
             ) : null}
 
             <form
@@ -155,7 +155,7 @@ export function VerifyOtpScreen() {
               />
               <AnimatePresence>
                 {error || expired ? (
-                  <motion.p
+                  <m.p
                     role="alert"
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
@@ -163,7 +163,7 @@ export function VerifyOtpScreen() {
                     className="text-sm text-danger"
                   >
                     {expired ? t("expired") : error}
-                  </motion.p>
+                  </m.p>
                 ) : null}
               </AnimatePresence>
               <Button type="submit" block disabled={pending || expired || code.length !== 6}>
@@ -184,7 +184,7 @@ export function VerifyOtpScreen() {
                 {resendIn > 0 ? t("resendIn", { seconds: resendIn }) : t("resend")}
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </Shell>

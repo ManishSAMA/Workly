@@ -3,7 +3,7 @@
  * Side navigation: an icon rail on tablets (md, ≥768 px) that becomes a full sidebar with
  * labels on laptops (lg, ≥1024 px) — SAD §12.9. Hidden on phones (BottomNav is used there).
  */
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/Icon";
 import { spring } from "@/components/motion/tokens";
@@ -36,7 +36,7 @@ export function SideNav() {
                 )}
               >
                 {active ? (
-                  <motion.span layoutId="side-nav-active" transition={spring.gentle}
+                  <m.span layoutId="side-nav-active" transition={spring.gentle}
                     className="absolute inset-0 rounded-xl bg-brand-soft" />
                 ) : null}
                 <Icon name={item.icon} className="relative h-5 w-5" />

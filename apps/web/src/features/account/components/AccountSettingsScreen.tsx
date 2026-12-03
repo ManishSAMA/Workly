@@ -6,7 +6,7 @@
  * opens with a short welcome that asks for a name and a role. Adding a role returns a fresh
  * access token; the hook stores it so the worker/hire sections unlock at once.
  */
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { FadeIn } from "@/components/motion/FadeIn";
@@ -103,7 +103,7 @@ export function AccountSettingsScreen() {
 
       <AnimatePresence>
         {isNewcomer ? (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, height: 0 }}
@@ -112,7 +112,7 @@ export function AccountSettingsScreen() {
           >
             <h2 className="font-semibold text-brand">{t("welcomeTitle")}</h2>
             <p className="mt-1 text-sm">{t("welcomeBody")}</p>
-          </motion.div>
+          </m.div>
         ) : null}
       </AnimatePresence>
 
@@ -136,7 +136,7 @@ export function AccountSettingsScreen() {
             </Button>
             <AnimatePresence>
               {saved ? (
-                <motion.span
+                <m.span
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0 }}
@@ -144,7 +144,7 @@ export function AccountSettingsScreen() {
                   role="status"
                 >
                   <Icon name="check" className="h-4 w-4" /> {t("saved")}
-                </motion.span>
+                </m.span>
               ) : null}
             </AnimatePresence>
           </div>

@@ -3,7 +3,7 @@
  * Mobile bottom tab bar (< 768 px, SAD §12.9). Sits above the phone's home indicator
  * (safe-area inset). The active tab's highlight slides between tabs (shared layoutId).
  */
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/Icon";
 import { spring } from "@/components/motion/tokens";
@@ -35,7 +35,7 @@ export function BottomNav() {
                 )}
               >
                 {active ? (
-                  <motion.span layoutId="bottom-nav-active" transition={spring.gentle}
+                  <m.span layoutId="bottom-nav-active" transition={spring.gentle}
                     className="absolute top-0 h-0.5 w-10 rounded-full bg-brand" />
                 ) : null}
                 <Icon name={item.icon} />

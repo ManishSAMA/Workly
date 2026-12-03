@@ -96,3 +96,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Lenis (smooth scroll): its recommended base rules. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}

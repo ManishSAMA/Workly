@@ -3,7 +3,7 @@
  * Switches between the worker side and the hiring side (a user may hold both capabilities).
  * The pill slides under the selected role.
  */
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 import { spring } from "@/components/motion/tokens";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -28,7 +28,7 @@ export function RoleSwitcher() {
           className={cn("relative rounded-pill px-3 py-1.5 font-medium", role === o.role ? "text-brand-fg" : "text-muted")}
         >
           {role === o.role ? (
-            <motion.span layoutId="role-pill" transition={spring.gentle} className="absolute inset-0 rounded-pill bg-brand" />
+            <m.span layoutId="role-pill" transition={spring.gentle} className="absolute inset-0 rounded-pill bg-brand" />
           ) : null}
           <span className="relative">{o.label}</span>
         </Link>

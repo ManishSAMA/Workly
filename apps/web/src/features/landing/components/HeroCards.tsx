@@ -3,7 +3,7 @@
  * The hero's stack of sample worker cards. Cards enter with a stagger, then float gently.
  * Sample data only (clearly illustrative; no real people). Reduced motion: static stack.
  */
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { duration, ease, stagger } from "@/components/motion/tokens";
 import { useReducedMotionSafe } from "@/components/motion/useReducedMotionSafe";
 import { Icon } from "@/components/ui/Icon";
@@ -19,7 +19,7 @@ export function HeroCards() {
   return (
     <div className="relative mx-auto w-full max-w-sm" aria-hidden="true">
       {SAMPLE.map((w, i) => (
-        <motion.div
+        <m.div
           key={w.initials}
           className="mb-3 flex items-center gap-4 rounded-card border border-border bg-surface p-4 shadow-lift"
           style={{ marginLeft: `${i * 1.25}rem` }}
@@ -48,7 +48,7 @@ export function HeroCards() {
             <p className="text-xl font-bold text-brand">{w.score}</p>
             <p className="text-[10px] uppercase text-muted">match</p>
           </div>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

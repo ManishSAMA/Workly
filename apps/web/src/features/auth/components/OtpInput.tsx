@@ -7,7 +7,7 @@
  * - Each box pops slightly when it receives a digit; `shake` wiggles the row after a wrong code.
  *   Both animations are skipped under reduced motion.
  */
-import { motion, useAnimationControls } from "motion/react";
+import { m, useAnimationControls } from "motion/react";
 import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent } from "react";
 import { useReducedMotionSafe } from "@/components/motion/useReducedMotionSafe";
 import { cn } from "@/lib/utils";
@@ -56,9 +56,9 @@ export function OtpInput({ value, onChange, onComplete, label, invalid, shakeKey
   return (
     <fieldset disabled={disabled}>
       <legend className="mb-2 block text-sm font-medium">{label}</legend>
-      <motion.div animate={controls} className="flex justify-between gap-2">
+      <m.div animate={controls} className="flex justify-between gap-2">
         {Array.from({ length: LENGTH }, (_, i) => (
-          <motion.input
+          <m.input
             key={i}
             ref={(el) => {
               refs.current[i] = el;
@@ -86,7 +86,7 @@ export function OtpInput({ value, onChange, onComplete, label, invalid, shakeKey
             )}
           />
         ))}
-      </motion.div>
+      </m.div>
     </fieldset>
   );
 }

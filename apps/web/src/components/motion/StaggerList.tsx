@@ -5,7 +5,7 @@
  * so a long list never makes the user wait (SAD §12.10 "never delay a user from acting").
  * Items use `layout` so re-sorting after a filter change slides them to new positions.
  */
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
 import { distance, duration, ease, spring, stagger } from "./tokens";
 import { useReducedMotionSafe } from "./useReducedMotionSafe";
@@ -24,7 +24,7 @@ export function StaggerList<T>({ items, getKey, renderItem, className }: Stagger
     <ul className={className}>
       <AnimatePresence initial={true}>
         {items.map((item, i) => (
-          <motion.li
+          <m.li
             key={getKey(item)}
             layout={!reduced}
             initial={{ opacity: 0, y: reduced ? 0 : distance.cardRise }}
@@ -38,7 +38,7 @@ export function StaggerList<T>({ items, getKey, renderItem, className }: Stagger
             }}
           >
             {renderItem(item)}
-          </motion.li>
+          </m.li>
         ))}
       </AnimatePresence>
     </ul>

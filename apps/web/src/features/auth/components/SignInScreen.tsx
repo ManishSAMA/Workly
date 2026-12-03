@@ -6,7 +6,7 @@
  * the challenge for the next screen and goes to /verify-otp (keeping any ?next= path).
  * Someone already signed in is sent straight to their home screen.
  */
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -85,7 +85,7 @@ export function SignInScreen() {
           </form>
           <AnimatePresence>
             {notice ? (
-              <motion.p
+              <m.p
                 role="status"
                 className="mt-4 rounded-xl bg-warning/10 p-3 text-sm text-warning"
                 initial={{ opacity: 0, height: 0 }}
@@ -94,7 +94,7 @@ export function SignInScreen() {
                 transition={{ duration: duration.base, ease: ease.standard }}
               >
                 {notice}
-              </motion.p>
+              </m.p>
             ) : null}
           </AnimatePresence>
           <p className="mt-4 text-xs text-muted">{t("demoNote")}</p>
