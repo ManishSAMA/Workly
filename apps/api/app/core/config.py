@@ -46,7 +46,11 @@ class Settings(BaseSettings):
     access_token_ttl_seconds: int = 900
     refresh_absolute_days: int = 30
     refresh_idle_days: int = 7
-    otp_provider: Literal["mock", "msg91", "twilio"] = "mock"
+    otp_provider: Literal["mock", "android_gateway", "msg91", "twilio"] = "mock"
+    # "android_gateway": SMS through a phone running "SMS Gateway for Android" in Local Server mode.
+    otp_gateway_url: str = "http://127.0.0.1:8080"  # phone IP on Wi-Fi, or adb-forwarded port over USB
+    otp_gateway_user: str = "sms"
+    otp_gateway_password: SecretStr = SecretStr("")
     otp_mock_echo: bool = False  # return the OTP in the API response (local only)
     otp_pepper: SecretStr = SecretStr("change-me")
     phone_pepper: SecretStr = SecretStr("change-me")
@@ -60,12 +64,17 @@ class Settings(BaseSettings):
     recent_auth_seconds: int = 600  # step-up window for sensitive actions (API §4.6)
 
     # --- Media ---
-    media_store: Literal["minio", "local"] = "minio"
+    # "supabase" in the MVP (Supabase Storage, private bucket); "local" for tests and offline work.
+    media_store: Literal["supabase", "minio", "local"] = "supabase"
     media_s3_endpoint: str = "http://localhost:9000"
     media_s3_bucket: str = "workly-media"
     media_s3_access_key: str = ""
     media_s3_secret_key: SecretStr = SecretStr("")
     media_public_base: str = "https://workly.localhost/media"
+    # Supabase project (Storage REST API). The service-role key is server-only: never send it to a browser.
+    supabase_url: str = ""
+    supabase_service_role_key: SecretStr = SecretStr("")
+    supabase_bucket: str = "workly-media"
 
     # --- Voice ---
     stt_provider: str = "faster_whisper"
@@ -109,8 +118,8 @@ class Settings(BaseSettings):
     def forbid_unsafe_production(self) -> "Settings":
         """Refuse to start production with demo-only shortcuts switched on (AUTH-009, SAD §11.14)."""
         if self.env == "production":
-            if self.otp_provider == "mock" or self.otp_mock_echo:
-                raise ValueError("Mock OTP is forbidden in production")
+            if self.otp_provider in ("mock", "android_gateway") or self.otp_mock_echo:
+                raise ValueError("Mock and phone-gateway OTP are forbidden in production")
             if self.demo_reset_enabled:
                 raise ValueError("DEMO_RESET_ENABLED must be false in production")
             if not self.cookie_secure:

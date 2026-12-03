@@ -1,25 +1,57 @@
-"""Public interface of the media module: the ONLY names other modules may import (SAD §9.5).
+"""Public interface of the media module: the ONLY names other modules may import (SAD §9.5)."""
 
-Functions here are thin wrappers over service.py / repository.py. Signatures are finalised
-when the module is implemented; the names below are fixed by Folder Structure §6.3.3.
-"""
+import asyncio
+import uuid
 
+from sqlalchemy.ext.asyncio import AsyncSession
 
-async def create_upload(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.3 for its contract."""
-    raise NotImplementedError("media.create_upload")
-
-
-async def finalize_upload(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.3 for its contract."""
-    raise NotImplementedError("media.finalize_upload")
+from app.core.errors import ValidationFailed
+from app.infra.db.sql import execute, fetch_all, fetch_one
+from app.infra.storage import get_media_store
 
 
-async def presigned_get(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.3 for its contract."""
-    raise NotImplementedError("media.presigned_get")
+async def signed_url(media_id: uuid.UUID, object_key: str | None = None, session: AsyncSession | None = None) -> str:
+    """A 15-minute signed URL for one stored picture. Pass `object_key` when you have it already."""
+    if object_key is None:
+        assert session is not None, "pass object_key or session"
+        row = await fetch_one(session, "SELECT object_key FROM media_objects WHERE id = :id", id=media_id)
+        if row is None:
+            return ""
+        object_key = row["object_key"]
+    return await asyncio.to_thread(get_media_store().presign_get, object_key)
 
 
-async def schedule_delete(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.3 for its contract."""
-    raise NotImplementedError("media.schedule_delete")
+async def signed_urls(session: AsyncSession, media_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Signed URLs for many pictures at once: {media_id: url}."""
+    if not media_ids:
+        return {}
+    rows = await fetch_all(session, "SELECT id, object_key FROM media_objects WHERE id = ANY(:ids)", ids=media_ids)
+    urls = await asyncio.gather(*(signed_url(r["id"], r["object_key"]) for r in rows))
+    return {r["id"]: u for r, u in zip(rows, urls, strict=True)}
+
+
+async def require_own_media(session: AsyncSession, media_id: uuid.UUID, owner_id: uuid.UUID, kind: str) -> None:
+    """422 unless the picture exists, is READY, has this kind and was uploaded by `owner_id`."""
+    row = await fetch_one(
+        session,
+        "SELECT 1 FROM media_objects WHERE id = :id AND owner_id = :o AND kind = :k AND state = 'READY'",
+        id=media_id,
+        o=owner_id,
+        k=kind,
+    )
+    if row is None:
+        raise ValidationFailed("VALIDATION_FAILED", fields={"media_id": "UNKNOWN_MEDIA"})
+
+
+async def link_to_worker_profile(session: AsyncSession, media_id: uuid.UUID, worker_profile_id: uuid.UUID) -> None:
+    """Set the employee foreign key on a picture uploaded before the profile existed."""
+    await execute(
+        session, "UPDATE media_objects SET worker_profile_id = :w WHERE id = :id", w=worker_profile_id, id=media_id
+    )
+
+
+async def link_to_demand_profile(session: AsyncSession, media_id: uuid.UUID, demand_profile_id: uuid.UUID) -> None:
+    """Set the client foreign key on a job picture."""
+    await execute(
+        session, "UPDATE media_objects SET demand_profile_id = :d WHERE id = :id", d=demand_profile_id, id=media_id
+    )

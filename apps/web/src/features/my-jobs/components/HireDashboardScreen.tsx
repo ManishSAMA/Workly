@@ -1,13 +1,7 @@
-/**
- * HireDashboardScreen: placeholder screen for /hire/dashboard.
- *
- * Endpoints: GET /jobs?mine=true, GET /jobs/{id}, close/cancel/repost (backend module: jobs)
- * Replace the EmptyState with the real screen when the endpoints exist.
- */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderScreen } from "@/components/layout/PlaceholderScreen";
+"use client";
+/** Hire home (/hire/dashboard): the hirer's jobs with a "Post a job" button. */
+import { MyJobsScreen } from "./MyJobsScreen";
 
-export async function HireDashboardScreen() {
-  const t = await getTranslations("screens.hireDashboard");
-  return <PlaceholderScreen title={t("title")} description={t("description")} endpoints="GET /jobs?mine=true, GET /jobs/{id}, close/cancel/repost" />;
+export function HireDashboardScreen() {
+  return <MyJobsScreen title="Hire workers" />;
 }

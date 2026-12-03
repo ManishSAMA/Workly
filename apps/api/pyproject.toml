@@ -20,6 +20,8 @@ dependencies = [
     "boto3>=1.35",            # MinIO / S3 media store
     "pillow>=11.0",           # image processing
     "pyyaml>=6.0",            # voice vocab files
+    "httpx>=0.28",            # Supabase Storage REST API
+    "python-multipart>=0.0.18",  # photo uploads (multipart/form-data)
 ]
 
 [project.optional-dependencies]
@@ -58,6 +60,9 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S"]
 "migrations/**" = ["E501"]
+# MVP modules use hand-written SQL strings; splitting them hurts readability more than long lines do.
+"app/modules/{catalog,hiring,jobs,reviews,workers}/*.py" = ["E501"]
+"seeds/demo.py" = ["E501"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]

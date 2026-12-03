@@ -1,67 +1,105 @@
 "use client";
 /**
- * Worker home (/worker/dashboard). Shows the motion building blocks working together:
- * counters (AnimatedNumber), a staggered card list (StaggerList), the available-now pulse.
- *
- * Endpoints (when built): GET /worker/profile, GET /jobs (feed), GET /applications.
- * Uses SAMPLE data until the jobs API exists; the note on screen says so.
+ * Worker home (/worker/dashboard): rating and work counters, open job offers (live), and the
+ * nearest open jobs from the feed.
+ * Endpoints: GET /worker/profile, GET /offers, GET /jobs?view=feed
  */
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { Pulse } from "@/components/motion/Pulse";
 import { StaggerList } from "@/components/motion/StaggerList";
-import { JobCard, type JobCardData } from "@/components/domain/JobCard";
+import { JobCard } from "@/components/domain/JobCard";
 import { Card } from "@/components/ui/Card";
-
-const SAMPLE_JOBS: JobCardData[] = [
-  { id: "s1", title: "Fix leaking kitchen tap", trade: "Plumber", locality: "Sector 14, Gurugram", payPaise: 60000, unit: "job", distanceKm: 1.2 },
-  { id: "s2", title: "Install 3 ceiling fans", trade: "Electrician", locality: "DLF Phase 3, Gurugram", payPaise: 90000, unit: "job", distanceKm: 2.8 },
-  { id: "s3", title: "Shop wiring, 2 days", trade: "Electrician", locality: "Model Town, Rohtak", payPaise: 80000, unit: "day", distanceKm: 4.4 },
-];
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Button } from "@/components/ui/Button";
+import { OffersPanel } from "@/features/offers";
+import { ApiError } from "@/lib/api/errors";
+import { api } from "@/lib/api/marketplace";
+import { Link } from "@/i18n/navigation";
 
 export function WorkerDashboardScreen() {
   const t = useTranslations("workerDashboard");
+  const profile = useQuery({
+    queryKey: ["worker-profile"],
+    queryFn: () => api.workerProfile().catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e))),
+  });
+  const feed = useQuery({ queryKey: ["job-feed"], queryFn: api.jobFeed, enabled: Boolean(profile.data) });
+  const p = profile.data;
+
+  if (profile.isSuccess && !p) {
+    return (
+      <EmptyState
+        title="Create your worker profile"
+        body="Add your trade, skills and area so hirers near you can find you."
+        action={<Link href="/worker/profile"><Button>Create profile</Button></Link>}
+      />
+    );
+  }
   const stats = [
-    { label: t("jobsNearby"), value: 14 },
-    { label: t("applications"), value: 3 },
-    { label: t("rating"), value: 4.7, format: (n: number) => n.toFixed(1) },
+    { label: t("rating"), value: p?.reputation?.smoothed_score ?? 4, format: (n: number) => n.toFixed(2) },
+    { label: "Reviews", value: p?.reputation?.review_count ?? 0 },
+    { label: "Jobs done", value: p?.reputation?.completed_assignments ?? 0 },
   ];
   return (
     <div className="space-y-8">
       <FadeIn>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{t("greeting")}</h1>
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+              {t("greeting")}
+              {p ? `, ${p.display_name}` : ""}
+            </h1>
             <p className="text-muted">{t("subtitle")}</p>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-pill bg-success/10 px-3 py-1.5 text-sm font-medium text-success">
-            <Pulse /> {t("availableNow")}
-          </span>
+          {p?.available_now ? (
+            <span className="inline-flex items-center gap-2 rounded-pill bg-success/10 px-3 py-1.5 text-sm font-medium text-success">
+              <Pulse /> {t("availableNow")}
+            </span>
+          ) : (
+            <Link href="/worker/profile" className="text-sm font-semibold text-brand">Go available now →</Link>
+          )}
         </div>
       </FadeIn>
 
-      {/* 1 column on phones, 3 from sm. */}
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((s, i) => (
           <FadeIn key={s.label} delay={i * 0.05}>
             <Card>
               <p className="text-sm text-muted">{s.label}</p>
-              <p className="mt-1 text-3xl font-bold"><AnimatedNumber value={s.value} format={s.format} /></p>
+              <p className="mt-1 text-3xl font-bold">
+                <AnimatedNumber value={s.value} format={s.format} />
+              </p>
             </Card>
           </FadeIn>
         ))}
       </div>
 
+      <OffersPanel />
+
       <section>
         <h2 className="mb-3 text-lg font-semibold">{t("recentJobs")}</h2>
         <StaggerList
-          items={SAMPLE_JOBS}
-          getKey={(j) => j.id}
-          renderItem={(j) => <JobCard job={j} />}
+          items={(feed.data?.items ?? []).slice(0, 4)}
+          getKey={(j) => j.position_id}
           className="grid gap-3 md:grid-cols-2"
+          renderItem={(j) => (
+            <Link href="/worker/jobs">
+              <JobCard
+                job={{
+                  id: j.position_id,
+                  title: j.title,
+                  trade: j.trade_code,
+                  locality: j.locality_name,
+                  payPaise: j.pay_paise,
+                  unit: j.pay_unit === "MONTH" ? "month" : j.pay_unit === "DAY" ? "day" : "job",
+                  distanceKm: Number(j.distance_km),
+                }}
+              />
+            </Link>
+          )}
         />
-        <p className="mt-3 text-xs text-muted">{t("sampleNote")}</p>
       </section>
     </div>
   );

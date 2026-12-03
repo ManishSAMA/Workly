@@ -20,5 +20,5 @@
 
 ## Status
 
-Skeleton only. The tables/collections already exist (Alembic `0001_initial`, Mongo `m0001_initial`);
-endpoints, ORM classes and use cases are added when this module is built (SAD §27.8 order).
+MVP built (2026-12-03). rank_candidates(): PostGIS candidate query (SAD §15.9) + explainable score (SAD §15.8, scoring.py). GET /positions/{id}/candidates. Regression test: tests/test_report_table_5_1.py.
+The MVP uses hand-written SQL (app/infra/db/sql.py) instead of ORM classes; files not listed above are still skeletons.

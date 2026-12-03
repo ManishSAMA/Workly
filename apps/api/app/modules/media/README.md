@@ -20,5 +20,5 @@
 
 ## Status
 
-Skeleton only. The tables/collections already exist (Alembic `0001_initial`, Mongo `m0001_initial`);
-endpoints, ORM classes and use cases are added when this module is built (SAD §27.8 order).
+MVP built (2026-12-03). POST /media (multipart upload: checked, EXIF stripped, re-encoded, stored in the private Supabase bucket) and GET /media/{id} (15-minute signed URL). Each picture has owner_id plus worker_profile_id (employee) or demand_profile_id (client) as foreign keys (migration 0002).
+The MVP uses hand-written SQL (app/infra/db/sql.py) instead of ORM classes; files not listed above are still skeletons.

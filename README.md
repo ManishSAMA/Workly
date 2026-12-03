@@ -64,13 +64,16 @@ Where every file goes and why: [docs/architecture/Workly_Folder_Structure_v1.0.m
 | **`identity`: OTP sign-in, refresh rotation with reuse detection, sign-out, `/me`, add worker/hire role, signed-in devices** | **Ready, tested against PostgreSQL** |
 | Background job queue (outbox) + worker + scheduler | Ready |
 | Health endpoints `/health/live`, `/health/ready` | Ready |
-| The other 16 business modules | Skeletons with documented files; endpoints come next (SAD §27.8 order) |
-| Web: responsive shells, motion system, EN/HI, landing, worker dashboard, dispatch radar | Ready (sample data where noted) |
-| **Web: sign-in, verify code (demo code banner), session restore on reload, route guards, account page (name, language, roles), signed-in devices, sign-out** | **Ready, wired to the API** |
-| Web: the other routes from Folder Structure §9.2 | Placeholders naming their endpoints |
+| **MVP marketplace (2026-12-03)**: catalog, media upload to Supabase Storage, worker and hirer profiles, jobs, ranked matching with explanations, instant dispatch (top 5, first to accept wins), offers from the ranked list, applications, assignments, reviews (one score, prior 4.0, m = 5), in-app notifications | **Ready** |
+| Database and pictures on **Supabase** (PostgreSQL + PostGIS, private Storage bucket, row-level security on) | Ready, see [the setup guide](docs/guides/mvp-setup-supabase-and-sms.md) |
+| OTP made and checked by FastAPI; delivered to the log (dev) or as SMS through an Android phone gateway (demo) | Ready |
+| Web: worker profile, live offers, job feed, post job, job page with dispatch radar + ranked list, assignments with reviews, inbox | Ready (simple screens; the full design comes later) |
+| Voice input, verification, safety reports, privacy requests, admin | Not in the MVP (skeletons only) |
 
-**Next step:** `catalog` + `workers` + `demand` (Folder Structure §17, step 5). Identity items still open: Terms/Privacy
-consent screen and `CONSENT_REQUIRED` enforcement, revoke-all, deactivation and deletion, admin audit on sign-in.
+**Start here:** [docs/guides/mvp-setup-supabase-and-sms.md](docs/guides/mvp-setup-supabase-and-sms.md).
+Known MVP shortcuts (each marked `shortcut:` in the code): offers expire when read rather than by a
+scheduler; accepting an offer confirms the hire directly; scheduled jobs ignore date-range unavailability;
+web screens use hand-written API types and English text.
 
 ## Documentation
 

@@ -1,20 +1,22 @@
-"""Public interface of the catalog module: the ONLY names other modules may import (SAD §9.5).
+"""Public interface of the catalog module: the ONLY names other modules may import (SAD §9.5)."""
 
-Functions here are thin wrappers over service.py / repository.py. Signatures are finalised
-when the module is implemented; the names below are fixed by Folder Structure §6.3.2.
-"""
+import uuid
 
+from sqlalchemy.ext.asyncio import AsyncSession
 
-async def get_trade(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.2 for its contract."""
-    raise NotImplementedError("catalog.get_trade")
+from app.infra.db.sql import fetch_one
 
 
-async def resolve_locality(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.2 for its contract."""
-    raise NotImplementedError("catalog.resolve_locality")
+async def get_trade(session: AsyncSession, code: str) -> dict | None:
+    """The active trade with this code, or None."""
+    return await fetch_one(session, "SELECT code, label_en, label_hi FROM trades WHERE code = :c AND is_active", c=code)
 
 
-async def list_trades(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.2 for its contract."""
-    raise NotImplementedError("catalog.list_trades")
+async def resolve_locality(session: AsyncSession, locality_id: uuid.UUID) -> dict | None:
+    """The locality with its centroid as lat/lng, or None."""
+    return await fetch_one(
+        session,
+        "SELECT id, name_en, name_hi, city, ST_Y(centroid::geometry) AS lat, ST_X(centroid::geometry) AS lng "
+        "FROM localities WHERE id = :id AND is_active",
+        id=locality_id,
+    )

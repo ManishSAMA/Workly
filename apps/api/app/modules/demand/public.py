@@ -41,3 +41,9 @@ async def has_profile(session: AsyncSession, user_id: uuid.UUID) -> bool:
     """True when the user has a demand (hirer) profile."""
     row = await session.execute(text("SELECT 1 FROM demand_profiles WHERE user_id = :uid"), {"uid": user_id})
     return row.first() is not None
+
+
+async def get_profile_id(session: AsyncSession, user_id: uuid.UUID) -> uuid.UUID | None:
+    """The hirer (client) profile id of a user, or None."""
+    row = await session.execute(text("SELECT id FROM demand_profiles WHERE user_id = :uid"), {"uid": user_id})
+    return row.scalar()

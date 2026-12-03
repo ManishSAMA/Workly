@@ -1,8 +1,9 @@
 """LocalFsMediaStore: files on disk, for tests and offline development only."""
 
+import tempfile
 from pathlib import Path
 
-ROOT = Path("/tmp/workly-media")  # noqa: S108  tests/offline only
+ROOT = Path(tempfile.gettempdir()) / "workly-media"  # tests/offline only
 
 
 class LocalFsMediaStore:
@@ -10,15 +11,13 @@ class LocalFsMediaStore:
         self.root = root
         self.root.mkdir(parents=True, exist_ok=True)
 
-    def presign_put(self, key: str, content_type: str, max_bytes: int, expires_s: int = 900) -> str:
-        return f"file://{self.root / key}"
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        path = self.root / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
 
     def presign_get(self, key: str, expires_s: int = 900) -> str:
-        return f"file://{self.root / key}"
+        return (self.root / key).as_uri()
 
     def delete(self, key: str) -> None:
         (self.root / key).unlink(missing_ok=True)
-
-    def head(self, key: str) -> dict | None:
-        path = self.root / key
-        return {"ContentLength": path.stat().st_size} if path.exists() else None
