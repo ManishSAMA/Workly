@@ -42,6 +42,8 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """
     monkeypatch.setattr(settings, "cookie_secure", False)
     monkeypatch.setattr(settings, "otp_mock_echo", True)
+    # Never send real SMS from tests: .env may select the phone gateway for the demo.
+    monkeypatch.setattr(settings, "otp_provider", "mock")
     from app.main import create_app
 
     ip = f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"
