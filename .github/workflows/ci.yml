@@ -60,6 +60,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: alembic upgrade head && alembic check
       - run: python -m app.infra.mongo.migrate
+      - run: python -m seeds catalog  # the API tests use real trades and localities
       - run: pytest
 
   api-contract:
