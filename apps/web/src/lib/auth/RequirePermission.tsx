@@ -30,7 +30,7 @@ function AdminCheck({ children }: { children: ReactNode }) {
       <Card className="mx-auto mt-16 max-w-md p-6 text-center">
         <h1 className="text-xl font-bold">{t("denied")}</h1>
         <p className="mt-2 text-sm text-muted">{t("deniedBody")}</p>
-        <Link href="/" className="mt-5 inline-flex min-h-touch items-center rounded-pill bg-brand px-5 text-sm font-semibold text-brand-fg">
+        <Link href="/" className="mt-5 inline-flex min-h-touch items-center rounded-control border border-fg bg-brand px-5 text-sm font-bold text-brand-fg shadow-hard">
           {t("backToApp")}
         </Link>
       </Card>

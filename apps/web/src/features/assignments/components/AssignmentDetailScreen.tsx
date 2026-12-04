@@ -63,7 +63,7 @@ export function AssignmentDetailScreen() {
           <p>{x.locality_name}{x.address_line ? ` · ${x.address_line}` : ""}</p>
           <p className="font-semibold">{L.pay(x.pay_paise, x.pay_unit)}</p>
           {x.contact_phone ? (
-            <a href={`tel:${x.contact_phone}`} className="inline-flex min-h-touch items-center gap-2 rounded-pill bg-brand px-5 text-sm font-semibold text-brand-fg shadow-card transition-transform active:scale-[0.97]">{t("call", { name: other ?? "", phone: x.contact_phone })}</a>
+            <a href={`tel:${x.contact_phone}`} className="inline-flex min-h-touch items-center gap-2 rounded-control border border-fg bg-brand px-5 text-sm font-bold text-brand-fg shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">{t("call", { name: other ?? "", phone: x.contact_phone })}</a>
           ) : null}
         </Card>
       </FadeIn>

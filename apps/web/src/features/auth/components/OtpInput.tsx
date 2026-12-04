@@ -80,7 +80,7 @@ export function OtpInput({ value, onChange, onComplete, label, invalid, shakeKey
             onPaste={onPaste}
             onFocus={(e) => e.target.select()}
             className={cn(
-              "h-14 w-full min-w-0 rounded-xl border border-border bg-surface text-center text-2xl font-semibold tabular-nums",
+              "h-14 w-full min-w-0 rounded-control border border-border bg-surface text-center text-2xl font-semibold tabular-nums",
               "transition-colors focus:border-brand",
               invalid && "border-danger",
             )}

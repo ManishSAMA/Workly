@@ -47,7 +47,7 @@ export function RequireCapability({ cap, children }: { cap: "worker" | "demand";
         <p className="mt-2 text-sm text-muted">{t("body")}</p>
         <Link
           href="/settings/account"
-          className="mt-5 inline-flex min-h-touch items-center rounded-pill bg-brand px-5 text-sm font-semibold text-brand-fg"
+          className="mt-5 inline-flex min-h-touch items-center rounded-control border border-fg bg-brand px-5 text-sm font-bold text-brand-fg shadow-hard"
         >
           {t("cta")}
         </Link>

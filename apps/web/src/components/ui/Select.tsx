@@ -12,13 +12,13 @@ export function Select({ label, options, className, id, ...props }: SelectProps)
   const selectId = id ?? autoId;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={selectId} className="block text-sm font-medium">
+      <label htmlFor={selectId} className="block text-sm font-semibold">
         {label}
       </label>
       <select
         id={selectId}
         className={cn(
-          "min-h-touch w-full rounded-xl border border-border bg-surface px-4 text-base focus:border-brand",
+          "min-h-touch w-full rounded-control border border-border bg-surface px-4 text-base focus:border-brand hover:border-muted/60",
           className,
         )}
         {...props}

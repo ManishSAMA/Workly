@@ -19,15 +19,15 @@ export type JobCardData = {
 
 export function JobCard({ job }: { job: JobCardData }) {
   return (
-    <Card className="flex h-full flex-col gap-3 transition-shadow hover:shadow-lift">
+    <Card className="flex h-full flex-col gap-3 transition-colors duration-200 hover:border-fg">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold leading-snug">{job.title}</h3>
+        <h3 className="text-lg font-bold leading-snug">{job.title}</h3>
         <Badge tone="brand">{job.trade}</Badge>
       </div>
       <p className="text-sm text-muted">
         {job.locality} · {formatDistanceKm(job.distanceKm)}
       </p>
-      <p className="mt-auto text-lg font-bold">
+      <p className="mt-auto text-xl font-extrabold tabular-nums">
         {formatPaise(job.payPaise)} <span className="text-sm font-normal text-muted">/ {job.unit}</span>
       </p>
     </Card>

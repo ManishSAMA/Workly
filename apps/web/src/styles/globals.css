@@ -7,36 +7,82 @@
 @tailwind utilities;
 
 @layer base {
+  /*
+   * "Workshop Craft" (DESIGN.md): warm paper and charcoal ink, safety marigold only for
+   * instant/urgent work, green only for on-duty and verified, terracotta for the last minutes.
+   * Fonts come from next/font (Archivo, JetBrains Mono, Noto Sans Devanagari) in the root layout.
+   */
   :root {
-    /* System fonts: fast, no download, and Devanagari-capable on Android/iOS/Windows. */
-    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari",
-      "Nirmala UI", sans-serif;
-    --color-bg: 248 250 252;
-    --color-surface: 255 255 255;
-    --color-border: 226 232 240;
-    --color-fg: 15 23 42;
-    --color-muted: 100 116 139;
-    /* Light-mode status and brand colours are the 700 shades: >= 4.5:1 as text on white and on their tints. */
-    --color-brand: 15 118 110;       /* teal: trustworthy, readable in sunlight */
-    --color-brand-fg: 255 255 255;
-    --color-brand-soft: 204 251 241;
-    --color-success: 21 128 61;
-    --color-warning: 180 83 9;
-    --color-danger: 220 38 38;
+    --color-bg: 241 237 228;
+    --color-surface: 251 249 244;
+    --color-surface-2: 233 228 216;
+    --color-border: 207 200 185;
+    --color-fg: 21 20 18;
+    --color-muted: 94 90 82;
+    --color-brand: 21 20 18;
+    --color-brand-fg: 251 249 244;
+    --color-brand-soft: 226 220 206;
+    --color-hero: 21 20 18;
+    --color-hero-fg: 251 249 244;
+    --color-accent: 255 176 0;
+    --color-accent-fg: 21 20 18;
+    --color-accent-soft: 255 236 191;
+    --color-accent-soft-fg: 21 20 18;
+    --color-success: 30 123 74;
+    --color-warning: 176 74 38;
+    --color-danger: 179 38 30;
+    --color-danger-fg: 255 255 255;
+    --color-shadow: 21 20 18;
+    color-scheme: light;
   }
 
+  /* Dark: warm charcoal. Chosen explicitly (data-theme="dark"), or by the system on "System". */
+  :root[data-theme="dark"] {
+    --color-bg: 17 18 20;
+    --color-surface: 26 27 30;
+    --color-surface-2: 36 37 41;
+    --color-border: 62 62 66;
+    --color-fg: 237 234 227;
+    --color-muted: 166 161 151;
+    --color-brand: 237 234 227;
+    --color-brand-fg: 17 18 20;
+    --color-brand-soft: 48 48 52;
+    --color-hero: 36 37 41;
+    --color-hero-fg: 237 234 227;
+    --color-accent: 255 184 28;
+    --color-accent-fg: 21 20 18;
+    --color-accent-soft: 58 45 12;
+    --color-accent-soft-fg: 255 205 102;
+    --color-success: 92 194 139;
+    --color-warning: 240 122 85;
+    --color-danger: 248 113 113;
+    --color-danger-fg: 40 10 10;
+    --color-shadow: 237 234 227; /* cream offset: dark keeps the same hard edges as light */
+    color-scheme: dark;
+  }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --color-bg: 2 6 23;
-      --color-surface: 15 23 42;
-      --color-border: 30 41 59;
-      --color-fg: 241 245 249;
-      --color-muted: 148 163 184;
-      --color-brand-soft: 19 78 74;
-      --color-brand: 45 212 191;
-      --color-brand-fg: 4 47 46;
-      --color-success: 74 222 128;
-      --color-warning: 251 191 36;
+    :root:not([data-theme="light"]) {
+    --color-bg: 17 18 20;
+    --color-surface: 26 27 30;
+    --color-surface-2: 36 37 41;
+    --color-border: 62 62 66;
+    --color-fg: 237 234 227;
+    --color-muted: 166 161 151;
+    --color-brand: 237 234 227;
+    --color-brand-fg: 17 18 20;
+    --color-brand-soft: 48 48 52;
+    --color-hero: 36 37 41;
+    --color-hero-fg: 237 234 227;
+    --color-accent: 255 184 28;
+    --color-accent-fg: 21 20 18;
+    --color-accent-soft: 58 45 12;
+    --color-accent-soft-fg: 255 205 102;
+    --color-success: 92 194 139;
+    --color-warning: 240 122 85;
+    --color-danger: 248 113 113;
+    --color-danger-fg: 40 10 10;
+    --color-shadow: 237 234 227; /* cream offset: dark keeps the same hard edges as light */
+    color-scheme: dark;
     }
   }
 
@@ -45,6 +91,20 @@
   }
   body {
     @apply bg-bg text-fg antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* Hindi: no extra tracking on Devanagari headings (DESIGN.md, Hindi Expansion Rule). */
+  :lang(hi) h1,
+  :lang(hi) h2 {
+    letter-spacing: 0;
+  }
+  /* Money, distances, counts and timers line up (tabular figures). */
+  .num {
+    font-variant-numeric: tabular-nums;
   }
   /* Browser-drawn surfaces follow the palette too. */
   ::selection {
@@ -66,6 +126,22 @@
   }
 }
 
+@layer components {
+  /* Display headings: condensed, heavy, capitals (Workshop Craft). Hindi keeps its own case. */
+  .display {
+    font-weight: 900;
+    font-stretch: 75%;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    line-height: 0.98;
+  }
+  /* Spec tags: monospace capitals in a ruled box, like a label on a tool (₹800/DAY · 1.4 KM). */
+  .spec {
+    @apply inline-flex items-center gap-1 rounded-[4px] border border-fg px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold uppercase leading-tight whitespace-nowrap;
+    letter-spacing: 0.04em;
+  }
+}
+
 @layer utilities {
   /* Room for the mobile bottom tab bar plus the phone's home indicator (SAD §12.9). */
   .pb-safe-nav {
@@ -75,7 +151,7 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
   .skeleton {
-    @apply rounded-md bg-border;
+    @apply rounded-control bg-border;
     background-image: linear-gradient(90deg, transparent, rgb(var(--color-surface) / 0.6), transparent);
     background-size: 200% 100%;
     @apply animate-shimmer;

@@ -12,7 +12,7 @@ export function LanguageSwitcher() {
     <Link
       href={pathname}
       locale={other}
-      className="inline-flex min-h-touch items-center rounded-pill px-3 text-sm font-medium text-muted hover:text-fg"
+      className="inline-flex min-h-touch items-center rounded-control px-3 text-sm font-medium text-muted hover:text-fg"
       aria-label={t("switchLanguage")}
     >
       {other === "hi" ? "हिन्दी" : "English"}

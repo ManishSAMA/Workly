@@ -3,13 +3,19 @@
  * Unknown locales 404 here, so /fr/... never renders.
  */
 import type { Metadata, Viewport } from "next";
+import { Archivo, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { THEME_SCRIPT } from "@/components/layout/ThemeSwitcher";
 import { routing } from "@/i18n/routing";
-import { env } from "@/lib/env";
 import { AppProviders } from "@/providers/AppProviders";
+
+// Self-hosted at build time by next/font: no request to Google from the user's phone.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-mono", display: "swap" });
+const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--font-deva", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Workly", template: "%s · Workly" },
@@ -20,7 +26,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // lets the bottom nav use env(safe-area-inset-bottom)
-  themeColor: "#0f766e",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1ede4" },
+    { media: "(prefers-color-scheme: dark)", color: "#111214" },
+  ],
 };
 
 export function generateStaticParams() {
@@ -36,16 +45,15 @@ export default async function LocaleLayout({ children, params }: Props) {
   const t = await getTranslations("common");
 
   return (
-    <html lang={locale}>
+    // suppressHydrationWarning: THEME_SCRIPT may set data-theme on <html> before React hydrates.
+    <html lang={locale} suppressHydrationWarning className={`${archivo.variable} ${mono.variable} ${deva.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
           {t("skipToContent")}
         </a>
-        {env.NEXT_PUBLIC_DEMO_MODE ? (
-          <div className="pointer-events-none fixed left-1/2 top-0 z-50 -translate-x-1/2 rounded-b-lg bg-warning px-2 py-0.5 text-[10px] font-bold uppercase text-white">
-            {t("demo")}
-          </div>
-        ) : null}
         <NextIntlClientProvider>
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>

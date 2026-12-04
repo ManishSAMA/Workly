@@ -9,12 +9,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pulse } from "@/components/motion/Pulse";
+import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 import { StaggerList } from "@/components/motion/StaggerList";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useNow } from "@/hooks/useNow";
+import { HOT_MS, mmss } from "@/lib/format/countdown";
 import { formatDistanceKm } from "@/lib/format/distance";
 import { api } from "@/lib/api/marketplace";
 import { useTranslations } from "next-intl";
@@ -45,15 +48,15 @@ export function OffersPanel() {
 
   return (
     <section className="space-y-3" aria-labelledby="offers-heading">
-      <h2 id="offers-heading" className="flex items-center gap-2 text-lg font-semibold">
+      <h2 id="offers-heading" className="display flex items-center gap-2 text-2xl">
         {open.length ? <Pulse /> : null} {t("title")}
-        {open.length ? <span className="text-sm font-normal text-muted">({open.length})</span> : null}
+        {open.length ? <span className="ml-auto font-sans text-sm font-semibold normal-case text-muted [font-stretch:100%]">{t("waiting", { n: open.length })}</span> : null}
       </h2>
       {note ? (
         <p role="status" className={note.won ? "font-semibold text-success" : "text-sm text-muted"}>
           {note.text}{" "}
           {note.won ? (
-            <Link href="/worker/assignments" className="text-brand underline underline-offset-4">
+            <Link href="/worker/assignments" className="font-bold underline underline-offset-4">
               {t("openWork")}
             </Link>
           ) : null}
@@ -73,41 +76,50 @@ export function OffersPanel() {
           renderItem={(o) => {
             const leftMs = new Date(o.expires_at).getTime() - now;
             const busy = respond.isPending && respond.variables?.id === o.id;
+            const pct = Math.max(0, Math.min(100, (leftMs / INSTANT_TTL_MS) * 100));
+            const hot = o.via_dispatch && leftMs < HOT_MS;
             return (
-              <Card className={`flex h-full flex-col gap-3 ${o.via_dispatch ? "border-warning/50" : ""}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold leading-snug">{o.title}</h3>
-                  <Badge tone={o.via_dispatch ? "warning" : "brand"}>{o.via_dispatch ? t("instant") : t("offer")}</Badge>
-                </div>
-                <p className="text-sm text-muted">
-                  {o.locality_name}
-                  {o.distance_km != null ? ` · ${formatDistanceKm(Number(o.distance_km))}` : ""} · {t("from", { name: o.hirer_name ?? t("aHirer") })}
-                </p>
-                <p className="text-lg font-bold tabular-nums">
-                  {L.pay(o.pay_paise, o.pay_unit)}
-                </p>
-                {o.via_dispatch ? (
-                  <div className="space-y-1">
-                    <div className="h-1.5 overflow-hidden rounded-pill bg-border" aria-hidden="true">
-                      <div
-                        className="h-full rounded-pill bg-warning transition-[width] duration-1000 ease-linear"
-                        style={{ width: `${Math.max(0, Math.min(100, (leftMs / INSTANT_TTL_MS) * 100))}%` }}
-                      />
-                    </div>
-                    <p className="text-xs font-medium text-warning tabular-nums">
-                      {t("leftInstant", { left: L.timeLeft(o.expires_at, now) })}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted">{t("expiresIn", { left: L.timeLeft(o.expires_at, now) })}</p>
+              <Card
+                className={cn(
+                  "flex h-full flex-col p-0",
+                  o.via_dispatch ? cn("overflow-hidden border-2 shadow-hard", hot ? "border-warning" : "border-fg") : "",
                 )}
-                <div className="mt-auto flex gap-2">
-                  <Button onClick={() => respond.mutate({ id: o.id, accept: true })} disabled={respond.isPending} className="flex-1 sm:flex-none">
-                    {busy && respond.variables?.accept ? t("accepting") : t("accept")}
-                  </Button>
-                  <Button variant="secondary" onClick={() => respond.mutate({ id: o.id, accept: false })} disabled={respond.isPending}>
-                    {t("decline")}
-                  </Button>
+              >
+                {o.via_dispatch ? (
+                  <p className={cn("flex items-center justify-between gap-3 border-b border-fg px-4 py-2 font-mono text-xs font-bold uppercase", hot ? "bg-warning text-surface" : "bg-accent text-accent-fg")}>
+                    <span>{t("instantBand")}</span>
+                    <span className="flex items-center gap-1 text-sm num">
+                      <Icon name="clock" className="h-4 w-4" /> {mmss(leftMs)}
+                    </span>
+                  </p>
+                ) : null}
+                <div className="flex flex-1 flex-col gap-2 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-xl font-extrabold leading-snug">{o.title}</h3>
+                    {o.via_dispatch ? null : <Badge>{t("offer")}</Badge>}
+                  </div>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                    <span className="flex items-center gap-1"><Icon name="pin" className="h-4 w-4" />{o.locality_name}</span>
+                    {o.distance_km != null ? <span className="num">{formatDistanceKm(Number(o.distance_km))}</span> : null}
+                    <span>{t("from", { name: o.hirer_name ?? t("aHirer") })}</span>
+                  </p>
+                  <p className="text-3xl font-extrabold num">{L.pay(o.pay_paise, o.pay_unit)}</p>
+                  {o.via_dispatch ? (
+                    <div className="h-2.5 overflow-hidden rounded-[3px] border border-fg bg-surface" role="progressbar" aria-label={t("leftInstant", { left: L.timeLeft(o.expires_at, now) })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
+                      <div className={cn("h-full transition-[width] duration-1000 ease-linear", hot ? "bg-warning" : "bg-accent")} style={{ width: `${pct}%` }} />
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted">{t("expiresIn", { left: L.timeLeft(o.expires_at, now) })}</p>
+                  )}
+                  <div className="mt-auto flex gap-2 pt-2">
+                    <Button variant={o.via_dispatch ? "accent" : "primary"} onClick={() => respond.mutate({ id: o.id, accept: true })} disabled={respond.isPending} className="min-h-[3.25rem] flex-1 text-base">
+                      <Icon name="check" className="h-5 w-5" />
+                      {busy && respond.variables?.accept ? t("accepting") : t("accept")}
+                    </Button>
+                    <Button variant="secondary" onClick={() => respond.mutate({ id: o.id, accept: false })} disabled={respond.isPending} className="min-h-[3.25rem]">
+                      {t("decline")}
+                    </Button>
+                  </div>
                 </div>
               </Card>
             );

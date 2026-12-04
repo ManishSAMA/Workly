@@ -38,7 +38,7 @@ export function MyJobsScreen({ hire = false }: { hire?: boolean }) {
           className="grid gap-3 md:grid-cols-2"
           renderItem={(j) => (
             <Link href={`/hire/jobs/${j.id}`}>
-              <Card className="flex h-full flex-col gap-2 transition-shadow hover:shadow-lift">
+              <Card className="flex h-full flex-col gap-2 transition-colors duration-200 hover:border-brand/40 hover:bg-surface-2">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold">{j.title}</h3>
                   <Badge tone={TONE[j.status] ?? "neutral"}>{L.status(j.status)}</Badge>

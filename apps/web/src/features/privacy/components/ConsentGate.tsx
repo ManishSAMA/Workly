@@ -44,15 +44,15 @@ function ConsentCard() {
 
   return (
     <FadeIn>
-      <Card className="mx-auto max-w-lg space-y-5 p-6 md:p-8">
+      <Card className="mx-auto max-w-lg space-y-5 rounded-hero p-6 md:p-8">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{t("title")}</h1>
           <p className="mt-2 text-muted text-pretty">{t("lead")}</p>
         </div>
         <ul className="space-y-3">
           {points.map((p) => (
             <li key={p.text} className="flex gap-3 text-sm">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
                 <Icon name={p.icon} className="h-4 w-4" />
               </span>
               <span className="pt-1.5">{p.text}</span>
@@ -60,10 +60,10 @@ function ConsentCard() {
           ))}
         </ul>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
-          <Link href="/policies/terms" className="text-brand underline-offset-4 hover:underline">{t("readTerms")}</Link>
-          <Link href="/policies/privacy" className="text-brand underline-offset-4 hover:underline">{t("readPrivacy")}</Link>
+          <Link href="/policies/terms" className="font-bold underline decoration-2 underline-offset-4">{t("readTerms")}</Link>
+          <Link href="/policies/privacy" className="font-bold underline decoration-2 underline-offset-4">{t("readPrivacy")}</Link>
         </p>
-        <label className="flex min-h-touch cursor-pointer items-center gap-3 rounded-xl border border-border px-4 text-sm">
+        <label className="flex min-h-touch cursor-pointer items-center gap-3 rounded-control border border-border px-4 text-sm">
           <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="h-5 w-5 accent-brand" />
           {t("check")}
         </label>

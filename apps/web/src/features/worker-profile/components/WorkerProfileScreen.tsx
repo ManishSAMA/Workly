@@ -166,7 +166,7 @@ export function WorkerProfileScreen() {
                       key={s.code}
                       aria-pressed={on}
                       onClick={() => setSkills(on ? skills.filter((x) => x !== s.code) : [...skills, s.code])}
-                      className={`min-h-touch rounded-pill border px-4 text-sm transition-colors ${on ? "border-brand bg-brand-soft text-brand" : "border-border"}`}
+                      className={`min-h-touch rounded-control border px-4 text-sm transition-colors ${on ? "border-fg bg-brand text-brand-fg" : "border-border"}`}
                     >
                       {L.label(s)}
                     </button>
@@ -176,7 +176,7 @@ export function WorkerProfileScreen() {
             </fieldset>
 
             <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-              <label className="inline-flex min-h-touch cursor-pointer items-center rounded-pill border border-border px-4 text-sm">
+              <label className="inline-flex min-h-touch cursor-pointer items-center rounded-control border border-border px-4 text-sm">
                 {photoId ? t("changePhoto") : t("addPhoto")}
                 <input
                   type="file"

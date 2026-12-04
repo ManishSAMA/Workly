@@ -13,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="block text-sm font-medium">
+      <label htmlFor={inputId} className="block text-sm font-semibold">
         {label}
       </label>
       <input
@@ -22,8 +22,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
         className={cn(
-          "min-h-touch w-full rounded-xl border border-border bg-surface px-4 text-base transition-colors",
-          "placeholder:text-muted focus:border-brand",
+          "min-h-touch w-full rounded-control border border-border bg-surface px-4 text-base transition-colors",
+          "placeholder:text-muted focus:border-brand hover:border-muted/60",
           error && "border-danger",
           className,
         )}

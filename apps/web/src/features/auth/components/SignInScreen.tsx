@@ -65,8 +65,8 @@ export function SignInScreen() {
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-md items-center px-4 py-12">
       <FadeIn className="w-full">
-        <Card className="p-6 sm:p-8">
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <Card className="rounded-hero p-6 sm:p-8">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
           <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
             <Input
@@ -87,7 +87,7 @@ export function SignInScreen() {
             {notice ? (
               <m.p
                 role="status"
-                className="mt-4 rounded-xl bg-warning/10 p-3 text-sm text-warning"
+                className="mt-4 rounded-control bg-warning/10 p-3 text-sm text-warning"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}

@@ -29,7 +29,7 @@ export function AssignmentsList({ role }: { role: "WORKER" | "DEMAND" }) {
           className="grid gap-3 md:grid-cols-2"
           renderItem={(a) => (
             <Link href={`${base}/${a.id}`}>
-              <Card className="flex flex-col gap-1 transition-shadow hover:shadow-lift">
+              <Card className="flex flex-col gap-1 transition-colors duration-200 hover:border-brand/40 hover:bg-surface-2">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold">{a.title}</h3>
                   <Badge tone={a.status === "COMPLETED" ? "success" : a.status === "CANCELLED" ? "danger" : "brand"}>{L.status(a.status)}</Badge>

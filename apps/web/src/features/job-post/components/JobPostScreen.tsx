@@ -113,7 +113,7 @@ export function JobPostScreen() {
                   return (
                     <button type="button" key={s.code} aria-pressed={on}
                       onClick={() => setSkills(on ? skills.filter((x) => x !== s.code) : [...skills, s.code])}
-                      className={`min-h-touch rounded-pill border px-4 text-sm transition-colors ${on ? "border-brand bg-brand-soft text-brand" : "border-border"}`}>
+                      className={`min-h-touch rounded-control border px-4 text-sm transition-colors ${on ? "border-brand bg-brand-soft font-bold underline decoration-2 underline-offset-4" : "border-border hover:bg-surface-2"}`}>
                       {L.label(s)}
                     </button>
                   );
@@ -121,7 +121,7 @@ export function JobPostScreen() {
               </div>
             </fieldset>
             <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-              <label className="inline-flex min-h-touch cursor-pointer items-center rounded-pill border border-border px-4 text-sm">
+              <label className="inline-flex min-h-touch cursor-pointer items-center rounded-control border border-border px-4 text-sm">
                 {photo ? t("photoAdded") : t("photoAdd")}
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
                   onChange={async (e) => {
@@ -130,7 +130,7 @@ export function JobPostScreen() {
                     try { setPhoto((await uploadPhoto(file, "JOB_PHOTO")).media_id); } catch (err) { setError(L.error(err)); }
                   }} />
               </label>
-              <Button type="submit" className="ml-auto" disabled={post.isPending}>
+              <Button type="submit" variant={f.type === "INSTANT" ? "accent" : "primary"} className="ml-auto" disabled={post.isPending}>
                 {post.isPending ? t("posting") : f.type === "INSTANT" ? t("findNow") : t("post")}
               </Button>
             </div>

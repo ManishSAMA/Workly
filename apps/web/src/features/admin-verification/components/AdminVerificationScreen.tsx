@@ -63,7 +63,7 @@ function Request({ r }: { r: Row }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="font-semibold">{tv(r.kind)}</p>
-          <Link href={`/admin/users/${r.subject_user_id}`} className="text-sm font-semibold text-brand">
+          <Link href={`/admin/users/${r.subject_user_id}`} className="text-sm font-bold underline decoration-2 underline-offset-4">
             {r.display_name ?? r.subject_user_id}
           </Link>
         </div>
@@ -72,7 +72,7 @@ function Request({ r }: { r: Row }) {
           <Badge tone={r.status === "VERIFIED" ? "success" : r.status === "REJECTED" ? "danger" : "warning"}>{L.status(r.status)}</Badge>
         </div>
       </div>
-      {r.note ? <p className="rounded-xl bg-bg px-3 py-2 text-sm">{t("note", { note: r.note })}</p> : null}
+      {r.note ? <p className="rounded-control bg-bg px-3 py-2 text-sm">{t("note", { note: r.note })}</p> : null}
       <p className="text-xs text-muted">{L.dateTime(r.decided_at ?? r.created_at)}</p>
       {r.status === "PENDING" ? (
         <div className="mt-auto flex flex-wrap gap-2">

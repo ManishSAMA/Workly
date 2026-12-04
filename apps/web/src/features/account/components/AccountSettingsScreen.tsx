@@ -110,7 +110,7 @@ export function AccountSettingsScreen() {
             transition={{ duration: duration.base, ease: ease.standard }}
             className="rounded-card bg-brand-soft p-5"
           >
-            <h2 className="font-semibold text-brand">{t("welcomeTitle")}</h2>
+            <h2 className="font-bold">{t("welcomeTitle")}</h2>
             <p className="mt-1 text-sm">{t("welcomeBody")}</p>
           </m.div>
         ) : null}
@@ -180,7 +180,7 @@ export function AccountSettingsScreen() {
             return (
               <Card className="flex h-full flex-col">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-soft text-brand">
+                  <span className="grid h-11 w-11 place-items-center rounded-control bg-brand-soft text-brand">
                     <Icon name={r.icon} />
                   </span>
                   {held ? <Badge tone="success">{t("active")}</Badge> : null}
@@ -189,7 +189,7 @@ export function AccountSettingsScreen() {
                 <p className="mt-1 flex-1 text-sm text-muted">{t(`${r.cap}.body`)}</p>
                 <div className="mt-4">
                   {held ? (
-                    <Link href={r.href} className="text-sm font-semibold text-brand">
+                    <Link href={r.href} className="text-sm font-bold underline decoration-2 underline-offset-4">
                       {t(`${r.cap}.open`)} →
                     </Link>
                   ) : (
@@ -215,7 +215,7 @@ export function AccountSettingsScreen() {
       </section>
 
       <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/settings/sessions" className="inline-flex items-center gap-2 text-sm font-semibold text-brand">
+        <Link href="/settings/sessions" className="inline-flex items-center gap-2 text-sm font-bold underline decoration-2 underline-offset-4">
           <Icon name="shield" className="h-4 w-4" /> {t("devices")}
         </Link>
         <Button

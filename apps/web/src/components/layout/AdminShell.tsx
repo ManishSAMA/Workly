@@ -7,6 +7,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { Logo } from "@/components/layout/Logo";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +21,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
     <div className="min-h-dvh lg:flex">
-      <aside className="border-b border-border bg-surface lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:flex-col lg:border-b-0 lg:border-r">
+      <aside className="border-b border-border bg-bg lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-4 pt-3 lg:pt-5">
-          <p className="text-sm font-bold text-brand">{t("brand")}</p>
+          <Logo wordmark={t("brand")} />
           <span className="lg:hidden"><LanguageSwitcher /></span>
         </div>
         <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto p-2 lg:flex-col">
@@ -34,8 +35,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors",
-                  active ? "bg-brand-soft font-semibold text-brand" : "text-muted hover:bg-bg hover:text-fg",
+                  "whitespace-nowrap rounded-control px-4 py-2 text-sm transition-colors",
+                  active ? "bg-brand font-bold text-brand-fg" : "text-muted hover:bg-surface-2 hover:text-fg",
                 )}
               >
                 {t(`links.${key}`)}
@@ -45,7 +46,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="mt-auto hidden space-y-1 p-3 lg:block">
           <LanguageSwitcher />
-          <Link href="/settings" className="block rounded-lg px-3 py-2 text-sm text-muted hover:text-fg">{t("backToApp")}</Link>
+          <Link href="/settings" className="block rounded-control px-4 py-2 text-sm text-muted hover:text-fg">{t("backToApp")}</Link>
         </div>
       </aside>
       <main id="main" className="min-w-0 flex-1 p-4 lg:p-8">{children}</main>

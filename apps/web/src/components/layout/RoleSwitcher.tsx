@@ -19,16 +19,16 @@ export function RoleSwitcher() {
     { role: "hire", href: "/hire/dashboard", label: t("roleHire") },
   ] as const;
   return (
-    <div role="group" aria-label={t("role")} className="flex rounded-pill bg-bg p-1 text-sm">
+    <div role="group" aria-label={t("role")} className="flex rounded-control border border-border bg-surface p-1 text-sm">
       {options.map((o) => (
         <Link
           key={o.role}
           href={o.href}
           aria-current={role === o.role ? "true" : undefined}
-          className={cn("relative rounded-pill px-3 py-1.5 font-medium", role === o.role ? "text-brand-fg" : "text-muted")}
+          className={cn("relative flex min-h-touch items-center rounded-control px-4 font-semibold", role === o.role ? "text-brand-fg" : "text-muted")}
         >
           {role === o.role ? (
-            <m.span layoutId="role-pill" transition={spring.gentle} className="absolute inset-0 rounded-pill bg-brand" />
+            <m.span layoutId="role-pill" transition={spring.bouncy} className="absolute inset-0 rounded-control bg-brand" />
           ) : null}
           <span className="relative">{o.label}</span>
         </Link>

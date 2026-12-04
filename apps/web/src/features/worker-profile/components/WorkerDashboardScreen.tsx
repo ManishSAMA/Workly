@@ -1,17 +1,14 @@
 "use client";
 /**
- * Worker home (/worker/dashboard): rating and work counters, open job offers (live), and the
- * nearest open jobs from the feed.
- * Endpoints: GET /worker/profile, GET /offers, GET /jobs?view=feed
+ * Worker home (/worker/dashboard): a compact greeting with the on-duty switch (one tap, PUT
+ * /worker/availability), the live job offers as the hero, and nearby open jobs from the feed.
+ * Endpoints: GET /worker/profile, PUT /worker/availability, GET /offers, GET /jobs?view=feed
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
-import { FadeIn } from "@/components/motion/FadeIn";
 import { Pulse } from "@/components/motion/Pulse";
 import { StaggerList } from "@/components/motion/StaggerList";
 import { JobCard } from "@/components/domain/JobCard";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { OffersPanel } from "@/features/offers";
@@ -20,6 +17,8 @@ import { api } from "@/lib/api/marketplace";
 import { Link } from "@/i18n/navigation";
 import { useLabels } from "@/lib/i18n/useLabels";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 
 export function WorkerDashboardScreen() {
   const t = useTranslations("workerDashboard");
@@ -27,6 +26,12 @@ export function WorkerDashboardScreen() {
   const profile = useQuery({
     queryKey: ["worker-profile"],
     queryFn: () => api.workerProfile().catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e))),
+  });
+  const qc = useQueryClient();
+  const offers = useQuery({ queryKey: ["offers"], queryFn: api.offers, refetchInterval: 5000 });
+  const duty = useMutation({
+    mutationFn: (v: boolean) => api.setAvailability(v),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["worker-profile"] }),
   });
   const feed = useQuery({ queryKey: ["job-feed"], queryFn: api.jobFeed, enabled: Boolean(profile.data) });
   const p = profile.data;
@@ -44,55 +49,66 @@ export function WorkerDashboardScreen() {
     return (
       <div className="space-y-4" aria-busy="true">
         <Skeleton className="h-9 w-2/3" />
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24" />)}</div>
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-card" />)}</div>
         <Skeleton className="h-40 w-full" />
       </div>
     );
   }
-  const stats = [
-    { label: t("rating"), value: p?.reputation?.smoothed_score ?? 4, format: (n: number) => n.toFixed(2) },
-    { label: t("reviews"), value: p?.reputation?.review_count ?? 0 },
-    { label: t("jobsDone"), value: p?.reputation?.completed_assignments ?? 0 },
-  ];
+  const urgent = (offers.data?.items ?? []).filter((o) => o.status === "SENT" && o.via_dispatch).length;
+  const rating = p?.reputation?.smoothed_score ?? null;
+  const done = p?.reputation?.completed_assignments ?? 0;
+  const on = Boolean(p?.available_now);
   return (
-    <div className="space-y-8">
-      <FadeIn>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-              {t("greeting")}
-              {p ? `, ${p.display_name}` : ""}
-            </h1>
-            <p className="text-muted">{t("subtitle")}</p>
-          </div>
-          {p?.available_now ? (
-            <span className="inline-flex items-center gap-2 rounded-pill bg-success/10 px-3 py-1.5 text-sm font-medium text-success">
-              <Pulse /> {t("availableNow")}
-            </span>
-          ) : (
-            <Link href="/worker/profile" className="inline-flex min-h-touch items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">{t("goAvailable")}</Link>
+    <div className="space-y-6">
+      {/* Compact header: who, what is urgent, and the one daily ritual (going on duty). The offers stay the hero. */}
+      <header>
+        <h1 className="display text-4xl">
+          {t("greeting")}
+          {p ? `, ${p.display_name.split(" ")[0]}` : ""}
+        </h1>
+        <p className="mt-1 text-muted">{t.rich("urgent", { count: urgent, b: (c) => <b className="text-fg">{c}</b> })}</p>
+      </header>
+      <div className="flex items-center gap-4 rounded-card border border-fg bg-surface p-3 pr-4 shadow-hard">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={t("dutyLabel")}
+          disabled={duty.isPending}
+          onClick={() => duty.mutate(!on)}
+          className={cn(
+            "relative h-10 w-[4.5rem] shrink-0 rounded-full border border-fg transition-colors duration-200 disabled:opacity-60",
+            on ? "bg-success" : "bg-surface-2",
           )}
+        >
+          <span
+            className={cn(
+              "absolute top-1 h-7 w-7 rounded-full border border-fg bg-surface transition-[left] duration-200 ease-standard",
+              on ? "left-[calc(100%-2rem)]" : "left-1",
+            )}
+          />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 font-extrabold">
+            {on ? <Pulse /> : null}
+            {on ? t("onDuty") : t("offDuty")}
+          </p>
+          <p className="text-sm text-muted">{on ? t("onDutyHint") : t("offDutyHint")}</p>
         </div>
-      </FadeIn>
-
-      {/* Three across even on phones: the numbers are short, and stacking them pushes offers below the fold. */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
-        {stats.map((s, i) => (
-          <FadeIn key={s.label} delay={i * 0.05}>
-            <Card className="p-3 sm:p-5">
-              <p className="text-xs text-muted sm:text-sm">{s.label}</p>
-              <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">
-                <AnimatedNumber value={s.value} format={s.format} />
-              </p>
-            </Card>
-          </FadeIn>
-        ))}
+        <div className="text-right text-sm num">
+          {rating != null ? (
+            <p className="flex items-center justify-end gap-1 font-extrabold">
+              {rating.toFixed(1)} <Icon name="star" className="h-4 w-4 fill-current text-accent" label={t("rating")} />
+            </p>
+          ) : null}
+          <p className="text-muted">{t("jobsCount", { n: done })}</p>
+        </div>
       </div>
 
       <OffersPanel />
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">{t("recentJobs")}</h2>
+        <h2 className="display mb-3 text-2xl">{t("recentJobs")}</h2>
         <StaggerList
           items={(feed.data?.items ?? []).slice(0, 4)}
           getKey={(j) => j.position_id}

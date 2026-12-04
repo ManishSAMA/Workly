@@ -25,6 +25,8 @@ export const ease = {
 /** Springs for layout shifts and re-ordering. */
 export const spring = {
   gentle: { type: "spring", stiffness: 300, damping: 30 } as const,
+  /** M3 Expressive "spatial" spring: a small overshoot for indicators and selections. */
+  bouncy: { type: "spring", stiffness: 500, damping: 26 } as const,
 };
 
 /** List entrances: 40 ms between items, and at most 8 items animate (the rest appear at once). */

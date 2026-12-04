@@ -1,85 +1,71 @@
 /**
- * Landing page (/). Server component for fast first paint; the animated pieces are small
- * client components (HeroCards, FadeIn, AnimatedNumber) so the page ships little JavaScript.
+ * Landing page (/), Workshop Craft. Server component for fast first paint; the only client
+ * piece is DispatchDemo.
  *
- * Animations (SAD §12.10): hero cards float in with a stagger, counters count up, and the
- * "how it works" steps fade in as they scroll into view, once. All honour reduced motion.
+ * Layout: the hero is a Sector map. A printed label (headline, promise, two actions) sits on it,
+ * and a live dispatch demo plays on the right. A marigold measuring tape shows the sample
+ * workers' distances. "How it works" is three ruled columns. Motion honours reduced motion.
  */
 import { getTranslations } from "next-intl/server";
-import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
-import { FadeIn } from "@/components/motion/FadeIn";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { DistanceRuler } from "@/components/domain/DistanceRuler";
+import { SectorMap } from "@/components/domain/SectorMap";
+import { Icon } from "@/components/ui/Icon";
+import { buttonStyles } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
-import { HeroCards } from "./HeroCards";
+import { DispatchDemo } from "./DispatchDemo";
 
 export async function LandingScreen() {
   const t = await getTranslations("landing");
-  const steps: Array<{ icon: IconName; title: string; body: string }> = [
-    { icon: "plus", title: t("step1Title"), body: t("step1Body") },
-    { icon: "search", title: t("step2Title"), body: t("step2Body") },
-    { icon: "check", title: t("step3Title"), body: t("step3Body") },
-  ];
-  const stats: Array<{ value: number; label: string }> = [
-    { value: 120, label: t("statWorkers") },
-    { value: 12, label: t("statTrades") },
-    { value: 5, label: t("statMinutes") },
+  const steps = [
+    { title: t("step1Title"), body: t("step1Body") },
+    { title: t("step2Title"), body: t("step2Body") },
+    { title: t("step3Title"), body: t("step3Body") },
   ];
 
   return (
     <>
-      {/* Hero: one column on phones, text + cards side by side from lg. */}
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -top-40 left-1/2 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-brand/15 blur-3xl"
-        />
-        <div className="relative mx-auto grid max-w-content items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-2">
-          <FadeIn>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t("title")}</h1>
-            <p className="mt-4 max-w-xl text-lg text-muted">{t("subtitle")}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/worker/dashboard"
-                className="inline-flex min-h-touch items-center justify-center rounded-pill bg-brand px-6 font-semibold text-brand-fg shadow-card transition-transform active:scale-[0.97]"
-              >
+        <SectorMap className="absolute inset-0 text-fg" />
+        <div className="relative mx-auto grid max-w-content gap-6 px-4 py-8 md:py-12 lg:grid-cols-[minmax(0,36rem)_1fr] lg:gap-10">
+          <div className="self-start rounded-card border border-fg bg-surface p-6 shadow-hard-lg md:p-8">
+            <p className="spec border-success text-success">
+              <Icon name="check" className="h-3.5 w-3.5" /> {t("live")}
+            </p>
+            <h1 className="display mt-4 text-5xl md:text-6xl">
+              {t.rich("title", { mark: (c) => <mark className="bg-accent px-1 text-accent-fg">{c}</mark> })}
+            </h1>
+            <p className="mt-4 text-lg text-muted text-pretty">{t("subtitle")}</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link href="/hire/dashboard" className={buttonStyles("primary", "min-h-14 px-7 text-lg")}>
+                {t("ctaHire")} <Icon name="arrowRight" className="h-5 w-5" />
+              </Link>
+              <Link href="/worker/dashboard" className={buttonStyles("secondary", "min-h-14 px-7 text-lg")}>
                 {t("ctaWork")}
               </Link>
-              <Link
-                href="/hire/dashboard"
-                className="inline-flex min-h-touch items-center justify-center rounded-pill border border-border bg-surface px-6 font-semibold transition-transform active:scale-[0.97]"
-              >
-                {t("ctaHire")}
-              </Link>
             </div>
-            <dl className="mt-10 grid grid-cols-3 gap-4 text-center sm:text-left">
-              {stats.map((s) => (
-                <div key={s.label} className="flex flex-col-reverse">
-                  <dt className="text-xs text-muted sm:text-sm">{s.label}</dt>
-                  <dd className="text-3xl font-bold text-fg">
-                    <AnimatedNumber value={s.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-2 text-xs text-muted">{t("sampleNote")}</p>
-          </FadeIn>
-          <HeroCards />
+          </div>
+          <DispatchDemo />
         </div>
       </section>
 
-      {/* How it works: 1 column on phones, 3 from md. */}
-      <section className="mx-auto max-w-content px-4 pb-20">
-        <h2 className="text-2xl font-bold tracking-tight">{t("howTitle")}</h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
+      <DistanceRuler
+        title={t("rulerTitle")}
+        marks={[
+          { id: "rk", label: "RK", km: 1.4, highlight: true },
+          { id: "sy", label: "SY", km: 2.1 },
+          { id: "pv", label: "PV", km: 2.6 },
+          { id: "av", label: "AV", km: 3.2 },
+        ]}
+      />
+
+      <section aria-labelledby="how" className="border-b border-fg">
+        <h2 id="how" className="sr-only">{t("howTitle")}</h2>
+        <ol className="mx-auto grid max-w-content md:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s.title}>
-              <FadeIn delay={i * 0.08} className="h-full rounded-card border border-border bg-surface p-6 shadow-card">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                  <Icon name={s.icon} />
-                </span>
-                <h3 className="mt-4 font-semibold">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted">{s.body}</p>
-              </FadeIn>
+            <li key={s.title} className="border-fg px-4 py-8 md:px-8 [&+&]:border-t md:[&+&]:border-l md:[&+&]:border-t-0">
+              <span className="spec bg-fg text-bg num">0{i + 1}</span>
+              <h3 className="display mt-3 text-2xl md:text-3xl">{s.title}</h3>
+              <p className="mt-2 text-muted text-pretty">{s.body}</p>
             </li>
           ))}
         </ol>

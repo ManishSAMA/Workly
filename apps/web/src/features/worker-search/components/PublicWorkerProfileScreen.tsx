@@ -10,6 +10,7 @@ import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { WorkerAvatar } from "@/components/domain/WorkerAvatar";
 import { apiFetch } from "@/lib/api/client";
 import type { Row } from "@/lib/api/marketplace";
 import { Icon } from "@/components/ui/Icon";
@@ -39,15 +40,7 @@ export function PublicWorkerProfileScreen() {
       <FadeIn delay={0.04}>
         <Card className="space-y-3">
           <div className="flex items-center gap-4">
-            {p.photo_url ? (
-              // Signed URL that expires: next/image caching does not fit.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.photo_url} alt="" className="h-16 w-16 rounded-full object-cover" />
-            ) : (
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-xl font-bold text-brand" aria-hidden="true">
-                {String(p.display_name).split(" ").map((x: string) => x[0]).slice(0, 2).join("")}
-              </span>
-            )}
+            <WorkerAvatar name={p.display_name} url={p.photo_url} />
             <div className="space-y-2">
               {p.bio ? <p className="max-w-prose text-pretty">{p.bio}</p> : null}
               {p.badges?.length ? (
@@ -85,7 +78,7 @@ export function PublicWorkerProfileScreen() {
               <p className="flex items-center gap-2 font-semibold">
                 <span className="flex text-warning" role="img" aria-label={t("scoreOf", { score: r.overall_score })}>
                   {Array.from({ length: 5 }, (_, i) => (
-                    <Icon key={i} name="star" className={`h-4 w-4 ${i < r.overall_score ? "fill-current" : "text-border"}`} />
+                    <Icon key={i} name="star" className={`h-4 w-4 ${i < r.overall_score ? "fill-current text-accent" : "text-border"}`} />
                   ))}
                 </span>
                 <span className="text-sm font-normal text-muted">{r.reviewer_name}</span>

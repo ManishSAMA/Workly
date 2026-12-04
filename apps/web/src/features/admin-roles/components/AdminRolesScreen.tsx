@@ -59,7 +59,7 @@ export function AdminRolesScreen() {
         renderItem={(g) => (
           <Card className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div className="min-w-0">
-              <Link href={`/admin/users/${g.user_id}`} className="font-semibold text-brand">{g.display_name ?? g.user_id}</Link>
+              <Link href={`/admin/users/${g.user_id}`} className="font-bold underline decoration-2 underline-offset-4">{g.display_name ?? g.user_id}</Link>
               <p className="text-xs text-muted">{L.dateTime(g.created_at)}{g.reason ? ` · ${g.reason}` : ""}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

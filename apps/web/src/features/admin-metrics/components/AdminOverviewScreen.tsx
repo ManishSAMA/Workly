@@ -47,7 +47,7 @@ export function AdminOverviewScreen() {
                 <AnimatedNumber value={Number(m[k] ?? 0)} format={format(k)} />
               </p>
               {k === "pending_verifications" && m[k] > 0 ? (
-                <Link href="/admin/verification" className="mt-1 inline-block text-sm font-semibold text-brand">{t("review")}</Link>
+                <Link href="/admin/verification" className="mt-1 inline-block text-sm font-bold underline decoration-2 underline-offset-4">{t("review")}</Link>
               ) : null}
             </Card>
           )}

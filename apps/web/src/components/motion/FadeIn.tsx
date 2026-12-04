@@ -1,7 +1,8 @@
 "use client";
 /**
- * Fades its children in and lifts them a few pixels, once, when they scroll into view.
- * Reduced motion: fade only, no movement (SAD §12.10).
+ * Lifts its children a few pixels, once, when they scroll into view. Content stays visible
+ * from the first paint (no opacity 0), so slow phones never show a blank screen before
+ * hydration. Reduced motion: no movement (SAD §12.10).
  */
 import { m } from "motion/react";
 import type { ReactNode } from "react";
@@ -20,8 +21,8 @@ export function FadeIn({ children, delay = 0, className }: FadeInProps) {
   return (
     <m.div
       className={className}
-      initial={{ opacity: 0, y: reduced ? 0 : distance.cardRise }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: reduced ? 0 : distance.cardRise }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: duration.slow, ease: ease.standard, delay }}
     >

@@ -13,7 +13,7 @@ export function AccountButton() {
     <Link
       href="/settings/account"
       aria-label={t("account")}
-      className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft font-semibold text-brand transition-transform hover:scale-105"
+      className="grid h-12 w-12 place-items-center rounded-full border border-fg bg-surface font-bold text-fg transition-colors hover:bg-surface-2"
     >
       {initial}
     </Link>

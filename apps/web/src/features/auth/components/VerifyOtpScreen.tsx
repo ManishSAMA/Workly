@@ -84,9 +84,9 @@ export function VerifyOtpScreen() {
   if (challenge === null) {
     return (
       <Shell>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{t("title")}</h1>
         <p className="mt-2 text-sm text-muted">{t("noChallenge")}</p>
-        <Link href="/sign-in" className="mt-6 inline-block font-semibold text-brand">
+        <Link href="/sign-in" className="mt-6 inline-block font-bold underline decoration-2 underline-offset-4">
           {t("backToSignIn")}
         </Link>
       </Shell>
@@ -112,7 +112,7 @@ export function VerifyOtpScreen() {
           </m.div>
         ) : (
           <m.div key="form" exit={{ opacity: 0 }} transition={{ duration: duration.fast }}>
-            <h1 className="text-2xl font-bold">{t("title")}</h1>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{t("title")}</h1>
             <p className="mt-1 text-sm text-muted">{t("subtitle", { phone: masked })}</p>
 
             {challenge.devCode ? (
@@ -120,7 +120,7 @@ export function VerifyOtpScreen() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: duration.base, ease: ease.standard }}
-                className="mt-5 flex items-center justify-between rounded-xl border border-dashed border-warning/50 bg-warning/10 px-4 py-3"
+                className="mt-5 flex items-center justify-between rounded-control border border-dashed border-warning/50 bg-warning/10 px-4 py-3"
               >
                 <span className="text-xs font-semibold uppercase tracking-wide text-warning">{t("demoCode")}</span>
                 <button
@@ -179,7 +179,7 @@ export function VerifyOtpScreen() {
                 type="button"
                 onClick={() => void resend()}
                 disabled={resendIn > 0}
-                className="font-semibold text-brand disabled:font-normal disabled:text-muted"
+                className="font-bold underline decoration-2 underline-offset-4 disabled:no-underline disabled:font-normal disabled:text-muted"
               >
                 {resendIn > 0 ? t("resendIn", { seconds: resendIn }) : t("resend")}
               </button>
@@ -195,7 +195,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-md items-center px-4 py-12">
       <FadeIn className="w-full">
-        <Card className="p-6 sm:p-8">{children}</Card>
+        <Card className="rounded-hero p-6 sm:p-8">{children}</Card>
       </FadeIn>
     </div>
   );

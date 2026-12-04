@@ -32,21 +32,26 @@
     "terms": "Terms"
   },
   "landing": {
-    "title": "Skilled workers nearby, hired in minutes.",
-    "subtitle": "Plumbers, electricians, carpenters and more. Workers set up a profile in a few minutes, in Hindi or English. People hiring see who is close, available and trusted.",
+    "title": "Skilled hands in your sector. <mark>At your door</mark> in minutes.",
+    "subtitle": "Plumbers, electricians and carpenters near you, ranked by distance, skill and reviews. Workers sign up in Hindi or English.",
     "ctaWork": "I want work",
-    "ctaHire": "I want to hire",
-    "statWorkers": "workers nearby",
-    "statTrades": "trades",
-    "statMinutes": "minutes to a match",
-    "sampleNote": "Illustration with sample data",
+    "ctaHire": "Hire a worker",
+    "sampleNote": "Sample",
     "howTitle": "How it works",
     "step1Title": "Tell us what you need",
     "step1Body": "Post a job in a few taps. Instant jobs go to the 5 best workers nearby.",
     "step2Title": "See ranked matches",
     "step2Body": "Distance, skills, availability and reviews, with the reasons shown.",
     "step3Title": "Hire and review",
-    "step3Body": "Confirm, get the work done, and rate each other."
+    "step3Body": "Confirm, get the work done, and rate each other.",
+    "demoJob": "Instant job",
+    "demoAccepted": "{name} accepted",
+    "live": "Now live in Gurugram",
+    "demoLeft": "{time} left",
+    "demoAsking": "Asking 5 plumbers nearby",
+    "demoWho": "Plumber · 8 yrs · on the way",
+    "demoYou": "You · kitchen tap",
+    "rulerTitle": "How far away"
   },
   "signIn": {
     "title": "Sign in",
@@ -60,20 +65,27 @@
     "genericError": "Something went wrong. Please try again."
   },
   "workerDashboard": {
-    "greeting": "Good to see you",
+    "greeting": "Namaste",
     "subtitle": "Here is what is happening near you.",
     "jobsNearby": "Jobs nearby",
     "applications": "Applications",
     "rating": "Rating",
     "availableNow": "Available now",
-    "recentJobs": "Jobs you may like",
+    "recentJobs": "Nearby work this week",
     "sampleNote": "Sample data until the jobs API is built.",
     "createTitle": "Create your worker profile",
     "createBody": "Add your trade, skills and area. Hirers near you can then find you.",
     "createCta": "Create profile",
     "goAvailable": "Go available now →",
     "reviews": "Reviews",
-    "jobsDone": "Jobs done"
+    "jobsDone": "Jobs done",
+    "urgent": "{count, plural, =0 {No urgent jobs near you right now} one {<b># urgent job</b> near you} other {<b># urgent jobs</b> near you}}",
+    "onDuty": "On duty",
+    "offDuty": "Off duty",
+    "onDutyHint": "Hirers nearby can send you jobs",
+    "offDutyHint": "Turn on to get instant jobs",
+    "jobsCount": "{n, plural, one {# job} other {# jobs}}",
+    "dutyLabel": "On duty: hirers nearby can send you instant jobs"
   },
   "dispatch": {
     "title": "Finding a worker",
@@ -483,13 +495,13 @@
     "hiredNote": "Hired. You find them under Hired.",
     "cancelled": "Job cancelled.",
     "waitingFor": "{count, plural, one {Waiting for # worker…} other {Waiting for # workers…}}",
-    "finding": "Finding a worker now",
-    "findingBody": "We sent this job to the {count} best matches near you. The first worker to accept gets it, and you see them here at once.",
+    "finding": "Asking {count, plural, one {# worker} other {# workers}} near you",
+    "findingBody": "The first to accept is hired. You see them here at once, with their phone number.",
     "worker": "Worker",
     "fallback": "Nobody accepted in time. Pick a worker from the ranked list below and send the job.",
     "hired": "Hired",
     "contactLink": "Address, phone and status →",
-    "bestMatches": "Best matches",
+    "bestMatches": "Best workers for this job",
     "noMatches": "No published worker in this trade is near enough yet.",
     "match": "match",
     "matchScore": "{score} match",
@@ -507,7 +519,14 @@
       "experience": "Experience",
       "reputation": "Rating",
       "wage": "Wage"
-    }
+    },
+    "left": "{time} left",
+    "liveDispatch": "Live dispatch",
+    "counts": "{waiting} waiting · {declined} said no",
+    "you": "You",
+    "bestMatch": "Best match",
+    "why": "Why {name}",
+    "scoreDetail": "Score details ({score} of 100)"
   },
   "assignments": {
     "workerTitle": "My work",
@@ -543,7 +562,7 @@
     "declined": "Offer declined.",
     "openWork": "Open My work for the address and phone number",
     "emptyTitle": "No open offers",
-    "emptyBody": "Turn on “Available now” in your profile. Instant jobs near you then come here.",
+    "emptyBody": "Switch on duty above. Instant jobs near you then come here.",
     "instant": "Instant",
     "offer": "Offer",
     "from": "from {name}",
@@ -551,8 +570,10 @@
     "leftInstant": "{left} left · the first to accept gets the job",
     "expiresIn": "Expires in {left}",
     "accepting": "Accepting…",
-    "accept": "Accept",
-    "decline": "Decline"
+    "accept": "Accept job",
+    "decline": "Not now",
+    "instantBand": "Instant job · first to accept gets it",
+    "waiting": "{n} waiting"
   },
   "time": {
     "expired": "expired",
@@ -637,7 +658,12 @@
     "hirerHint": "The name workers see when you hire",
     "admin": "Admin console",
     "adminHint": "Users, jobs, verification and audit",
-    "language": "Language"
+    "language": "Language",
+    "appearance": "Appearance",
+    "groupAccount": "Account",
+    "groupTrust": "Trust and safety",
+    "groupPrefs": "Preferences",
+    "groupAdmin": "Admin"
   },
   "demandProfile": {
     "title": "Hirer profile",
@@ -764,5 +790,11 @@
         "SUPER_ADMIN": "Super admin"
       }
     }
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

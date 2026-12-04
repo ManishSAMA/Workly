@@ -1,58 +1,80 @@
 "use client";
 /**
- * Settings hub (/settings): one card per settings area. The hirer profile shows only with the
- * hiring role, and the admin console only for admins (the server checks again on each call).
+ * Settings hub (/settings): one quiet, single-column grouped list (Account, Trust and safety,
+ * Preferences, Admin). Each row is a 64 px link with a chevron; language and appearance are
+ * changed in place. The hirer profile shows only with the hiring role, and the admin console
+ * only for admins (the server checks again on each call).
  */
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
-import { StaggerList } from "@/components/motion/StaggerList";
-import { Card } from "@/components/ui/Card";
+import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useSession } from "@/lib/auth/SessionProvider";
 import { Link } from "@/i18n/navigation";
 
 type Area = { href: string; icon: IconName; title: string; hint: string };
 
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section aria-label={label}>
+      <h2 className="mb-2 px-1 font-mono text-xs font-bold uppercase tracking-wide text-muted">{label}</h2>
+      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">{children}</ul>
+    </section>
+  );
+}
+
+function LinkRow({ a }: { a: Area }) {
+  return (
+    <li>
+      <Link href={a.href} className="flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2">
+        <Icon name={a.icon} className="h-5 w-5 shrink-0" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold">{a.title}</span>
+          <span className="block text-sm text-muted">{a.hint}</span>
+        </span>
+        <Icon name="chevronRight" className="h-5 w-5 shrink-0 text-muted" />
+      </Link>
+    </li>
+  );
+}
+
 export function SettingsScreen() {
   const t = useTranslations("settingsHub");
   const { session } = useSession();
   const user = session?.user;
-  const areas: Area[] = [
-    { href: "/settings/account", icon: "user", title: t("account"), hint: t("accountHint") },
-    { href: "/settings/verification", icon: "shield", title: t("verification"), hint: t("verificationHint") },
-    { href: "/settings/sessions", icon: "settings", title: t("sessions"), hint: t("sessionsHint") },
-    ...(user?.capabilities.includes("DEMAND")
-      ? [{ href: "/hire/profile", icon: "briefcase" as const, title: t("hirer"), hint: t("hirerHint") }]
-      : []),
-    ...(user?.is_admin ? [{ href: "/admin", icon: "star" as const, title: t("admin"), hint: t("adminHint") }] : []),
-  ];
 
   return (
-    <section className="space-y-6">
+    <section className="max-w-2xl space-y-6">
       <ScreenHeader title={t("title")} description={t("description")} />
-      <StaggerList
-        items={areas}
-        getKey={(a) => a.href}
-        className="grid gap-3 md:grid-cols-2"
-        renderItem={(a) => (
-          <Link href={a.href} className="block h-full">
-            <Card className="flex h-full items-center gap-4 transition-shadow hover:shadow-lift">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                <Icon name={a.icon} />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-semibold">{a.title}</span>
-                <span className="block text-sm text-muted">{a.hint}</span>
-              </span>
-            </Card>
-          </Link>
-        )}
-      />
-      <Card className="flex items-center justify-between gap-3">
-        <span className="font-semibold">{t("language")}</span>
-        <LanguageSwitcher />
-      </Card>
+      <Group label={t("groupAccount")}>
+        <LinkRow a={{ href: "/settings/account", icon: "user", title: t("account"), hint: t("accountHint") }} />
+        {user?.capabilities.includes("DEMAND") ? (
+          <LinkRow a={{ href: "/hire/profile", icon: "briefcase", title: t("hirer"), hint: t("hirerHint") }} />
+        ) : null}
+      </Group>
+      <Group label={t("groupTrust")}>
+        <LinkRow a={{ href: "/settings/verification", icon: "shield", title: t("verification"), hint: t("verificationHint") }} />
+        <LinkRow a={{ href: "/settings/sessions", icon: "phone", title: t("sessions"), hint: t("sessionsHint") }} />
+      </Group>
+      <Group label={t("groupPrefs")}>
+        <li className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <Icon name="globe" className="h-5 w-5 shrink-0" />
+          <span className="flex-1 font-bold">{t("language")}</span>
+          <LanguageSwitcher />
+        </li>
+        <li className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <Icon name="sun" className="h-5 w-5 shrink-0" />
+          <span className="flex-1 font-bold">{t("appearance")}</span>
+          <ThemeSwitcher />
+        </li>
+      </Group>
+      {user?.is_admin ? (
+        <Group label={t("groupAdmin")}>
+          <LinkRow a={{ href: "/admin", icon: "lock", title: t("admin"), hint: t("adminHint") }} />
+        </Group>
+      ) : null}
     </section>
   );
 }

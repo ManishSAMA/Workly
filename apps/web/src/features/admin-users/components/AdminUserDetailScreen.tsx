@@ -50,7 +50,7 @@ export function AdminUserDetailScreen() {
 
   return (
     <section className="space-y-6">
-      <Link href="/admin/users" className="text-sm font-semibold text-brand">{t("back")}</Link>
+      <Link href="/admin/users" className="text-sm font-bold underline decoration-2 underline-offset-4">{t("back")}</Link>
       <ScreenHeader
         title={u.display_name ?? "—"}
         description={`${u.phone_e164} · ${L.dateTime(u.created_at)}`}

@@ -1,19 +1,20 @@
-/** Small status label. `tone` picks the colour; the text always carries the meaning. */
+/**
+ * Small status tag (Workshop Craft): monospace capitals in a ruled box, like a label on a tool.
+ * `tone` picks the colour; the text always carries the meaning.
+ */
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const tones = {
-  neutral: "bg-border/60 text-fg",
-  brand: "bg-brand-soft text-brand",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  danger: "bg-danger/10 text-danger",
+  neutral: "border-border text-fg",
+  brand: "border-fg text-fg",
+  /** Marigold fill: instant, urgent and value highlights only. */
+  accent: "border-fg bg-accent text-accent-fg",
+  success: "border-success text-success",
+  warning: "border-warning text-warning",
+  danger: "border-danger text-danger",
 } as const;
 
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof tones; children: ReactNode }) {
-  return (
-    <span className={cn("inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-semibold", tones[tone])}>
-      {children}
-    </span>
-  );
+  return <span className={cn("spec", tones[tone])}>{children}</span>;
 }

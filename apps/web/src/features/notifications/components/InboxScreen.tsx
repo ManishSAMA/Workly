@@ -49,7 +49,7 @@ export function InboxScreen() {
           renderItem={(n) => {
             const href = linkFor(n);
             const body = (
-              <Card className={`flex items-start gap-3 py-4 ${href ? "transition-shadow hover:shadow-lift" : ""}`}>
+              <Card className={`flex items-start gap-3 py-4 ${href ? "transition-colors duration-200 hover:border-brand/40 hover:bg-surface-2" : ""}`}>
                 <span
                   className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand"}`}
                   aria-label={n.read_at ? undefined : t("new")}
