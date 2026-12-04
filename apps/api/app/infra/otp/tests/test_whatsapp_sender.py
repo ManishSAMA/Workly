@@ -137,3 +137,26 @@ async def test_wati_sender_failure_does_not_expose_code(monkeypatch: pytest.Monk
 
     assert "123456" not in str(exc_info.value)
     assert "wati-key" not in str(exc_info.value)
+
+
+async def test_wati_sender_uses_v3_when_base_url_is_v3(monkeypatch: pytest.MonkeyPatch) -> None:
+    configure_wati(monkeypatch)
+    monkeypatch.setattr(settings, "wati_base_url", "https://live-mt-server.wati.io/api/ext/v3")
+    client = FakeClient()
+    sender = WatiOtpSender(client=client)  # type: ignore[arg-type]
+
+    await sender.send("+919876543210", "123456", "en")
+
+    call = client.calls[0]
+    assert call["url"] == "https://live-mt-server.wati.io/api/ext/v3/messageTemplates/send"
+    assert call["params"] is None
+    assert call["json"] == {
+        "template_name": "workly_otp",
+        "broadcast_name": "workly_otp",
+        "recipients": [
+            {
+                "phone_number": "919876543210",
+                "custom_params": [{"name": "otp", "value": "123456"}],
+            }
+        ],
+    }
