@@ -22,6 +22,13 @@ uvicorn app.main:app --reload           # http://localhost:8000/api/v1/docs
 
 `GET http://localhost:8000/api/v1/health/ready` should return `{"status": "ok", ...}`.
 
+## OTP delivery
+
+Set `OTP_PROVIDER=wati` to send sign-in codes through WATI, or `OTP_PROVIDER=whatsapp` for Meta
+WhatsApp Cloud API. Required variables are listed in `/.env.example`. For WATI, set `WATI_API_KEY`,
+`WATI_BASE_URL`, `WATI_OTP_TEMPLATE_NAME`, and `WATI_OTP_PARAMETER_NAME` to the exact template
+variable name.
+
 ## Test and lint
 
 ```bash

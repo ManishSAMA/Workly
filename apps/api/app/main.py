@@ -24,6 +24,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import install_middleware
 from app.infra.db.engine import create_engine, create_sessionmaker
 from app.infra.mongo.client import create_client
+from app.infra.otp import close_otp_senders
 
 
 @asynccontextmanager
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.mongo_client = create_client(settings.mongo_uri)
     app.state.mongo_db = app.state.mongo_client[settings.mongo_db]
     yield
+    await close_otp_senders()
     await app.state.mongo_client.close()
     await app.state.db_engine.dispose()
 
