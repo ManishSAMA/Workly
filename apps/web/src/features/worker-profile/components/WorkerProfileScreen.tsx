@@ -3,8 +3,8 @@
  * WorkerProfileScreen (/worker/profile): the worker builds and publishes their profile.
  *
  * MVP: one primary trade, its skills, experience, expected daily wage, locality and an
- * optional photo. "Use my location" sends the device point; it is never shown to anyone,
- * hirers only see a point snapped to ~500 m.
+ * optional photo. The location picker sends an exact point (phone location or a map pin); it is
+ * never shown to anyone, hirers only see a point snapped to ~500 m. No pin: the area centre.
  * Endpoints: GET/PUT /worker/profile, POST /worker/profile/publish|pause, PUT /worker/availability, POST /media
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +19,8 @@ import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/api/errors";
 import { api, uploadPhoto, type Row } from "@/lib/api/marketplace";
 import { useTranslations } from "next-intl";
+import { LocationPicker } from "@/components/map/LocationPicker";
+import { areaOf } from "@/components/map/area";
 import { useLabels } from "@/lib/i18n/useLabels";
 
 export function WorkerProfileScreen() {
@@ -142,6 +144,9 @@ export function WorkerProfileScreen() {
               onChange={set("locality")}
               options={(localities.data?.items ?? []).map((l) => ({ value: l.id, label: L.place(l) }))}
             />
+            <div className="md:col-span-2">
+              <LocationPicker area={areaOf(localities.data?.items, form.locality, L.place)} value={point} onChange={setPoint} />
+            </div>
             <Select
               label={t("trade")}
               value={form.trade}
@@ -197,21 +202,6 @@ export function WorkerProfileScreen() {
               {/* Signed Supabase URL that expires in 15 min: next/image caching does not fit. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {p?.photo_url ? <img src={p.photo_url} alt="" className="h-12 w-12 rounded-full object-cover" /> : null}
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() =>
-                  navigator.geolocation?.getCurrentPosition(
-                    (pos) => {
-                      setPoint({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-                      setMessage(t("locationAdded"));
-                    },
-                    () => setMessage(t("locationFailed")),
-                  )
-                }
-              >
-                {point ? t("locationDone") : t("useLocation")}
-              </Button>
               <Button type="submit" disabled={save.isPending} className="ml-auto">
                 {save.isPending ? tc("saving") : t("save")}
               </Button>

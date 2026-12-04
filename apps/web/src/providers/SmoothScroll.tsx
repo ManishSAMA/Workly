@@ -10,7 +10,8 @@ import { useEffect } from "react";
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 });
+    // lerp 0.2: the page catches up with the wheel in about 150 ms, so scrolling still feels direct.
+    const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.2 });
     return () => lenis.destroy();
   }, []);
   return null;

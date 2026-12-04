@@ -21,7 +21,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import structlog
-from sqlalchemy import update
+from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import settings
@@ -74,7 +74,6 @@ from app.modules.identity.tokens import (
 )
 from app.modules.privacy import public as privacy_public
 from app.modules.verification import public as verification_public
-from app.modules.workers import public as workers_public
 
 log = structlog.get_logger("identity")
 
@@ -128,19 +127,41 @@ async def _session_user(
 
 
 async def _me(session: AsyncSession, user: User) -> MeOut:
-    """The owner projection of the account (API §10.5)."""
+    """The owner projection of the account (API §10.5).
+
+    Every page load asks for /me, so its six facts come from one query instead of six: each round
+    trip to the database is a network hop. It reads other modules' tables read-only; the answers
+    must stay the same as their public helpers (workers/demand/privacy public.py).
+    """
+    row = (
+        await session.execute(
+            text(
+                "SELECT "
+                "ARRAY(SELECT capability FROM user_capabilities WHERE user_id = :uid ORDER BY capability) AS caps, "
+                "EXISTS(SELECT 1 FROM admin_role_grants WHERE user_id = :uid AND revoked_at IS NULL) AS is_admin, "
+                "EXISTS(SELECT 1 FROM worker_profiles WHERE user_id = :uid) AS has_worker, "
+                "EXISTS(SELECT 1 FROM demand_profiles WHERE user_id = :uid) AS has_demand, "
+                "ARRAY(SELECT DISTINCT ON (purpose) purpose || ':' || action FROM consent_records "
+                "WHERE user_id = :uid AND purpose = ANY(:purposes) ORDER BY purpose, created_at DESC) AS consents, "
+                "(SELECT scheduled_for FROM privacy_requests WHERE user_id = :uid AND kind = 'DELETION' "
+                " AND status IN ('SUBMITTED','VERIFIED','IN_PROGRESS') LIMIT 1) AS deletion"
+            ),
+            {"uid": user.id, "purposes": list(privacy_public.REQUIRED_CONSENTS)},
+        )
+    ).one()
+    granted = {c.split(":", 1)[0] for c in row.consents if c.endswith(":GRANT")}
     return MeOut(
         id=user.id,
         phone_e164=user.phone_e164 or "",
         display_name=user.display_name,
         locale=user.locale,
         status=user.status,
-        capabilities=await repo.capabilities_of(session, user.id),
-        is_admin=await repo.is_admin(session, user.id),
-        has_worker_profile=await workers_public.has_worker_profile(session, user.id),
-        has_demand_profile=await demand_public.has_profile(session, user.id),
-        pending_consents=await privacy_public.pending_consents(session, user.id),
-        deletion_scheduled_for=await privacy_public.deletion_scheduled_for(session, user.id),
+        capabilities=[str(c) for c in row.caps],
+        is_admin=row.is_admin,
+        has_worker_profile=row.has_worker,
+        has_demand_profile=row.has_demand,
+        pending_consents=[p for p in privacy_public.REQUIRED_CONSENTS if p not in granted],
+        deletion_scheduled_for=row.deletion,
         version=user.version,
         created_at=user.created_at,
     )

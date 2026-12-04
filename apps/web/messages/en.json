@@ -796,5 +796,15 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "location": {
+    "pin": "Here",
+    "useMine": "Use my location",
+    "locating": "Finding you…",
+    "useArea": "Use the area centre",
+    "hint": "Tap the map or drag the pin to the exact spot. Others see only a point near it (about 500 m).",
+    "pinArea": "Using the centre of {area}.",
+    "pinSet": "Pin set on the map.",
+    "failed": "Could not get your location. Tap the map instead."
   }
 }

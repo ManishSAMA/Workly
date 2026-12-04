@@ -2,17 +2,16 @@
  * Landing page (/), Workshop Craft. Server component for fast first paint; the only client
  * piece is DispatchDemo.
  *
- * Layout: the hero is a Sector map. A printed label (headline, promise, two actions) sits on it,
+ * Layout: the hero is a real OpenStreetMap map of Sector 14. A printed label (headline, promise, two actions) sits on it,
  * and a live dispatch demo plays on the right. A marigold measuring tape shows the sample
  * workers' distances. "How it works" is three ruled columns. Motion honours reduced motion.
  */
 import { getTranslations } from "next-intl/server";
 import { DistanceRuler } from "@/components/domain/DistanceRuler";
-import { SectorMap } from "@/components/domain/SectorMap";
 import { Icon } from "@/components/ui/Icon";
 import { buttonStyles } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
-import { DispatchDemo } from "./DispatchDemo";
+import { DispatchDemo, HeroMap } from "./DispatchDemo";
 
 export async function LandingScreen() {
   const t = await getTranslations("landing");
@@ -25,7 +24,7 @@ export async function LandingScreen() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <SectorMap className="absolute inset-0 text-fg" />
+        <HeroMap />
         <div className="relative mx-auto grid max-w-content gap-6 px-4 py-8 md:py-12 lg:grid-cols-[minmax(0,36rem)_1fr] lg:gap-10">
           <div className="self-start rounded-card border border-fg bg-surface p-6 shadow-hard-lg md:p-8">
             <p className="spec border-success text-success">

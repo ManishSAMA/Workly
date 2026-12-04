@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { SessionProvider } from "@/lib/auth/SessionProvider";
 import { MotionProvider } from "./MotionProvider";
 import { QueryProvider } from "./QueryProvider";
+import { NavProgress } from "./NavProgress";
 import { SmoothScroll } from "./SmoothScroll";
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -15,6 +16,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <SessionProvider>
         <MotionProvider>
           <SmoothScroll />
+          <NavProgress />
           {children}
         </MotionProvider>
       </SessionProvider>

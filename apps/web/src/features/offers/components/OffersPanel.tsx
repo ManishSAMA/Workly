@@ -86,7 +86,7 @@ export function OffersPanel() {
                 )}
               >
                 {o.via_dispatch ? (
-                  <p className={cn("flex items-center justify-between gap-3 border-b border-fg px-4 py-2 font-mono text-xs font-bold uppercase", hot ? "bg-warning text-surface" : "bg-accent text-accent-fg")}>
+                  <p className={cn("flex items-center justify-between gap-3 border-b border-fg px-4 py-2 font-mono text-xs font-bold uppercase", hot ? "animate-hot bg-warning text-surface" : "bg-accent text-accent-fg")}>
                     <span>{t("instantBand")}</span>
                     <span className="flex items-center gap-1 text-sm num">
                       <Icon name="clock" className="h-4 w-4" /> {mmss(leftMs)}

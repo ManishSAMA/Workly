@@ -18,6 +18,8 @@ from app.modules.matching.scoring import Candidate, Request, explain, is_availab
 CANDIDATES_SQL = """
 SELECT wp.user_id, wp.display_name, wp.photo_media_id,
        ST_Distance(wp.base_location, j.location) / 1000.0 AS distance_km,
+       -- Snapped (~500 m) point for the hirer's map; base_location never leaves the API.
+       ST_Y(wp.display_location::geometry) AS lat, ST_X(wp.display_location::geometry) AS lng,
        wt.is_primary, wt.experience_years, wt.wage_negotiable,
        CASE p.pay_unit WHEN 'HOUR' THEN wt.expected_hourly_paise WHEN 'DAY' THEN wt.expected_daily_paise
                        WHEN 'MONTH' THEN wt.expected_monthly_paise END AS expected_paise,
@@ -95,6 +97,8 @@ async def rank_candidates(session: AsyncSession, position_id: uuid.UUID, limit: 
                 "photo_media_id": row["photo_media_id"],
                 "locality_name": row["locality_name"],
                 "distance_km": round(cand.distance_km, 1),
+                "lat": row["lat"],
+                "lng": row["lng"],
                 "experience_years": cand.experience_years,
                 "available_now": cand.available_now,
                 "rating": round(cand.smoothed_score, 2),

@@ -13,6 +13,9 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useTranslations } from "next-intl";
+import { LocationPicker } from "@/components/map/LocationPicker";
+import { areaOf } from "@/components/map/area";
+import type { LatLng } from "@/components/map";
 import { api, uploadPhoto } from "@/lib/api/marketplace";
 import { useLabels } from "@/lib/i18n/useLabels";
 import { useRouter } from "@/i18n/navigation";
@@ -40,6 +43,7 @@ export function JobPostScreen() {
   });
   const [skills, setSkills] = useState<string[]>([]);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [point, setPoint] = useState<LatLng | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     setF((v) => ({ ...v, trade: v.trade || trades.data?.items[0]?.code || "", locality: v.locality || localities.data?.items[0]?.id || "" }));
@@ -54,6 +58,7 @@ export function JobPostScreen() {
         title: f.title,
         description: f.description || null,
         locality_id: f.locality,
+        ...(point ?? {}), // exact job point, kept private; without it the API uses the area centre
         address_line: f.address || null,
         arrive_within_min: f.type === "INSTANT" ? Number(f.arrive) : null,
         start_at: f.type === "PROJECT" && f.start ? new Date(f.start).toISOString() : null,
@@ -90,6 +95,9 @@ export function JobPostScreen() {
               options={(trades.data?.items ?? []).map((tr) => ({ value: tr.code, label: L.label(tr) }))} />
             <Select label={t("locality")} value={f.locality} onChange={set("locality")}
               options={(localities.data?.items ?? []).map((l) => ({ value: l.id, label: L.place(l) }))} />
+            <div className="md:col-span-2">
+              <LocationPicker area={areaOf(localities.data?.items, f.locality, L.place)} value={point} onChange={setPoint} />
+            </div>
             <Input label={t("pay")} type="number" min={1} value={f.pay} onChange={set("pay")} required />
             <Select label={t("payIs")} value={f.unit} onChange={set("unit")} options={UNITS} />
             <Input label={t("openings")} type="number" min={1} max={100} value={f.openings} onChange={set("openings")} />

@@ -16,7 +16,10 @@ def create_engine(url: str | None = None) -> AsyncEngine:
         url or settings.database_url,
         pool_size=settings.db_pool_size,
         max_overflow=settings.db_max_overflow,
-        pool_pre_ping=True,  # drop dead connections after a database restart
+        # No pool_pre_ping: it costs an extra round trip on every checkout (about 360 ms against the
+        # Singapore database from India). Recycling connections every 5 minutes retires them before the
+        # pooler's idle timeout instead; a database restart can still fail one request per connection.
+        pool_recycle=300,
     )
 
 

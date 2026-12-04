@@ -19,7 +19,7 @@ export type JobCardData = {
 
 export function JobCard({ job }: { job: JobCardData }) {
   return (
-    <Card className="flex h-full flex-col gap-3 transition-colors duration-200 hover:border-fg">
+    <Card className="flex h-full flex-col gap-3 lift">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-bold leading-snug">{job.title}</h3>
         <Badge tone="brand">{job.trade}</Badge>

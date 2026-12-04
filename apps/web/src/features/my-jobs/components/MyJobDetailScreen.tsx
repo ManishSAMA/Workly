@@ -17,7 +17,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { SectorMap } from "@/components/domain/SectorMap";
+import { AreaMap, type MapMarker } from "@/components/map";
 import { WorkerAvatar } from "@/components/domain/WorkerAvatar";
 import { cn } from "@/lib/utils";
 import { StaggerList } from "@/components/motion/StaggerList";
@@ -65,13 +65,6 @@ function ScoreDetail({ points }: { points: Record<string, number> }) {
 }
 
 /** Where a dispatched worker's tag sits on the map: around the job, farther for longer distances. */
-function tagPosition(i: number, n: number, km: number | undefined) {
-  const angle = (i / Math.max(n, 1)) * Math.PI * 2 - Math.PI / 2;
-  const r = 18 + Math.min(km ?? 2, 4) * 7; // % of the map box
-  const x = Math.min(78, Math.max(22, 50 + Math.cos(angle) * r * 1.3)); // keep the whole tag inside the map
-  return { left: `${x}%`, top: `${50 + Math.sin(angle) * r}%` };
-}
-
 export function MyJobDetailScreen() {
   const { jobId } = useParams<{ jobId: string }>();
   const qc = useQueryClient();
@@ -133,7 +126,15 @@ export function MyJobDetailScreen() {
   const offers: Row[] = d?.offers ?? [];
   const offered = new Map<string, string>(offers.map((o) => [o.worker_user_id, o.status]));
   const waiting = offers.filter((o) => o.status === "SENT").length;
-  const kmByWorker = new Map<string, number>((candidates.data?.items ?? []).map((c: Row) => [c.user_id, Number(c.distance_km)]));
+  const byWorker = new Map<string, Row>((candidates.data?.items ?? []).map((c: Row) => [c.user_id, c]));
+  // Asked workers on the map, at their snapped (~500 m) points from the candidates list.
+  const offerMarkers: MapMarker[] = offers.flatMap((o) => {
+    const c = byWorker.get(o.worker_user_id);
+    if (c?.lat == null || c?.lng == null) return [];
+    const tone = o.status === "SENT" ? "accent" : o.status === "ACCEPTED" ? "success" : "muted";
+    const label = `${(o.display_name ?? t("worker")).split(" ")[0]} · ${formatDistanceKm(Number(c.distance_km))}`;
+    return [{ id: String(o.id ?? o.worker_user_id), lat: Number(c.lat), lng: Number(c.lng), label, tone }];
+  });
   const kind = L.status(j.demand_type);
   // Time left on the open offers: the same clock the worker sees on their card.
   const lastExpiry = Math.max(0, ...offers.filter((o) => o.status === "SENT" && o.expires_at).map((o) => Date.parse(o.expires_at)));
@@ -171,30 +172,16 @@ export function MyJobDetailScreen() {
 
       {instant && d?.dispatch_status === "ACTIVE" ? (
         <div className="grid overflow-hidden rounded-card border border-fg bg-surface shadow-hard md:grid-cols-[1fr_20rem]">
-          {/* Live map: the job in the centre, each asked worker as a tag at their distance. Illustrative streets. */}
-          <div className="relative h-56 overflow-hidden border-b border-fg bg-bg md:h-64 md:border-b-0 md:border-r" aria-hidden="true">
-            <SectorMap className="absolute inset-0 text-fg" />
-            <span className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-fg" />
-            <span className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-accent bg-fg" />
-            <span className="spec absolute left-1/2 top-1/2 mt-4 -translate-x-1/2 bg-fg text-bg">{t("you")}</span>
-            {offers.map((o, i) => {
-              const km = kmByWorker.get(o.worker_user_id);
-              return (
-                <span
-                  key={o.id ?? o.worker_user_id}
-                  className={cn(
-                    "spec absolute -translate-x-1/2 -translate-y-1/2 num",
-                    o.status === "SENT" && "bg-accent text-accent-fg",
-                    o.status === "ACCEPTED" && "border-success bg-success text-surface",
-                    !["SENT", "ACCEPTED"].includes(o.status) && "bg-surface text-muted line-through",
-                  )}
-                  style={tagPosition(i, offers.length, km)}
-                >
-                  {(o.display_name ?? t("worker")).split(" ")[0]}
-                  {km != null ? ` · ${formatDistanceKm(km)}` : ""}
-                </span>
-              );
-            })}
+          {/* Live map (OpenStreetMap): the job and each asked worker at their snapped point. The panel
+              beside it and the sr-only list carry the same facts as text. */}
+          <div className="relative h-64 border-b border-fg md:h-72 md:border-b-0 md:border-r" aria-hidden="true">
+            {j.lat != null && j.lng != null ? (
+              <AreaMap
+                center={{ lat: Number(j.lat), lng: Number(j.lng) }}
+                markers={[...offerMarkers, { id: "you", lat: Number(j.lat), lng: Number(j.lng), label: t("you"), tone: "you" }]}
+                fit
+              />
+            ) : null}
           </div>
           <div className="flex flex-col gap-3 p-5">
             <p className="font-mono text-xs font-bold uppercase text-muted">{t("liveDispatch")}</p>

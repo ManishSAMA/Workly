@@ -28,13 +28,13 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
 function LinkRow({ a }: { a: Area }) {
   return (
     <li>
-      <Link href={a.href} className="flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2">
+      <Link href={a.href} className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2">
         <Icon name={a.icon} className="h-5 w-5 shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{a.title}</span>
           <span className="block text-sm text-muted">{a.hint}</span>
         </span>
-        <Icon name="chevronRight" className="h-5 w-5 shrink-0 text-muted" />
+        <Icon name="chevronRight" className="h-5 w-5 shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-1 group-hover:text-fg" />
       </Link>
     </li>
   );
