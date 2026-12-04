@@ -5,8 +5,9 @@ Request pipeline (outermost first):
     2. Correlation ID        -> must exist before anything logs; echoed in X-Correlation-ID
     3. Security headers      -> Cache-Control: no-store, X-Content-Type-Options: nosniff
     4. Request logging       -> method, route template, status, latency
-    5. Exception mapping     -> app/core/errors.py (registered as exception handlers)
-   6+. Route dependencies    -> rate limit, auth, capability, validation, idempotency, use case
+    5. Gzip                  -> compress responses of 1 KB or more
+    6. Exception mapping     -> app/core/errors.py (registered as exception handlers)
+   7+. Route dependencies    -> rate limit, auth, capability, validation, idempotency, use case
 
 Starlette runs the LAST added middleware FIRST, so install_middleware() adds them in reverse.
 These are plain ASGI-style classes (not BaseHTTPMiddleware) to keep streaming bodies working.
@@ -18,6 +19,7 @@ import uuid
 
 import structlog
 from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -142,6 +144,7 @@ class RequestLoggingMiddleware:
 
 def install_middleware(app: FastAPI) -> None:
     """Add middleware so that it RUNS in the SAD §11.12 order (added in reverse)."""
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)  # runs 5th
     app.add_middleware(RequestLoggingMiddleware)  # runs 4th
     app.add_middleware(SecurityHeadersMiddleware)  # runs 3rd
     app.add_middleware(CorrelationIdMiddleware)  # runs 2nd

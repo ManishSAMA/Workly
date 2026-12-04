@@ -28,7 +28,7 @@ from app.core.config import settings
 from app.core.errors import AuthRequired, Conflict, Forbidden, MalformedRequest, NotFound, ValidationFailed
 from app.core.idempotency import IdempotencyContext, claim, request_hash, store
 from app.core.ids import new_id
-from app.core.ratelimit import enforce
+from app.core.ratelimit import enforce, enforce_many
 from app.core.security import constant_time_equals
 from app.infra.db.uow import UnitOfWork
 from app.infra.otp import get_otp_sender
@@ -241,9 +241,10 @@ async def request_otp(
         e164 = normalised
 
     phone_hash = hash_phone(e164)
-    await enforce(sm, "otp_request_ip", ip_hash)
-    await enforce(sm, "otp_request_phone", phone_hash.hex())
-    await enforce(sm, "otp_resend", phone_hash.hex())
+    await enforce_many(
+        sm,
+        [("otp_request_ip", ip_hash), ("otp_request_phone", phone_hash.hex()), ("otp_resend", phone_hash.hex())],
+    )
 
     code = new_otp_code()
     challenge_id = new_id()

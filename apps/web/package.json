@@ -5,8 +5,8 @@
   "description": "Workly web app: Next.js App Router + Tailwind + Motion (SAD §12, ADR-022)",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "node scripts/run-next.mjs build",
+    "start": "node scripts/run-next.mjs start",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

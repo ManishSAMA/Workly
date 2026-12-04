@@ -4,8 +4,8 @@
  * - output "standalone": the Docker image runs a small self-contained server.
  * - security headers on every page.
  * - next-intl plugin: loads src/i18n/request.ts for translations.
- * - rewrites: in development (`npm run dev` on the host) /api/* is forwarded to the FastAPI
- *   server, so the browser sees one origin exactly as it does behind Caddy in Docker.
+ * - rewrites: /api/* is forwarded to FastAPI (default http://localhost:8000), so local dev and
+ *   local production builds behave like the Docker setup where Caddy routes /api to the API.
  */
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -26,8 +26,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   async rewrites() {
-    const target = process.env.API_PROXY_TARGET;
-    return target ? [{ source: "/api/:path*", destination: `${target}/api/:path*` }] : [];
+    const target = process.env.API_PROXY_TARGET ?? "http://localhost:8000";
+    return [{ source: "/api/:path*", destination: `${target}/api/:path*` }];
   },
 };
 
