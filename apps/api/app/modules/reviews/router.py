@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 from pydantic import Field
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.errors import Conflict, NotFound
+from app.core.errors import Conflict, NotFound, ValidationFailed
 from app.core.ids import new_id
 from app.core.schemas import StrictModel
 from app.infra.db.engine import get_sessionmaker
@@ -21,9 +21,17 @@ SM = Annotated[async_sessionmaker[AsyncSession], Depends(get_sessionmaker)]
 Caller = Annotated[Principal, Depends(current_principal)]
 
 
+# Optional sub-scores per direction (stored in review_scores; overall_score stays the headline).
+DIMENSIONS = {
+    "DEMAND_REVIEWS_WORKER": {"quality", "punctuality", "behaviour"},
+    "WORKER_REVIEWS_DEMAND": {"paid_on_time", "fair_treatment", "behaviour", "workplace_safety"},
+}
+
+
 class ReviewIn(StrictModel):
     overall_score: int = Field(ge=1, le=5)
     comment: str | None = Field(default=None, max_length=500)
+    scores: dict[str, Annotated[int, Field(ge=1, le=5)]] | None = None
 
 
 async def refresh_reputation(s: AsyncSession, user_id: uuid.UUID, role: str) -> None:
@@ -57,6 +65,18 @@ async def refresh_reputation(s: AsyncSession, user_id: uuid.UUID, role: str) -> 
         sm=round(smoothed(agg["n"], agg["avg"]), 2),
         done=done["n"],
     )
+    await execute(
+        s,
+        "UPDATE reputation_aggregates SET dimension_averages = COALESCE(("
+        "  SELECT jsonb_object_agg(dimension, avg_score) FROM ("
+        "    SELECT rs.dimension, round(avg(rs.score), 2)::float AS avg_score FROM review_scores rs "
+        "    JOIN reviews r ON r.id = rs.review_id "
+        "    WHERE r.subject_id = :u AND r.direction = :d AND r.status = 'PUBLISHED' GROUP BY rs.dimension) x"
+        "), '{}'::jsonb) WHERE user_id = :u AND as_role = :r",
+        u=user_id,
+        d=direction,
+        r=role,
+    )
 
 
 @router.put("/assignments/{assignment_id}/review", status_code=201)
@@ -71,6 +91,9 @@ async def submit_review(assignment_id: uuid.UUID, body: ReviewIn, sm: SM, me: Ca
         )
         if right is None:
             raise NotFound("NOT_FOUND")
+        unknown = set(body.scores or {}) - DIMENSIONS[right["direction"]]
+        if unknown:
+            raise ValidationFailed("VALIDATION_FAILED", fields={f"scores.{k}": "UNKNOWN_DIMENSION" for k in unknown})
         if await fetch_one(s, "SELECT 1 FROM reviews WHERE review_right_id = :r", r=right["id"]):
             raise Conflict("ALREADY_REVIEWED")
         if await fetch_one(s, "SELECT 1 FROM review_rights WHERE id = :r AND window_closes_at < now()", r=right["id"]):
@@ -89,6 +112,14 @@ async def submit_review(assignment_id: uuid.UUID, body: ReviewIn, sm: SM, me: Ca
             score=body.overall_score,
             c=body.comment,
         )
+        for dimension, score in (body.scores or {}).items():
+            await execute(
+                s,
+                "INSERT INTO review_scores (review_id, dimension, score) VALUES (:r, :d, :s)",
+                r=review_id,
+                d=dimension,
+                s=score,
+            )
         role = "WORKER" if right["direction"] == "DEMAND_REVIEWS_WORKER" else "DEMAND"
         await refresh_reputation(s, right["subject_id"], role)
         await notify.notify(
@@ -98,7 +129,12 @@ async def submit_review(assignment_id: uuid.UUID, body: ReviewIn, sm: SM, me: Ca
             f"You received a {body.overall_score}-star review",
             assignment_id=assignment_id,
         )
-    return {"review_id": review_id, "overall_score": body.overall_score, "comment": body.comment}
+    return {
+        "review_id": review_id,
+        "overall_score": body.overall_score,
+        "comment": body.comment,
+        "scores": body.scores or {},
+    }
 
 
 @router.get("/users/{user_id}/reviews")
@@ -116,7 +152,8 @@ async def user_reviews(user_id: uuid.UUID, sm: SM, _: Caller) -> dict:
         )
         reputation = await fetch_all(
             s,
-            "SELECT as_role, published_review_count, average_score, smoothed_score, completed_assignments "
+            "SELECT as_role, published_review_count, average_score, smoothed_score, completed_assignments, "
+            "dimension_averages "
             "FROM reputation_aggregates WHERE user_id = :u",
             u=user_id,
         )

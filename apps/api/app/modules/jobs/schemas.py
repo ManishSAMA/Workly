@@ -32,6 +32,11 @@ class JobIn(StrictModel):
     title: str = Field(min_length=5, max_length=100)
     description: str | None = Field(default=None, max_length=2000)
     locality_id: uuid.UUID
+    # Dynamic service-request form (mobile client app): the issue category of the (single-trade)
+    # position, the selected checklist tags, and one "before" photo of the problem.
+    issue_category: str | None = Field(default=None, max_length=40)
+    checklist: list[str] = Field(default_factory=list, max_length=10)
+    before_photo_media_id: uuid.UUID | None = None
     # Exact site point; optional (else the locality centre). Never shown to workers before hiring.
     lat: float | None = Field(default=None, ge=-90, le=90)
     lng: float | None = Field(default=None, ge=-180, le=180)

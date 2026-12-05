@@ -3,11 +3,14 @@
 import asyncio
 import uuid
 
+import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ValidationFailed
 from app.infra.db.sql import execute, fetch_all, fetch_one
 from app.infra.storage import get_media_store
+
+log = structlog.get_logger("media")
 
 
 async def signed_url(media_id: uuid.UUID, object_key: str | None = None, session: AsyncSession | None = None) -> str:
@@ -26,8 +29,16 @@ async def signed_urls(session: AsyncSession, media_ids: list[uuid.UUID]) -> dict
     if not media_ids:
         return {}
     rows = await fetch_all(session, "SELECT id, object_key FROM media_objects WHERE id = ANY(:ids)", ids=media_ids)
-    urls = await asyncio.gather(*(signed_url(r["id"], r["object_key"]) for r in rows))
-    return {r["id"]: u for r, u in zip(rows, urls, strict=True)}
+    urls = await asyncio.gather(*(signed_url(r["id"], r["object_key"]) for r in rows), return_exceptions=True)
+    out: dict[uuid.UUID, str] = {}
+    for r, u in zip(rows, urls, strict=True):
+        if isinstance(u, BaseException):
+            # One missing object (e.g. deleted from the bucket) must not break a whole list.
+            log.warning("media_sign_failed", media_id=str(r["id"]), error=type(u).__name__)
+            out[r["id"]] = ""
+        else:
+            out[r["id"]] = u
+    return out
 
 
 async def require_own_media(session: AsyncSession, media_id: uuid.UUID, owner_id: uuid.UUID, kind: str) -> None:

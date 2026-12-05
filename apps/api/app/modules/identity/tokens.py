@@ -83,6 +83,20 @@ def hash_phone(phone_e164: str) -> bytes:
     return hmac_sha256(settings.phone_pepper.get_secret_value(), phone_e164)
 
 
+def hash_email(email: str) -> bytes:
+    """Synthetic phone_hash for email-only users: HMAC(PHONE_PEPPER, "mailto:"+email).
+
+    Keeps the users_phone_hash_key unique index and the per-number rate limits working for
+    accounts that have no phone number.
+    """
+    return hmac_sha256(settings.phone_pepper.get_secret_value(), f"mailto:{email.strip().lower()}")
+
+
+def format_refresh_token(session_id: uuid.UUID, secret: str) -> str:
+    """The mobile refresh token: same "sid.secret" shape as the cookie value."""
+    return f"{session_id}.{secret}"
+
+
 # ------------------------------------------------------------------ cookies
 
 

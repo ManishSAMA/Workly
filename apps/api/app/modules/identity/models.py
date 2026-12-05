@@ -41,8 +41,12 @@ class User(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_id)
-    phone_e164: Mapped[str | None] = mapped_column(Text)  # NULL only after deletion
-    phone_hash: Mapped[bytes] = mapped_column(LargeBinary)  # HMAC(PHONE_PEPPER, e164): lookups
+    phone_e164: Mapped[str | None] = mapped_column(Text)  # NULL for email-only users and after deletion
+    email: Mapped[str | None] = mapped_column(Text)  # NULL for phone-only users; unique per migration 0003
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # HMAC(PHONE_PEPPER, e164): lookups. Email-only users get HMAC(PHONE_PEPPER, "mailto:"+email)
+    # so the unique index and the rate limits keep working without a phone number.
+    phone_hash: Mapped[bytes] = mapped_column(LargeBinary)
     display_name: Mapped[str | None] = mapped_column(Text)
     locale: Mapped[str] = mapped_column(Text, server_default="en")
     status: Mapped[str] = mapped_column(Text, server_default="ACTIVE")
@@ -93,11 +97,13 @@ class OtpChallenge(Base):
     __tablename__ = "otp_challenges"
     __table_args__ = (
         Index("ix_otp_phone_created", "phone_hash", text("created_at DESC")),
+        Index("ix_otp_email_created", "email", text("created_at DESC")),
         Index("ix_otp_purge", "expires_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_id)
-    phone_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    phone_hash: Mapped[bytes | None] = mapped_column(LargeBinary)  # NULL for email challenges
+    email: Mapped[str | None] = mapped_column(Text)  # normalised lower-case; NULL for phone challenges
     code_hash: Mapped[bytes] = mapped_column(LargeBinary)  # HMAC(OTP_PEPPER, challenge_id || code)
     purpose: Mapped[str] = mapped_column(Text)  # SIGN_IN | REAUTH
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

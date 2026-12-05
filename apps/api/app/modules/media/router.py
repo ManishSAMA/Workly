@@ -78,6 +78,14 @@ async def upload(
     return {"media_id": media_id, "kind": kind, "url": await public.signed_url(media_id, key)}
 
 
+@router.post("/upload-direct", status_code=201)
+async def upload_direct(
+    sm: SM, principal: Caller, kind: Annotated[str, Form()], file: Annotated[UploadFile, File()]
+) -> dict:
+    """Mobile apps: one multipart call -> media_id + URL (alias of POST /media, kept for clarity)."""
+    return await upload(sm, principal, kind, file)
+
+
 @router.get("/{media_id}")
 async def get_media(media_id: uuid.UUID, sm: SM, principal: Caller) -> dict:
     """A fresh signed URL for a picture. MVP: any signed-in user may view any READY picture."""

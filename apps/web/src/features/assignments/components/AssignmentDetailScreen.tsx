@@ -1,7 +1,8 @@
 "use client";
 /**
  * One assignment, for its worker or its hirer. While live it shows the address and the other
- * party's phone (tap to call). The worker taps Start; either side taps Done; then both rate
+ * party's phone (tap to call). The hirer sees a 6-digit start code; the worker types it to Start;
+ * either side taps Done; then both rate
  * each other with one overall score (1–5) and an optional comment.
  * Endpoints: GET /assignments/{id}, POST /assignments/{id}/start|complete|cancel,
  *            PUT /assignments/{id}/review
@@ -32,10 +33,11 @@ export function AssignmentDetailScreen() {
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [startCode, setStartCode] = useState("");
   const a = useQuery({ queryKey: ["assignment", assignmentId], queryFn: () => api.assignment(assignmentId) });
   const done = () => qc.invalidateQueries({ queryKey: ["assignment", assignmentId] });
   const move = useMutation({
-    mutationFn: (action: "start" | "complete" | "cancel") => api.moveAssignment(assignmentId, action),
+    mutationFn: (action: "start" | "complete" | "cancel") => api.moveAssignment(assignmentId, action, startCode),
     onSuccess: () => { setConfirmCancel(false); done(); },
     onError: (e) => setNote(L.error(e)),
   });
@@ -65,12 +67,19 @@ export function AssignmentDetailScreen() {
           {x.contact_phone ? (
             <a href={`tel:${x.contact_phone}`} className="inline-flex min-h-touch items-center gap-2 rounded-control border border-fg bg-brand px-5 text-sm font-bold text-brand-fg shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">{t("call", { name: other ?? "", phone: x.contact_phone })}</a>
           ) : null}
+          {x.start_code ? <p className="font-semibold">{t("yourStartCode", { code: x.start_code })}</p> : null}
         </Card>
       </FadeIn>
 
       {live ? (
         <div className="flex flex-wrap items-center gap-2">
-          {canStart ? <Button onClick={() => move.mutate("start")} disabled={move.isPending}>{t("start")}</Button> : null}
+          {canStart ? (
+            <>
+              <Input label={t("startCode")} value={startCode} inputMode="numeric" autoComplete="one-time-code"
+                maxLength={6} onChange={(e) => setStartCode(e.target.value.replace(/\D/g, ""))} />
+              <Button onClick={() => move.mutate("start")} disabled={move.isPending || startCode.length !== 6}>{t("start")}</Button>
+            </>
+          ) : null}
           <Button variant={canStart ? "secondary" : "primary"} onClick={() => move.mutate("complete")} disabled={move.isPending}>
             {t("done")}
           </Button>

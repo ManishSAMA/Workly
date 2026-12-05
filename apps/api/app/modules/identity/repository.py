@@ -6,7 +6,7 @@ Every function takes the caller's AsyncSession so it runs inside the use case's 
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.identity.models import AdminRoleGrant, AuthSession, OtpChallenge, User, UserCapability
@@ -24,6 +24,13 @@ async def get_user(session: AsyncSession, user_id: uuid.UUID, *, for_update: boo
 
 async def get_user_by_phone_hash(session: AsyncSession, phone_hash: bytes) -> User | None:
     stmt = select(User).where(User.phone_hash == phone_hash)
+    result: User | None = (await session.execute(stmt)).scalar_one_or_none()
+    return result
+
+
+async def get_user_by_email(session: AsyncSession, email: str) -> User | None:
+    """The user with this (case-insensitive) email, or None."""
+    stmt = select(User).where(func.lower(User.email) == email.lower())
     result: User | None = (await session.execute(stmt)).scalar_one_or_none()
     return result
 

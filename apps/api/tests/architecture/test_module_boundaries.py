@@ -50,7 +50,8 @@ def test_core_never_imports_modules() -> None:
 
 def test_every_module_has_the_standard_files() -> None:
     required = {"__init__.py", "README.md", "public.py", "service.py", "domain.py", "schemas.py"}
-    modules = [d for d in MODULES_DIR.iterdir() if d.is_dir() and d.name not in ("health", "__pycache__")]
+    skip = ("health", "realtime", "__pycache__")  # realtime is transport only, like health
+    modules = [d for d in MODULES_DIR.iterdir() if d.is_dir() and d.name not in skip]
     assert len(modules) == 17, sorted(d.name for d in modules)
     for d in modules:
         missing = required - {p.name for p in d.iterdir()}

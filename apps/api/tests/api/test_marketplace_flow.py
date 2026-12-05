@@ -142,7 +142,11 @@ def test_instant_dispatch_first_accept_wins(api: TestClient, local_media: None) 
     detail = api.get(f"{V1}/assignments/{aid}", headers=w1).json()
     assert detail["address_line"] == "House 12, Lane 3" and detail["contact_phone"].startswith("+91")
     assert api.post(f"{V1}/assignments/{aid}/start", headers=hirer).status_code == 403  # only the worker starts
-    assert api.post(f"{V1}/assignments/{aid}/start", headers=w1).json()["status"] == "IN_PROGRESS"
+    assert "start_code" not in detail  # the worker never sees the start code
+    code = api.get(f"{V1}/assignments/{aid}", headers=hirer).json()["start_code"]
+    assert api.post(f"{V1}/assignments/{aid}/start", headers=w1).status_code == 422  # no code
+    started = api.post(f"{V1}/assignments/{aid}/start", json={"start_code": code}, headers=w1)
+    assert started.json()["status"] == "IN_PROGRESS"
     assert api.post(f"{V1}/assignments/{aid}/complete", headers=hirer).json()["status"] == "COMPLETED"
 
     r = api.put(f"{V1}/assignments/{aid}/review", json={"overall_score": 5, "comment": "Quick and tidy"}, headers=hirer)

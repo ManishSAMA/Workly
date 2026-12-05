@@ -407,6 +407,7 @@
     "MONTH": "month"
   },
   "errors": {
+    "INVALID_START_CODE": "The start code is wrong. Ask the hirer for the code again.",
     "generic": "Something went wrong. Try again.",
     "network": "No connection to the server. Check your internet and try again.",
     "OFFER_NOT_OPEN": "This offer is closed. Another worker accepted it or it expired.",
@@ -539,6 +540,8 @@
     "workerName": "Worker: {name}",
     "call": "Call {name} · {phone}",
     "start": "Start work",
+    "startCode": "Start code from the hirer",
+    "yourStartCode": "Start code: {code}. Tell it to the worker when they arrive.",
     "done": "Mark as done",
     "cancelAsk": "Cancel this work?",
     "rate": "Rate {name}",

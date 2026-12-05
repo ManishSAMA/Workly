@@ -48,6 +48,14 @@ class RevokedReason(StrEnum):
 
 # Indian mobile numbers: 10 digits starting 6-9 (API §10.1 rule 1).
 _MOBILE = re.compile(r"^[6-9]\d{9}$")
+# Pragmatic email check: the sender will bounce the rest (mobile MVP email OTP).
+_EMAIL = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
+
+
+def normalise_email(raw: str) -> str | None:
+    """Lower-case and validate an email address. None when it cannot be an email."""
+    email = raw.strip().lower()
+    return email if len(email) <= 254 and bool(_EMAIL.match(email)) else None
 
 
 def normalise_indian_mobile(raw: str) -> str | None:

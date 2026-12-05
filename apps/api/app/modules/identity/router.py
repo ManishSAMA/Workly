@@ -27,10 +27,17 @@ from app.modules.identity.schemas import (
     OtpRequestIn,
     OtpVerifyIn,
     ReauthOut,
+    RefreshTokenIn,
     SessionsOut,
     SignInOut,
 )
-from app.modules.identity.tokens import CSRF_COOKIE, REFRESH_COOKIE, clear_auth_cookies, set_auth_cookies
+from app.modules.identity.tokens import (
+    CSRF_COOKIE,
+    REFRESH_COOKIE,
+    clear_auth_cookies,
+    format_refresh_token,
+    set_auth_cookies,
+)
 
 router = APIRouter(tags=["identity"])
 
@@ -54,9 +61,14 @@ def _cleared_cookie_headers() -> list[tuple[str, str]]:
 
 @router.post("/auth/otp/request", status_code=202, response_model=OtpChallengeOut)
 async def request_otp(body: OtpRequestIn, request: Request, sm: SM, principal: MaybeCaller) -> OtpChallengeOut:
-    """Send a one-time code (API §10.1). Same answer whether or not the number has an account."""
+    """Send a one-time code (API §10.1). Same answer whether or not the address has an account."""
     return await service.request_otp(
-        sm, phone=body.phone, purpose=body.purpose, principal=principal, ip_hash=client_ip_hash(request)
+        sm,
+        phone=body.phone or (body.identifier if body.channel == "PHONE" else None),
+        email=body.identifier if body.channel == "EMAIL" else None,
+        purpose=body.purpose,
+        principal=principal,
+        ip_hash=client_ip_hash(request),
     )
 
 
@@ -72,13 +84,18 @@ async def verify_otp(
     principal: MaybeCaller,
     user_agent: Annotated[str | None, Header()] = None,
     accept_language: Annotated[str | None, Header()] = None,
+    x_client_type: Annotated[str | None, Header(alias="X-Client-Type")] = None,
 ) -> SignInOut | ReauthOut:
-    """Exchange the code for a session and set the auth cookies (API §10.2)."""
+    """Exchange the code for a session and set the auth cookies (API §10.2).
+
+    Mobile clients (X-Client-Type: mobile) also get the refresh token in the JSON body.
+    """
     result = await service.verify_otp(
         sm,
         challenge_id=body.challenge_id,
         code=body.code,
         phone=body.phone,
+        email=body.email,
         device_label=body.device_label,
         principal=principal,
         user_agent=user_agent,
@@ -87,6 +104,8 @@ async def verify_otp(
     if isinstance(result, ReauthOut):
         return result
     set_auth_cookies(response, result.session_id, result.secret or "", result.csrf)
+    if x_client_type == "mobile" and result.secret is not None:
+        result.body.refresh_token = format_refresh_token(result.session_id, result.secret)
     return result.body
 
 
@@ -98,10 +117,17 @@ async def refresh(
     cookie: RefreshCookie = None,
     csrf_cookie: CsrfCookie = None,
     csrf_header: CsrfHeader = None,
+    body: Annotated[RefreshTokenIn | None, Body()] = None,
 ) -> SignInOut | JSONResponse:
-    """Rotate the refresh cookie and return a new access token (API §4.4, §10.3)."""
+    """Rotate the refresh cookie and return a new access token (API §4.4, §10.3).
+
+    Accepts {"refresh_token": ...} in the JSON body for mobile clients (then no cookie/CSRF).
+    """
     try:
-        result = await service.refresh(sm, cookie=cookie, csrf_cookie=csrf_cookie, csrf_header=csrf_header)
+        body_token = body.refresh_token if body else None
+        result = await service.refresh(
+            sm, cookie=cookie, csrf_cookie=csrf_cookie, csrf_header=csrf_header, body_token=body_token
+        )
     except AuthRequired as exc:
         # A dead session: tell the browser to drop its cookies as well (API §4.4 row 4).
         correlation_id = getattr(request.state, "correlation_id", "") or ""
@@ -113,15 +139,25 @@ async def refresh(
         return failed
     if result.secret is not None:
         set_auth_cookies(response, result.session_id, result.secret, result.csrf)
+    if body and body.refresh_token is not None and result.secret is not None:
+        result.body.refresh_token = format_refresh_token(result.session_id, result.secret)
     return result.body
 
 
 @router.post("/auth/sign-out", status_code=204)
 async def sign_out(
-    sm: SM, cookie: RefreshCookie = None, csrf_cookie: CsrfCookie = None, csrf_header: CsrfHeader = None
+    sm: SM,
+    cookie: RefreshCookie = None,
+    csrf_cookie: CsrfCookie = None,
+    csrf_header: CsrfHeader = None,
+    body: Annotated[RefreshTokenIn | None, Body()] = None,
 ) -> Response:
-    """Revoke this device's session and clear the cookies (API §4.5, §10.4)."""
-    await service.sign_out(sm, cookie=cookie, csrf_cookie=csrf_cookie, csrf_header=csrf_header)
+    """Revoke this device's session and clear the cookies (API §4.5, §10.4).
+
+    Accepts {"refresh_token": ...} in the JSON body for mobile clients (then no cookie/CSRF).
+    """
+    body_token = body.refresh_token if body else None
+    await service.sign_out(sm, cookie=cookie, csrf_cookie=csrf_cookie, csrf_header=csrf_header, body_token=body_token)
     done = Response(status_code=204)
     clear_auth_cookies(done)
     return done

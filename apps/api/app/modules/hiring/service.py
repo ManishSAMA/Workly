@@ -1,5 +1,12 @@
 """Use cases for hiring: instant dispatch, offers, applications and assignments (API §18).
 
+Mobile MVP additions (2026-12-04):
+- every CONFIRMED assignment gets a 6-digit start_code + qr_token (client shows them, the worker
+  scans/types them at the door to start the job);
+- on-duty workers can claim an OPEN INSTANT job directly from the nearby feed (origin DIRECT);
+- completion is two steps: the worker submits after-photo + note + offline-payment confirmation
+  (COMPLETION_PENDING), then the client verifies (COMPLETED).
+
 Three ways a worker gets hired, all ending in one CONFIRMED assignment:
   1. Instant dispatch  (INSTANT jobs): publish sends offers to the 5 best-ranked workers at once;
                        the FIRST to accept is hired, the other offers are cancelled (ADR-018).
@@ -19,6 +26,7 @@ offers expire lazily when read; add the confirmation step and the scheduler jobs
 (hiring.expire_offers, dispatch round 2 with a wider radius) when the worker process is deployed.
 """
 
+import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -27,15 +35,28 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.config import settings
 from app.core.errors import Conflict, Forbidden, NotFound, ValidationFailed
 from app.core.ids import new_id
+from app.core.security import sha256
 from app.infra.db.sql import execute, fetch_all, fetch_one
 from app.modules.matching import public as matching_public
 from app.modules.notifications import public as notify
+from app.modules.realtime import public as realtime
 from app.modules.reviews import public as reviews_public
 
 type SM = async_sessionmaker[AsyncSession]
 
 LIVE = ("CONFIRMED", "IN_PROGRESS")
 OFFER_TTL_SCHEDULED = timedelta(hours=48)  # offers for PROJECT / EMPLOYMENT jobs
+START_CODE_LEN = 6
+
+
+def new_start_code() -> str:
+    """The 6-digit code the client shows the worker at the door."""
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def new_qr_token() -> str:
+    """Opaque token encoded in the client's QR (uuid + randomness; unguessable)."""
+    return f"{uuid.uuid4().hex}{secrets.token_hex(8)}"
 
 
 def _window() -> timedelta:
@@ -104,10 +125,15 @@ async def _hire(
     actor_kind: str = "WORKER",
     actor_id: uuid.UUID | None = None,
 ) -> dict:
-    """Create a CONFIRMED assignment if the position still has room. Caller holds the transaction."""
+    """Create a CONFIRMED assignment if the position still has room. Caller holds the transaction.
+
+    Returns assignment_id, job_id, owner_id, title, trade_code, display lat/lng and the start
+    handshake values (start_code, qr_token) - the client projection only; never show them to workers.
+    """
     pos = await fetch_one(
         s,
-        "SELECT p.*, j.owner_id, j.status AS job_status, j.current_revision_id, j.title, j.demand_type "
+        "SELECT p.*, j.owner_id, j.status AS job_status, j.current_revision_id, j.title, j.demand_type, "
+        "ST_Y(j.display_location::geometry) AS job_lat, ST_X(j.display_location::geometry) AS job_lng "
         "FROM job_positions p JOIN jobs j ON j.id = p.job_id WHERE p.id = :p FOR UPDATE OF p",
         p=position_id,
     )
@@ -116,10 +142,13 @@ async def _hire(
     if pos["job_status"] not in ("OPEN", "PARTIALLY_FILLED") or pos["filled_count"] >= pos["openings"]:
         raise Conflict("POSITION_ALREADY_FILLED")
     assignment_id = new_id()
+    start_code = new_start_code()
+    qr_token = new_qr_token()
     await execute(
         s,
         "INSERT INTO assignments (id, position_id, job_id, terms_revision_id, worker_user_id, demand_user_id, origin, "
-        "application_id, offer_id, status) VALUES (:id, :p, :j, :rev, :w, :d, :o, :app, :off, 'CONFIRMED')",
+        "application_id, offer_id, status, start_code_hash, start_code_plain, qr_token) "
+        "VALUES (:id, :p, :j, :rev, :w, :d, :o, :app, :off, 'CONFIRMED', :code_hash, :code, :qr)",
         id=assignment_id,
         p=position_id,
         j=pos["job_id"],
@@ -129,6 +158,9 @@ async def _hire(
         o=origin,
         app=application_id,
         off=offer_id,
+        code_hash=sha256(start_code),
+        code=start_code,
+        qr=qr_token,
     )
     await _event(s, assignment_id, actor_id, actor_kind, None, "CONFIRMED")
     await execute(s, "UPDATE job_positions SET filled_count = filled_count + 1 WHERE id = :p", p=position_id)
@@ -156,7 +188,17 @@ async def _hire(
             "AND NOT EXISTS (SELECT 1 FROM job_positions WHERE job_id = :j AND status <> 'FILLED')",
             j=pos["job_id"],
         )
-    return {"assignment_id": assignment_id, "job_id": pos["job_id"], "owner_id": pos["owner_id"], "title": pos["title"]}
+    return {
+        "assignment_id": assignment_id,
+        "job_id": pos["job_id"],
+        "owner_id": pos["owner_id"],
+        "title": pos["title"],
+        "trade_code": pos["trade_code"],
+        "job_lat": pos["job_lat"],
+        "job_lng": pos["job_lng"],
+        "start_code": start_code,
+        "qr_token": qr_token,
+    }
 
 
 async def _expire_stale_offers(s: AsyncSession, job_id: uuid.UUID) -> None:
@@ -385,6 +427,7 @@ async def respond_to_offer(sm: SM, worker_id: uuid.UUID, offer_id: uuid.UUID, ac
             assignment_id=hired["assignment_id"],
             job_id=hired["job_id"],
         )
+    await _broadcast_confirmed(hired, worker_id)
     return {"offer_id": offer_id, "status": "ACCEPTED", "assignment_id": hired["assignment_id"]}
 
 
@@ -499,6 +542,7 @@ async def select_application(sm: SM, owner_id: uuid.UUID, application_id: uuid.U
             assignment_id=hired["assignment_id"],
             job_id=hired["job_id"],
         )
+    await _broadcast_confirmed(hired, app["worker_user_id"])
     return {"application_id": application_id, "status": "SELECTED", "assignment_id": hired["assignment_id"]}
 
 
@@ -540,14 +584,86 @@ async def get_assignment(sm: SM, user_id: uuid.UUID, assignment_id: uuid.UUID) -
         if row is None or user_id not in (row["worker_user_id"], row["demand_user_id"]):
             raise NotFound("NOT_FOUND")
         row["my_role"] = "WORKER" if row["worker_user_id"] == user_id else "DEMAND"
-        if row["status"] in LIVE:
+        if row["status"] in (*LIVE, "COMPLETION_PENDING"):  # the client still pays the worker then
             other = row["demand_user_id"] if row["my_role"] == "WORKER" else row["worker_user_id"]
             phone = await fetch_one(s, "SELECT phone_e164 FROM users WHERE id = :u", u=other)
             row["contact_phone"] = phone["phone_e164"] if phone else None
         else:
             row.pop("address_line")
+        if row["my_role"] == "DEMAND" and row["status"] == "CONFIRMED":
+            # Start handshake: the client shows the 6-digit code / QR to the worker. Worker
+            # projections must never receive these (SAD §20.10 style owner-only fields).
+            codes = await fetch_one(
+                s,
+                "SELECT start_code_plain, qr_token FROM assignments WHERE id = :id",
+                id=assignment_id,
+            )
+            row["start_code"] = codes["start_code_plain"] if codes else None
+            row["qr_token"] = codes["qr_token"] if codes else None
+        if row["my_role"] == "DEMAND":
+            await _add_client_view(s, row)
+        else:
+            await _add_worker_view(s, row)
         row["review"] = await reviews_public.review_state(s, assignment_id, user_id)
     return row
+
+
+async def _add_client_view(s: AsyncSession, row: dict) -> None:
+    """Client-only extras: who the worker is (trade, experience, rating) and the completion proof."""
+    from app.modules.media import public as media_public
+
+    worker = await fetch_one(
+        s,
+        "SELECT t.label_en AS trade_label, wt.experience_years, ra.smoothed_score "
+        "FROM trades t LEFT JOIN worker_profiles wp ON wp.user_id = :w "
+        "LEFT JOIN worker_trades wt ON wt.worker_id = wp.id AND wt.trade_code = t.code "
+        "LEFT JOIN reputation_aggregates ra ON ra.user_id = :w AND ra.as_role = 'WORKER' "
+        "WHERE t.code = :t",
+        w=row["worker_user_id"],
+        t=row["trade_code"],
+    )
+    row["worker_trade_label"] = worker["trade_label"] if worker else None
+    row["worker_experience_years"] = worker["experience_years"] if worker else None
+    score = worker["smoothed_score"] if worker else None
+    row["worker_rating"] = float(score) if score is not None else 4.0  # the prior (ADR-025)
+    dist = await fetch_one(
+        s,
+        "SELECT ROUND((ST_Distance(wp.base_location, j.location) / 1000.0)::numeric, 1) AS km "
+        "FROM worker_profiles wp, jobs j WHERE wp.user_id = :w AND j.id = :j",
+        w=row["worker_user_id"],
+        j=row["job_id"],
+    )
+    row["worker_distance_km"] = float(dist["km"]) if dist and dist["km"] is not None else None
+    if row["status"] in ("COMPLETION_PENDING", "COMPLETED"):
+        proof = await fetch_one(
+            s, "SELECT completion_note, after_photo_media_id FROM assignments WHERE id = :id", id=row["id"]
+        )
+        photo = proof["after_photo_media_id"] if proof else None
+        row["completion_note"] = proof["completion_note"] if proof else None
+        row["after_photo_url"] = (await media_public.signed_urls(s, [photo])).get(photo) if photo else None
+
+
+async def _add_worker_view(s: AsyncSession, row: dict) -> None:
+    """Worker-only extras: the job details to do the work, and the exact site point to navigate
+    while the job is live (the exact address is already shown in those states)."""
+    from app.modules.media import public as media_public
+
+    job = await fetch_one(
+        s,
+        "SELECT r.content->>'description' AS description, j.issue_category, j.checklist, j.before_photo_media_id, "
+        "ST_Y(j.location::geometry) AS lat, ST_X(j.location::geometry) AS lng "
+        "FROM jobs j LEFT JOIN job_revisions r ON r.id = j.current_revision_id WHERE j.id = :j",
+        j=row["job_id"],
+    )
+    if job is None:
+        return
+    row["description"] = job["description"]
+    row["issue_category"] = job["issue_category"]
+    row["checklist"] = job["checklist"]
+    photo = job["before_photo_media_id"]
+    row["before_photo_url"] = (await media_public.signed_urls(s, [photo])).get(photo) if photo else None
+    if row["status"] in (*LIVE, "COMPLETION_PENDING"):
+        row["site_lat"], row["site_lng"] = job["lat"], job["lng"]
 
 
 async def move_assignment(
@@ -625,6 +741,9 @@ async def move_assignment(
             await notify.notify(
                 s, other, "ASSIGNMENT_STARTED", f"Work on '{a['title']}' has started", assignment_id=assignment_id
             )
+    if to_status == "CANCELLED":  # live, after commit: the other phone updates at once
+        payload = {"assignment_id": str(assignment_id), "job_id": str(a["job_id"]), "title": a["title"]}
+        await realtime.emit_to_user(other, "assignment.cancelled", payload)
     return {"assignment_id": assignment_id, "status": to_status}
 
 
@@ -657,3 +776,236 @@ async def on_job_cancelled(s: AsyncSession, job_id: uuid.UUID) -> None:
         await notify.notify(
             s, a["worker_user_id"], "ASSIGNMENT_CANCELLED", "The hirer cancelled the job", assignment_id=a["id"]
         )
+
+
+# ============================================================ mobile MVP: direct accept + handshake
+
+
+async def _broadcast_confirmed(hired: dict, worker_id: uuid.UUID) -> None:
+    """Post-commit pushes for a fresh CONFIRMED assignment."""
+    base = {
+        "assignment_id": str(hired["assignment_id"]),
+        "job_id": str(hired["job_id"]),
+        "title": hired["title"],
+        "trade_code": hired["trade_code"],
+    }
+    # The worker's projection carries no start secrets; the client's does.
+    await realtime.emit_to_user(worker_id, "assignment.confirmed", {**base, "my_role": "WORKER"})
+    await realtime.emit_to_user(
+        hired["owner_id"],
+        "assignment.confirmed",
+        {**base, "my_role": "DEMAND", "start_code": hired["start_code"], "qr_token": hired["qr_token"]},
+    )
+    await realtime.emit_job_claimed(hired["job_id"], hired["title"], [hired["trade_code"]], exclude_user=worker_id)
+
+
+async def accept_job(sm: SM, worker_id: uuid.UUID, job_id: uuid.UUID) -> dict:
+    """An on-duty worker claims an OPEN INSTANT job from the nearby feed (first claim wins).
+
+    Uses the same position row lock as offer acceptance, so two workers can never be hired for
+    the same opening. Creates a CONFIRMED assignment (origin DIRECT) with a start handshake.
+    """
+    async with sm() as s, s.begin():
+        job = await fetch_one(
+            s,
+            "SELECT id, title, owner_id, status, demand_type, expires_at, "
+            "ST_Y(display_location::geometry) AS lat, ST_X(display_location::geometry) AS lng "
+            "FROM jobs WHERE id = :j",
+            j=job_id,
+        )
+        if job is None or job["status"] != "OPEN" or job["demand_type"] != "INSTANT":
+            raise NotFound("NOT_FOUND")
+        if job["expires_at"] <= datetime.now(UTC):
+            raise Conflict("INVALID_STATE", fields={"status": "EXPIRED"})
+        if job["owner_id"] == worker_id:
+            raise ValidationFailed("VALIDATION_FAILED", fields={"job_id": "SELF"})
+        profile = await fetch_one(
+            s,
+            "SELECT wp.id FROM worker_profiles wp WHERE wp.user_id = :w AND wp.publication_state = 'PUBLISHED'",
+            w=worker_id,
+        )
+        if profile is None:
+            raise Conflict("PROFILE_NOT_PUBLISHED")
+        positions = await fetch_all(
+            s,
+            "SELECT p.id FROM job_positions p JOIN worker_trades wt ON wt.trade_code = p.trade_code "
+            "AND wt.worker_id = :wp WHERE p.job_id = :j AND p.status IN ('OPEN','PARTIALLY_FILLED') "
+            "AND p.filled_count < p.openings ORDER BY p.created_at LIMIT 1",
+            wp=profile["id"],
+            j=job_id,
+        )
+        if not positions:
+            raise Conflict("POSITION_ALREADY_FILLED")
+        hired = await _hire(
+            s,
+            position_id=positions[0]["id"],
+            worker_id=worker_id,
+            origin="DIRECT",
+            actor_id=worker_id,
+        )
+    await _broadcast_confirmed(hired, worker_id)
+    return {
+        "assignment_id": hired["assignment_id"],
+        "status": "CONFIRMED",
+        "job_id": hired["job_id"],
+    }
+
+
+async def start_assignment(
+    sm: SM,
+    user_id: uuid.UUID,
+    assignment_id: uuid.UUID,
+    *,
+    start_code: str | None = None,
+    qr_token: str | None = None,
+) -> dict:
+    """CONFIRMED -> IN_PROGRESS. The worker proves they are at the door with the client's
+    6-digit start code or QR token; missing or wrong gives 422 INVALID_START_CODE.
+    """
+    from app.core.security import constant_time_equals
+
+    async with sm() as s, s.begin():
+        a = await fetch_one(
+            s,
+            "SELECT a.*, j.title FROM assignments a JOIN jobs j ON j.id = a.job_id WHERE a.id = :id FOR UPDATE OF a",
+            id=assignment_id,
+        )
+        if a is None or user_id not in (a["worker_user_id"], a["demand_user_id"]):
+            raise NotFound("NOT_FOUND")
+        if user_id != a["worker_user_id"]:
+            raise Forbidden("FORBIDDEN")
+        if a["status"] != "CONFIRMED":
+            raise Conflict("INVALID_STATE", fields={"status": a["status"]})
+        code_ok = (
+            start_code is not None
+            and a["start_code_hash"] is not None
+            and constant_time_equals(sha256(start_code), bytes(a["start_code_hash"]))
+        )
+        qr_ok = (
+            qr_token is not None
+            and a["qr_token"] is not None
+            and constant_time_equals(qr_token.encode(), a["qr_token"].encode())
+        )
+        if not (code_ok or qr_ok):
+            raise ValidationFailed("INVALID_START_CODE", fields={"start_code": "MISMATCH"})
+        await execute(
+            s,
+            "UPDATE assignments SET status = 'IN_PROGRESS', started_at = now(), "
+            "version = version + 1, updated_at = now() WHERE id = :id",
+            id=assignment_id,
+        )
+        await _event(s, assignment_id, user_id, "WORKER", "CONFIRMED", "IN_PROGRESS")
+    await realtime.emit_to_user(
+        a["demand_user_id"], "assignment.started", {"assignment_id": str(assignment_id), "title": a["title"]}
+    )
+    await realtime.emit_to_user(
+        a["worker_user_id"], "assignment.started", {"assignment_id": str(assignment_id), "title": a["title"]}
+    )
+    return {"assignment_id": assignment_id, "status": "IN_PROGRESS"}
+
+
+async def submit_completion(
+    sm: SM,
+    user_id: uuid.UUID,
+    assignment_id: uuid.UUID,
+    *,
+    after_photo_media_id: uuid.UUID,
+    completion_note: str,
+    payment_received_confirmed: bool,
+) -> dict:
+    """Worker: IN_PROGRESS -> COMPLETION_PENDING.
+
+    Requires the after photo (owned JOB_PHOTO media), a note (<= 500 chars) and an explicit
+    confirmation that the offline payment was received; `false` gives 422 PAYMENT_CONFIRMATION_REQUIRED.
+    """
+    from app.modules.media import public as media_public
+
+    if not payment_received_confirmed:
+        raise ValidationFailed(
+            "PAYMENT_CONFIRMATION_REQUIRED",
+            "Confirm that the client paid you before marking the job complete.",
+            fields={"payment_received_confirmed": "REQUIRED"},
+        )
+    note = completion_note.strip()
+    if not note:
+        raise ValidationFailed("VALIDATION_FAILED", fields={"completion_note": "REQUIRED"})
+    async with sm() as s, s.begin():
+        a = await fetch_one(
+            s,
+            "SELECT a.*, j.title FROM assignments a JOIN jobs j ON j.id = a.job_id WHERE a.id = :id FOR UPDATE OF a",
+            id=assignment_id,
+        )
+        if a is None or user_id != a["worker_user_id"]:
+            raise NotFound("NOT_FOUND")
+        if a["status"] != "IN_PROGRESS":
+            raise Conflict("INVALID_STATE", fields={"status": a["status"]})
+        await media_public.require_own_media(s, after_photo_media_id, user_id, "JOB_PHOTO")
+        await execute(
+            s,
+            "UPDATE assignments SET status = 'COMPLETION_PENDING', after_photo_media_id = :photo, "
+            "completion_note = :note, offline_payment_confirmed_at = now(), "
+            "completion_initiated_by = :u, completion_initiated_at = now(), "
+            "version = version + 1, updated_at = now() WHERE id = :id",
+            photo=after_photo_media_id,
+            note=note[:500],
+            u=user_id,
+            id=assignment_id,
+        )
+        await _event(s, assignment_id, user_id, "WORKER", "IN_PROGRESS", "COMPLETION_PENDING")
+        await notify.notify(
+            s,
+            a["demand_user_id"],
+            "COMPLETION_PENDING",
+            f"'{a['title']}' is done — confirm the work to close it.",
+            assignment_id=assignment_id,
+            job_id=a["job_id"],
+        )
+    await realtime.emit_to_user(
+        a["demand_user_id"],
+        "assignment.completion_pending",
+        {"assignment_id": str(assignment_id), "title": a["title"], "completion_note": note[:500]},
+    )
+    return {"assignment_id": assignment_id, "status": "COMPLETION_PENDING"}
+
+
+async def verify_completion(sm: SM, user_id: uuid.UUID, assignment_id: uuid.UUID) -> dict:
+    """Client: COMPLETION_PENDING -> COMPLETED. Sets client_verified_at, opens review rights both ways."""
+    async with sm() as s, s.begin():
+        a = await fetch_one(
+            s,
+            "SELECT a.*, j.title FROM assignments a JOIN jobs j ON j.id = a.job_id WHERE a.id = :id FOR UPDATE OF a",
+            id=assignment_id,
+        )
+        if a is None or user_id not in (a["worker_user_id"], a["demand_user_id"]):
+            raise NotFound("NOT_FOUND")
+        if user_id != a["demand_user_id"]:
+            raise Forbidden("FORBIDDEN")  # only the client verifies the work
+        if a["status"] != "COMPLETION_PENDING":
+            raise Conflict("INVALID_STATE", fields={"status": a["status"]})
+        await execute(
+            s,
+            "UPDATE assignments SET status = 'COMPLETED', client_verified_at = now(), "
+            "completed_at = now(), version = version + 1, updated_at = now() WHERE id = :id",
+            id=assignment_id,
+        )
+        await _event(s, assignment_id, user_id, "DEMAND", "COMPLETION_PENDING", "COMPLETED")
+        await reviews_public.open_review_rights(s, assignment_id)
+        await execute(
+            s,
+            "UPDATE jobs j SET status = 'COMPLETED', updated_at = now() WHERE j.id = :j AND j.status = 'FILLED' "
+            "AND NOT EXISTS (SELECT 1 FROM assignments x WHERE x.job_id = j.id AND x.status IN ('CONFIRMED','IN_PROGRESS'))",
+            j=a["job_id"],
+        )
+        await notify.notify(
+            s,
+            a["worker_user_id"],
+            "ASSIGNMENT_COMPLETED",
+            f"'{a['title']}' is complete. Please leave a review.",
+            assignment_id=assignment_id,
+        )
+    await realtime.emit_to_user(
+        a["worker_user_id"],
+        "assignment.completed",
+        {"assignment_id": str(assignment_id), "title": a["title"]},
+    )
+    return {"assignment_id": assignment_id, "status": "COMPLETED"}

@@ -1,0 +1,25 @@
+name: workly_client
+description: "Workly client app: request a local tradesperson in minutes."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  image_picker: ^1.2.4
+  latlong2: ^0.10.1
+  qr_flutter: ^4.1.0
+  url_launcher: ^6.3.3
+  workly_core:
+    path: ../workly_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,84 @@
+[
+  {
+    "trade_code": "plumber",
+    "issue_categories": [
+      {"code": "pipe_leakage", "label": "Pipe Leakage"},
+      {"code": "tap_repair", "label": "Tap / Faucet Repair"},
+      {"code": "drain_blockage", "label": "Drain Blockage"},
+      {"code": "tank_motor", "label": "Tank / Motor"}
+    ],
+    "checklist_options": [
+      {"code": "single_pipe", "label": "Single pipe issue"},
+      {"code": "small_issue", "label": "Small / quick fix"},
+      {"code": "spare_parts_needed", "label": "Spare parts may be needed"},
+      {"code": "water_shutoff", "label": "Water shutoff needed"}
+    ]
+  },
+  {
+    "trade_code": "electrician",
+    "issue_categories": [
+      {"code": "wiring_fault", "label": "Wiring Fault"},
+      {"code": "switch_socket", "label": "Switch / Socket Repair"},
+      {"code": "light_fitting", "label": "Light Fitting"},
+      {"code": "meter_mcb", "label": "Meter / MCB"}
+    ],
+    "checklist_options": [
+      {"code": "power_off_needed", "label": "Power needs to be switched off"},
+      {"code": "small_issue", "label": "Small / quick fix"},
+      {"code": "spare_parts_needed", "label": "Spare parts may be needed"},
+      {"code": "evening_ok", "label": "Evening visit is fine"}
+    ]
+  },
+  {
+    "trade_code": "carpenter",
+    "issue_categories": [
+      {"code": "furniture_repair", "label": "Furniture Repair"},
+      {"code": "door_window", "label": "Door / Window"},
+      {"code": "new_furniture", "label": "New Furniture"}
+    ],
+    "checklist_options": [
+      {"code": "small_issue", "label": "Small / quick fix"},
+      {"code": "measurement_needed", "label": "Measurement visit needed"},
+      {"code": "material_needed", "label": "Material may be needed"}
+    ]
+  },
+  {
+    "trade_code": "mason",
+    "issue_categories": [
+      {"code": "plaster_repair", "label": "Plaster / Wall Repair"},
+      {"code": "tiling", "label": "Tiling"},
+      {"code": "flooring", "label": "Flooring"}
+    ],
+    "checklist_options": [
+      {"code": "small_issue", "label": "Small / quick fix"},
+      {"code": "material_needed", "label": "Material may be needed"},
+      {"code": "water_involved", "label": "Water / curing involved"}
+    ]
+  },
+  {
+    "trade_code": "painter",
+    "issue_categories": [
+      {"code": "touchup", "label": "Touch-up / Small Patch"},
+      {"code": "full_room", "label": "Full Room Painting"},
+      {"code": "door_polish", "label": "Door / Polish"}
+    ],
+    "checklist_options": [
+      {"code": "small_issue", "label": "Small / quick fix"},
+      {"code": "paint_provided", "label": "Paint will be provided"},
+      {"code": "furniture_moving", "label": "Furniture needs moving"}
+    ]
+  },
+  {
+    "trade_code": "helper",
+    "issue_categories": [
+      {"code": "loading_unloading", "label": "Loading / Unloading"},
+      {"code": "shifting", "label": "Home Shifting"},
+      {"code": "garden_cleaning", "label": "Garden / Deep Cleaning"}
+    ],
+    "checklist_options": [
+      {"code": "heavy_items", "label": "Heavy items involved"},
+      {"code": "vehicle_needed", "label": "Vehicle may be needed"},
+      {"code": "same_day", "label": "Same-day job"}
+    ]
+  }
+]

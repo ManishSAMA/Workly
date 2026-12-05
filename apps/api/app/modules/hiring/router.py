@@ -4,8 +4,10 @@ import uuid
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, Depends
+from pydantic import Field
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.schemas import StrictModel
 from app.infra.db.engine import get_sessionmaker
 from app.modules.hiring import service
 from app.modules.identity.deps import Principal, current_principal, require_capability
@@ -26,6 +28,21 @@ CancelReason = Literal[
     "SAFETY_CONCERN",
     "OTHER",
 ]
+
+
+class StartIn(StrictModel):
+    """Start handshake: the worker submits the client's 6-digit code or the QR token."""
+
+    start_code: str | None = Field(default=None, pattern=r"^[0-9]{6}$")
+    qr_token: str | None = Field(default=None, max_length=100)
+
+
+class CompletionIn(StrictModel):
+    """Worker-side completion: after photo + note + offline-payment confirmation."""
+
+    after_photo_media_id: uuid.UUID
+    completion_note: str = Field(min_length=1, max_length=500)
+    payment_received_confirmed: bool = False
 
 
 # ---- instant dispatch and offers
@@ -92,14 +109,50 @@ async def assignment(assignment_id: uuid.UUID, sm: SM, me: Caller) -> dict:
 
 
 @router.post("/assignments/{assignment_id}/start")
-async def start(assignment_id: uuid.UUID, sm: SM, me: Caller) -> dict:
-    return await service.move_assignment(sm, me.user_id, assignment_id, "start")
+async def start(
+    assignment_id: uuid.UUID,
+    sm: SM,
+    me: Caller,
+    body: Annotated[StartIn | None, Body()] = None,
+) -> dict:
+    """CONFIRMED -> IN_PROGRESS. With a body, the worker proves the start code / QR token."""
+    return await service.start_assignment(
+        sm,
+        me.user_id,
+        assignment_id,
+        start_code=body.start_code if body else None,
+        qr_token=body.qr_token if body else None,
+    )
 
 
 @router.post("/assignments/{assignment_id}/complete")
 async def complete(assignment_id: uuid.UUID, sm: SM, me: Caller) -> dict:
-    """Either party marks the work done; both can then review each other."""
+    """Legacy one-step completion (either party). The mobile apps use /completion instead."""
     return await service.move_assignment(sm, me.user_id, assignment_id, "complete")
+
+
+@router.post("/assignments/{assignment_id}/completion")
+async def completion(
+    assignment_id: uuid.UUID,
+    sm: SM,
+    me: Caller,
+    body: CompletionIn | None = None,
+) -> dict:
+    """Two-step completion (mobile apps).
+
+    Worker (body required): IN_PROGRESS -> COMPLETION_PENDING with after photo + note + payment flag.
+    Client (no body): COMPLETION_PENDING -> COMPLETED (verification).
+    """
+    if body is not None:
+        return await service.submit_completion(
+            sm,
+            me.user_id,
+            assignment_id,
+            after_photo_media_id=body.after_photo_media_id,
+            completion_note=body.completion_note,
+            payment_received_confirmed=body.payment_received_confirmed,
+        )
+    return await service.verify_completion(sm, me.user_id, assignment_id)
 
 
 @router.post("/assignments/{assignment_id}/cancel")

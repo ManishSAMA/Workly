@@ -38,6 +38,19 @@ async def run() -> None:
                 ON CONFLICT (code) DO UPDATE SET label_en = EXCLUDED.label_en, label_hi = EXCLUDED.label_hi"""),
                 s,
             )
+        for f in _load("service_forms.json"):
+            await conn.execute(
+                text("""
+                INSERT INTO service_forms (trade_code, issue_categories, checklist_options)
+                VALUES (:trade_code, CAST(:issue_categories AS jsonb), CAST(:checklist_options AS jsonb))
+                ON CONFLICT (trade_code) DO UPDATE SET issue_categories = EXCLUDED.issue_categories,
+                    checklist_options = EXCLUDED.checklist_options, updated_at = now()"""),
+                {
+                    "trade_code": f["trade_code"],
+                    "issue_categories": json.dumps(f["issue_categories"]),
+                    "checklist_options": json.dumps(f["checklist_options"]),
+                },
+            )
         for loc in _load("localities.json"):
             await conn.execute(
                 text("""

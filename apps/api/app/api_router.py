@@ -18,6 +18,7 @@ from app.modules.matching.router import router as matching_router
 from app.modules.media.router import router as media_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.privacy.router import router as privacy_router
+from app.modules.realtime.router import router as realtime_router
 from app.modules.reviews.router import router as reviews_router
 from app.modules.safety.router import router as safety_router
 from app.modules.verification.router import router as verification_router
@@ -42,3 +43,4 @@ api_router.include_router(privacy_router)  # /privacy/consents, /privacy/request
 api_router.include_router(analytics_router)  # /analytics/events
 api_router.include_router(admin_router)  # /admin/*  (audit has no router of its own)
 api_router.include_router(health_router)  # /health/live, /health/ready
+api_router.include_router(realtime_router)  # /ws (WebSocket)

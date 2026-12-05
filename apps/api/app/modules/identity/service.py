@@ -45,6 +45,7 @@ from app.modules.identity.domain import (
     describe_user_agent,
     is_valid_display_name,
     locale_from_accept_language,
+    normalise_email,
     normalise_indian_mobile,
 )
 from app.modules.identity.models import AuthSession, OtpChallenge, User, UserCapability
@@ -63,6 +64,7 @@ from app.modules.identity.schemas import (
 from app.modules.identity.tokens import (
     create_access_token,
     csrf_ok,
+    hash_email,
     hash_otp_code,
     hash_phone,
     hash_refresh_secret,
@@ -153,6 +155,7 @@ async def _me(session: AsyncSession, user: User) -> MeOut:
     return MeOut(
         id=user.id,
         phone_e164=user.phone_e164 or "",
+        email=user.email,
         display_name=user.display_name,
         locale=user.locale,
         status=user.status,
@@ -195,6 +198,7 @@ async def request_otp(
     sm: Sessionmaker,
     *,
     phone: str | None,
+    email: str | None = None,
     purpose: str,
     principal: Principal | None,
     ip_hash: str,
@@ -203,11 +207,12 @@ async def request_otp(
     """Send a 6-digit code for sign-in or step-up (API §10.1, AUTH-001/002/009).
 
     Args:
-        phone: any common Indian format (SIGN_IN); must be None for REAUTH.
+        phone: any common Indian format (SIGN_IN); must be None for REAUTH and for EMAIL.
+        email: normalised email address for the EMAIL channel (mobile apps).
         purpose: "SIGN_IN" or "REAUTH".
         principal: the caller when a bearer token was sent (required for REAUTH).
         ip_hash: keyed hash of the client IP, for the per-IP limit.
-        sender: OTP delivery; defaults to the configured provider.
+        sender: OTP delivery; defaults to the configured provider (phone channel only).
 
     Returns:
         The challenge id and timings; `dev_code` only when OTP_MOCK_ECHO=true.
@@ -219,43 +224,56 @@ async def request_otp(
         RateLimited(RATE_LIMITED): otp_request_ip, otp_request_phone or otp_resend exceeded.
 
     Side effects:
-        Inserts otp_challenges (committed), then calls the OTP sender outside the transaction.
+        Inserts otp_challenges (committed), then delivers the code outside the transaction.
     """
     locale = "en"
+    e164: str | None = None
+    address: str | None = None  # phone E.164 or normalised email: delivery target + limit key
     if purpose == OtpPurpose.REAUTH:
         if principal is None:
             raise AuthRequired("AUTH_REQUIRED")
-        if phone is not None:
+        if phone is not None or email is not None:
             raise MalformedRequest("MALFORMED_REQUEST", fields={"phone": "UNKNOWN_FIELD"})
         async with sm() as session:
             user = await _active_user(session, principal)
-        if not user.phone_e164:
+        if not user.phone_e164 and not user.email:
             raise AuthRequired("SESSION_REVOKED")
-        e164, locale = user.phone_e164, user.locale
+        locale = user.locale
+        if user.phone_e164:
+            e164, address = user.phone_e164, user.phone_e164
+        else:
+            address = user.email
+    elif email is not None:
+        normalised_email = normalise_email(email)
+        if normalised_email is None:
+            raise ValidationFailed("VALIDATION_FAILED", fields={"email": "INVALID_FORMAT"})
+        address = normalised_email
     else:
         if phone is None:
             raise ValidationFailed("VALIDATION_FAILED", fields={"phone": "REQUIRED"})
         normalised = normalise_indian_mobile(phone)
         if normalised is None:
             raise ValidationFailed("VALIDATION_FAILED", fields={"phone": "INVALID_FORMAT"})
-        e164 = normalised
+        e164, address = normalised, normalised
 
-    phone_hash = hash_phone(e164)
+    phone_hash = hash_phone(e164) if e164 else None
+    limit_key = phone_hash.hex() if phone_hash else f"email:{address}"
     await enforce(sm, "otp_request_ip", ip_hash)
-    await enforce(sm, "otp_request_phone", phone_hash.hex())
-    await enforce(sm, "otp_resend", phone_hash.hex())
+    await enforce(sm, "otp_request_phone", limit_key)
+    await enforce(sm, "otp_resend", limit_key)
 
     code = new_otp_code()
     challenge_id = new_id()
     async with UnitOfWork(sm) as uow:
-        if purpose == OtpPurpose.SIGN_IN:
+        if purpose == OtpPurpose.SIGN_IN and e164 is not None:
             # Only to send the SMS in the user's language; the response does not change.
-            existing = await repo.get_user_by_phone_hash(uow.session, phone_hash)
+            existing = await repo.get_user_by_phone_hash(uow.session, phone_hash)  # type: ignore[arg-type]
             locale = existing.locale if existing else "en"
         uow.session.add(
             OtpChallenge(
                 id=challenge_id,
                 phone_hash=phone_hash,
+                email=None if e164 else address,
                 code_hash=hash_otp_code(challenge_id, code),
                 purpose=purpose,
                 expires_at=_now() + timedelta(seconds=settings.otp_ttl_seconds),
@@ -265,8 +283,12 @@ async def request_otp(
         await uow.commit()
 
     # External call after the commit (API §10.1 rule 5). If it fails the challenge row stays;
-    # the client simply requests a new code.
-    await (sender or get_otp_sender()).send(e164, code, locale)
+    # the client simply requests a new code. Email delivery is log-only until SMTP is wired;
+    # in demo mode the code is echoed anyway.
+    if e164 is not None:
+        await (sender or get_otp_sender()).send(e164, code, locale)
+    else:
+        log.info("mock_email_otp_sent", demo_code=code, email_domain=(address or "").split("@")[-1])
 
     return OtpChallengeOut(
         challenge_id=challenge_id,
@@ -285,6 +307,7 @@ async def verify_otp(
     challenge_id: uuid.UUID,
     code: str,
     phone: str | None,
+    email: str | None = None,
     device_label: str | None,
     principal: Principal | None,
     user_agent: str | None,
@@ -317,10 +340,14 @@ async def verify_otp(
         challenge.attempts += 1
         code_ok = secret_matches_code(challenge, code)
         e164 = normalise_indian_mobile(phone) if phone else None
-        phone_ok = challenge.purpose == OtpPurpose.REAUTH or (
-            e164 is not None and hash_phone(e164) == challenge.phone_hash
-        )
-        if not (code_ok and phone_ok):
+        given_email = normalise_email(email) if email else None
+        if challenge.email is not None:  # EMAIL channel challenge
+            identifier_ok = challenge.purpose == OtpPurpose.REAUTH or given_email == challenge.email
+        else:
+            identifier_ok = challenge.purpose == OtpPurpose.REAUTH or (
+                e164 is not None and hash_phone(e164) == challenge.phone_hash
+            )
+        if not (code_ok and identifier_ok):
             await uow.commit()  # the attempt counts (API §10.2 rule 2)
             raise AuthRequired("OTP_INVALID")
 
@@ -332,7 +359,10 @@ async def verify_otp(
                 await uow.rollback()
                 raise AuthRequired("AUTH_REQUIRED")
             user = await _active_user(s, principal)
-            if user.phone_hash != challenge.phone_hash:
+            owned = (
+                user.email is not None and challenge.email is not None and user.email.lower() == challenge.email.lower()
+            ) or (user.phone_hash is not None and user.phone_hash == challenge.phone_hash)
+            if not owned:
                 await uow.rollback()
                 raise AuthRequired("AUTH_REQUIRED")
             await s.execute(
@@ -342,29 +372,50 @@ async def verify_otp(
             return ReauthOut(recent_auth_until=now + timedelta(seconds=settings.recent_auth_seconds))
 
         # ---------------------------------------------------------------- SIGN_IN
-        assert e164 is not None
-        found = await repo.get_user_by_phone_hash(s, challenge.phone_hash)
-        is_new = found is None
-        if found is None:
-            user = User(
-                id=new_id(),
-                phone_e164=e164,
-                phone_hash=challenge.phone_hash,
-                locale=locale_from_accept_language(accept_language),
-                status=UserStatus.ACTIVE,
-                phone_verified_at=now,
-            )
-            s.add(user)
-            await s.flush()
-            await verification_public.record_phone_verified(s, user.id)
+        if challenge.email is not None:
+            assert given_email is not None
+            found = await repo.get_user_by_email(s, given_email)
+            is_new = found is None
+            if found is None:
+                user = User(
+                    id=new_id(),
+                    phone_e164=None,
+                    email=given_email,
+                    phone_hash=hash_email(given_email),
+                    locale=locale_from_accept_language(accept_language),
+                    status=UserStatus.ACTIVE,
+                    email_verified_at=now,
+                )
+                s.add(user)
+                await s.flush()
+            else:
+                user = found
+            if not is_new and user.email_verified_at is None:
+                user.email_verified_at = now
         else:
-            user = found
+            assert e164 is not None
+            found = await repo.get_user_by_phone_hash(s, challenge.phone_hash)  # type: ignore[arg-type]
+            is_new = found is None
+            if found is None:
+                user = User(
+                    id=new_id(),
+                    phone_e164=e164,
+                    phone_hash=challenge.phone_hash,
+                    locale=locale_from_accept_language(accept_language),
+                    status=UserStatus.ACTIVE,
+                    phone_verified_at=now,
+                )
+                s.add(user)
+                await s.flush()
+                await verification_public.record_phone_verified(s, user.id)
+            else:
+                user = found
+            if not is_new and user.phone_verified_at is None:
+                user.phone_verified_at = now
+                await verification_public.record_phone_verified(s, user.id)
         if not is_new and user.status == UserStatus.SUSPENDED:
             await uow.commit()  # keep the consumed challenge and the attempt
             raise Forbidden("ACCOUNT_SUSPENDED")
-        if not is_new and user.phone_verified_at is None:
-            user.phone_verified_at = now
-            await verification_public.record_phone_verified(s, user.id)
 
         secret = new_refresh_secret()
         label = device_label or user_agent
@@ -403,9 +454,16 @@ def secret_matches_code(challenge: OtpChallenge, code: str) -> bool:
 
 
 async def refresh(
-    sm: Sessionmaker, *, cookie: str | None, csrf_cookie: str | None, csrf_header: str | None
+    sm: Sessionmaker,
+    *,
+    cookie: str | None,
+    csrf_cookie: str | None,
+    csrf_header: str | None,
+    body_token: str | None = None,
 ) -> IssuedSession:
     """Rotate the refresh secret and issue a new access token (API §4.4, §10.3, AUTH-003).
+
+    Mobile apps (no cookies) send the refresh token in the JSON body; that skips the CSRF check.
 
     Raises:
         Forbidden(CSRF_FAILED): X-CSRF-Token missing or different from the workly_csrf cookie.
@@ -414,9 +472,12 @@ async def refresh(
         Forbidden(ACCOUNT_SUSPENDED): the account is suspended.
         RateLimited(RATE_LIMITED): more than 30 refreshes an hour on this session.
     """
-    if not csrf_ok(csrf_cookie, csrf_header):
-        raise Forbidden("CSRF_FAILED")
-    parsed = parse_refresh_cookie(cookie)
+    if body_token is not None:
+        parsed = parse_refresh_cookie(body_token)
+    else:
+        if not csrf_ok(csrf_cookie, csrf_header):
+            raise Forbidden("CSRF_FAILED")
+        parsed = parse_refresh_cookie(cookie)
     if parsed is None:
         raise AuthRequired("SESSION_EXPIRED")
     sid, secret = parsed
@@ -471,15 +532,27 @@ async def refresh(
     return IssuedSession(body=body, session_id=sid, secret=new_secret, csrf=None)
 
 
-async def sign_out(sm: Sessionmaker, *, cookie: str | None, csrf_cookie: str | None, csrf_header: str | None) -> None:
+async def sign_out(
+    sm: Sessionmaker,
+    *,
+    cookie: str | None,
+    csrf_cookie: str | None,
+    csrf_header: str | None,
+    body_token: str | None = None,
+) -> None:
     """Revoke the cookie's session (API §4.5, §10.4, AUTH-004). Always succeeds once CSRF passes.
+
+    Mobile apps send the refresh token in the JSON body instead of the cookie (no CSRF needed).
 
     Raises:
         Forbidden(CSRF_FAILED): X-CSRF-Token missing or different from the workly_csrf cookie.
     """
-    if not csrf_ok(csrf_cookie, csrf_header):
-        raise Forbidden("CSRF_FAILED")
-    parsed = parse_refresh_cookie(cookie)
+    if body_token is not None:
+        parsed = parse_refresh_cookie(body_token)
+    else:
+        if not csrf_ok(csrf_cookie, csrf_header):
+            raise Forbidden("CSRF_FAILED")
+        parsed = parse_refresh_cookie(cookie)
     if parsed is None:
         return
     sid, secret = parsed

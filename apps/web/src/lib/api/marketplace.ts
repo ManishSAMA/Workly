@@ -47,8 +47,11 @@ export const api = {
 
   assignments: () => apiFetch<Items>("/assignments"),
   assignment: (id: string) => apiFetch<Row>(`/assignments/${id}`),
-  moveAssignment: (id: string, action: "start" | "complete" | "cancel") =>
-    apiFetch<Row>(`/assignments/${id}/${action}`, { method: "POST", body: action === "cancel" ? {} : undefined }),
+  moveAssignment: (id: string, action: "start" | "complete" | "cancel", startCode?: string) =>
+    apiFetch<Row>(`/assignments/${id}/${action}`, {
+      method: "POST",
+      body: action === "cancel" ? {} : action === "start" ? { start_code: startCode } : undefined,
+    }),
   review: (id: string, overall_score: number, comment: string) =>
     apiFetch<Row>(`/assignments/${id}/review`, { method: "PUT", body: { overall_score, comment: comment || null } }),
 
