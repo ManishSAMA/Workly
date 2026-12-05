@@ -5,6 +5,7 @@ Planned (added with the first database-backed tests): testcontainers PostGIS + M
 Tests that need no database (architecture, middleware, error envelope) run without them.
 """
 
+import hashlib
 import random
 import socket
 from collections.abc import Iterator
@@ -44,10 +45,15 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setattr(settings, "otp_mock_echo", True)
     # Never send real SMS from tests: .env may select the phone gateway for the demo.
     monkeypatch.setattr(settings, "otp_provider", "mock")
+    from app.core import ratelimit
     from app.main import create_app
+    from app.modules.identity import router as identity_router
 
     ip = f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"
-    with TestClient(create_app(), base_url="http://testserver", client=(ip, 50000)) as client:
+    ip_hash = hashlib.sha256(f"test-ip:{ip}".encode()).hexdigest()
+    monkeypatch.setattr(ratelimit, "client_ip_hash", lambda request: ip_hash)
+    monkeypatch.setattr(identity_router, "client_ip_hash", lambda request: ip_hash)
+    with TestClient(create_app(), base_url="http://testserver") as client:
         yield client
 
 

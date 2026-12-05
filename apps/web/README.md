@@ -10,8 +10,8 @@ cp ../../.env.example .env.local     # or set API_PROXY_TARGET=http://localhost:
 npm run dev                          # http://localhost:3000 → redirects to /en
 ```
 
-In development, `/api/*` is forwarded to the FastAPI server (`API_PROXY_TARGET`), so the browser
-sees one origin just as it does behind Caddy in Docker.
+Locally, `/api/*` is forwarded to FastAPI at `http://localhost:8000` by default
+(`API_PROXY_TARGET` overrides it), so the browser sees one origin just as it does behind Caddy in Docker.
 
 | Command | What |
 |---|---|

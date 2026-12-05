@@ -10,6 +10,7 @@ Publishing an INSTANT job starts instant dispatch (hiring module): offers to the
 import json
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -70,6 +71,25 @@ async def _positions(s: AsyncSession, job_id: uuid.UUID) -> list[dict]:
         "FROM job_positions p JOIN trades t ON t.code = p.trade_code WHERE p.job_id = :j ORDER BY p.created_at",
         j=job_id,
     )
+
+
+async def _positions_for_jobs(s: AsyncSession, job_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[dict[str, Any]]]:
+    """Load positions for many jobs in one query, preserving each job's created_at order."""
+    grouped: dict[uuid.UUID, list[dict[str, Any]]] = {job_id: [] for job_id in job_ids}
+    if not job_ids:
+        return grouped
+    rows = await fetch_all(
+        s,
+        "SELECT p.job_id, p.id, p.trade_code, t.label_en AS trade_label, p.required_skills, p.openings, "
+        "p.filled_count, p.min_experience_years, p.pay_paise, p.pay_unit, p.pay_negotiable, p.benefits, p.status "
+        "FROM job_positions p JOIN trades t ON t.code = p.trade_code "
+        "WHERE p.job_id = ANY(CAST(:ids AS uuid[])) ORDER BY p.job_id, p.created_at",
+        ids=job_ids,
+    )
+    for row in rows:
+        job_id = row.pop("job_id")
+        grouped[job_id].append(row)
+    return grouped
 
 
 async def _job(s: AsyncSession, job_id: uuid.UUID) -> dict | None:
@@ -301,8 +321,9 @@ async def list_my_jobs(sm: SM, owner_id: uuid.UUID) -> list[dict]:
             "ORDER BY j.created_at DESC LIMIT 100",
             o=owner_id,
         )
+        positions = await _positions_for_jobs(s, [j["id"] for j in jobs])
         for j in jobs:
-            j["positions"] = await _positions(s, j["id"])
+            j["positions"] = positions[j["id"]]
         return jobs
 
 

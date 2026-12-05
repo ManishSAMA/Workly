@@ -67,28 +67,40 @@ async def enforce(sm: async_sessionmaker[AsyncSession], limiter: str, key: str) 
     Raises:
         RateLimited(RATE_LIMITED): over any window; Retry-After says when that window resets.
     """
+    return await enforce_many(sm, [(limiter, key)])
+
+
+async def enforce_many(sm: async_sessionmaker[AsyncSession], checks: list[tuple[str, str]]) -> int:
+    """Count one request against several limiters in one short transaction.
+
+    The counters and failure order are the same as calling enforce() for each pair, but the
+    database session and commit are shared. OTP request uses this for its IP, phone and resend
+    checks, saving two round trips on the sign-in hot path.
+    """
     now = datetime.now(UTC).timestamp()
     remaining = 1_000_000
     async with sm() as session, session.begin():
-        for limit, window in LIMITS[limiter]:
-            start = int(now // window) * window
-            count = (
-                await session.execute(
-                    _UPSERT,
-                    {"bucket": f"{limiter}:{window}:{key}", "window_start": datetime.fromtimestamp(start, UTC)},
-                )
-            ).scalar_one()
-            if count > limit:
-                retry_after = max(1, int(start + window - now))
-                # The over-limit count is still committed so hammering keeps the limit hit.
-                await session.commit()
-                raise RateLimited(
-                    "RATE_LIMITED",
-                    "Too many requests.",
-                    fields={"limiter": limiter},
-                    headers={"Retry-After": str(retry_after), "RateLimit-Remaining": "0"},
-                )
-            remaining = min(remaining, limit - count)
+        for limiter, key in checks:
+            for limit, window in LIMITS[limiter]:
+                start = int(now // window) * window
+                count = (
+                    await session.execute(
+                        _UPSERT,
+                        {"bucket": f"{limiter}:{window}:{key}", "window_start": datetime.fromtimestamp(start, UTC)},
+                    )
+                ).scalar_one()
+                if count > limit:
+                    retry_after = max(1, int(start + window - now))
+                    # The over-limit count and earlier checks are still committed, exactly as
+                    # separate enforce() calls would leave them.
+                    await session.commit()
+                    raise RateLimited(
+                        "RATE_LIMITED",
+                        "Too many requests.",
+                        fields={"limiter": limiter},
+                        headers={"Retry-After": str(retry_after), "RateLimit-Remaining": "0"},
+                    )
+                remaining = min(remaining, limit - count)
     return remaining
 
 

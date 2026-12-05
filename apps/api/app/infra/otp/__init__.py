@@ -4,6 +4,8 @@ FastAPI itself generates, hashes and checks every code (identity/service.py); a 
 delivers it:
     mock            -> writes the code to the API log (local development)
     android_gateway -> real SMS through an Android phone running "SMS Gateway for Android" (demo)
+    whatsapp        -> Meta WhatsApp Cloud API template message
+    wati            -> WATI WhatsApp template message
 """
 
 from app.core.config import settings
@@ -18,4 +20,19 @@ def get_otp_sender() -> OtpSender:
         from app.infra.otp.android_gateway_sender import AndroidGatewayOtpSender
 
         return AndroidGatewayOtpSender()
+    if settings.otp_provider == "whatsapp":
+        from app.infra.otp.whatsapp_sender import WhatsAppOtpSender
+
+        return WhatsAppOtpSender()
+    if settings.otp_provider == "wati":
+        from app.infra.otp.wati_sender import WatiOtpSender
+
+        return WatiOtpSender()
     raise NotImplementedError(f"OTP provider {settings.otp_provider!r} is not implemented yet")
+
+
+async def close_otp_senders() -> None:
+    """Release provider resources during application shutdown."""
+    from app.infra.otp.http_client import close_shared_client
+
+    await close_shared_client()

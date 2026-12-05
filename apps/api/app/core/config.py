@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     database_migrate_url: str = ""
     db_pool_size: int = 5
     db_max_overflow: int = 5
+    db_pool_timeout_seconds: int = 30
+    db_pool_recycle_seconds: int = 1800
+    db_pool_use_lifo: bool = True
 
     # --- MongoDB ---
     mongo_uri: str = "mongodb://localhost:27017/workly"
@@ -46,11 +49,28 @@ class Settings(BaseSettings):
     access_token_ttl_seconds: int = 900
     refresh_absolute_days: int = 30
     refresh_idle_days: int = 7
-    otp_provider: Literal["mock", "android_gateway", "msg91", "twilio"] = "mock"
+    otp_provider: Literal["mock", "android_gateway", "whatsapp", "wati", "msg91", "twilio"] = "mock"
     # "android_gateway": SMS through a phone running "SMS Gateway for Android" in Local Server mode.
     otp_gateway_url: str = "http://127.0.0.1:8080"  # phone IP on Wi-Fi, or adb-forwarded port over USB
     otp_gateway_user: str = "sms"
     otp_gateway_password: SecretStr = SecretStr("")
+    # "whatsapp": Meta WhatsApp Cloud API. The OTP template must have one body variable for the code.
+    whatsapp_access_token: SecretStr = SecretStr("")
+    whatsapp_phone_number_id: str = ""
+    whatsapp_api_base: str = "https://graph.facebook.com"
+    whatsapp_api_version: str = "v21.0"
+    whatsapp_otp_template_name: str = "workly_otp"
+    whatsapp_otp_template_language: str = "en_US"
+    whatsapp_otp_template_language_hi: str = "hi"
+    whatsapp_timeout_seconds: float = 10.0
+    # "wati": WATI WhatsApp API. The parameter name must match the template's exact variable name.
+    wati_api_key: SecretStr = SecretStr("")
+    wati_base_url: str = ""
+    wati_otp_template_name: str = "workly_otp"
+    wati_broadcast_name: str = "workly_otp"
+    wati_otp_parameter_name: str = "code"
+    wati_channel_number: str = ""
+    wati_timeout_seconds: float = 10.0
     otp_mock_echo: bool = False  # return the OTP in the API response (local only)
     otp_pepper: SecretStr = SecretStr("change-me")
     phone_pepper: SecretStr = SecretStr("change-me")
@@ -117,6 +137,30 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def forbid_unsafe_production(self) -> "Settings":
         """Refuse to start production with demo-only shortcuts switched on (AUTH-009, SAD §11.14)."""
+        if self.otp_provider == "whatsapp":
+            missing = [
+                name
+                for name, value in {
+                    "WHATSAPP_ACCESS_TOKEN": self.whatsapp_access_token.get_secret_value(),
+                    "WHATSAPP_PHONE_NUMBER_ID": self.whatsapp_phone_number_id,
+                    "WHATSAPP_OTP_TEMPLATE_NAME": self.whatsapp_otp_template_name,
+                }.items()
+                if not value
+            ]
+            if missing:
+                raise ValueError(f"WhatsApp OTP requires {', '.join(missing)}")
+        if self.otp_provider == "wati":
+            missing = [
+                name
+                for name, value in {
+                    "WATI_API_KEY": self.wati_api_key.get_secret_value(),
+                    "WATI_BASE_URL": self.wati_base_url,
+                    "WATI_OTP_TEMPLATE_NAME": self.wati_otp_template_name,
+                }.items()
+                if not value
+            ]
+            if missing:
+                raise ValueError(f"WATI OTP requires {', '.join(missing)}")
         if self.env == "production":
             if self.otp_provider in ("mock", "android_gateway") or self.otp_mock_echo:
                 raise ValueError("Mock and phone-gateway OTP are forbidden in production")
