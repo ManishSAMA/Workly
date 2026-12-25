@@ -40,6 +40,8 @@ LIMITS: dict[str, list[tuple[int, int]]] = {
     "report_create": [(10, 24 * 3600)],
     "export": [(2, 24 * 3600)],
     "review_submit": [(30, 3600)],
+    # Guesses of the 6-digit start code, per assignment: 1,000,000 codes at 10 per 15 min is years.
+    "start_code": [(10, 15 * 60)],
     "beacon": [(120, 60)],
     "admin_phone_lookup": [(30, 3600)],
 }

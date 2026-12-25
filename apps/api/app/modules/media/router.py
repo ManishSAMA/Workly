@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import NotFound, PayloadTooLarge, ValidationFailed
 from app.core.ids import new_id
+from app.core.ratelimit import enforce
 from app.infra.db.engine import get_sessionmaker
 from app.infra.db.sql import execute, fetch_one
 from app.infra.images.processor import process_image
@@ -34,6 +35,19 @@ IMAGE_KINDS = {"PROFILE_PHOTO", "PORTFOLIO", "JOB_PHOTO"}
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
+VISIBLE_SQL = """
+SELECT m.id, m.kind, m.object_key FROM media_objects m WHERE m.id = :id AND m.state = 'READY' AND (
+  m.kind IN ('PROFILE_PHOTO','PORTFOLIO') OR m.owner_id = :u OR CAST(:admin AS boolean)
+  OR EXISTS (SELECT 1 FROM assignments a JOIN jobs j ON j.id = a.job_id
+             WHERE :u IN (a.worker_user_id, a.demand_user_id)
+               AND (a.after_photo_media_id = m.id OR j.before_photo_media_id = m.id
+                    OR EXISTS (SELECT 1 FROM job_media jm WHERE jm.job_id = j.id AND jm.media_id = m.id)))
+  OR EXISTS (SELECT 1 FROM jobs j WHERE j.status IN ('OPEN','PARTIALLY_FILLED')
+               AND (j.before_photo_media_id = m.id
+                    OR EXISTS (SELECT 1 FROM job_media jm WHERE jm.job_id = j.id AND jm.media_id = m.id))))
+"""
+
+
 @router.post("", status_code=201)
 async def upload(
     sm: SM,
@@ -42,6 +56,7 @@ async def upload(
     file: Annotated[UploadFile, File()],
 ) -> dict:
     """Upload one picture. `kind` is PROFILE_PHOTO or PORTFOLIO (worker) or JOB_PHOTO (hirer)."""
+    await enforce(sm, "upload", str(principal.user_id))
     if kind not in IMAGE_KINDS:
         raise ValidationFailed("VALIDATION_FAILED", fields={"kind": "UNSUPPORTED_KIND"})
     if file.content_type not in ALLOWED_TYPES:
@@ -88,11 +103,14 @@ async def upload_direct(
 
 @router.get("/{media_id}")
 async def get_media(media_id: uuid.UUID, sm: SM, principal: Caller) -> dict:
-    """A fresh signed URL for a picture. MVP: any signed-in user may view any READY picture."""
+    """A fresh signed URL for a picture the caller may see.
+
+    Profile and portfolio pictures are public to signed-in users. A job picture shows somebody's
+    home, so only its uploader, the two sides of a hire on that job, workers looking at the job
+    while it is open, and administrators may open it.
+    """
     async with sm() as s:
-        row = await fetch_one(
-            s, "SELECT id, kind, object_key FROM media_objects WHERE id = :id AND state = 'READY'", id=media_id
-        )
+        row = await fetch_one(s, VISIBLE_SQL, id=media_id, u=principal.user_id, admin=principal.is_admin)
     if row is None:
         raise NotFound("NOT_FOUND")
     return {"media_id": row["id"], "kind": row["kind"], "url": await public.signed_url(row["id"], row["object_key"])}

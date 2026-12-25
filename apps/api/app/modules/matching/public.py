@@ -11,7 +11,9 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infra.db.sql import fetch_all, fetch_one
-from app.modules.matching.scoring import Candidate, Request, explain, is_available_soon, score
+from app.modules.matching.scoring import CONFIG, Candidate, Request, explain, is_available_soon, score
+
+__all__ = ["CONFIG", "rank_candidates"]
 
 # Hard filters in SQL (SAD §15.9): published profile, active user, has the trade, inside both
 # radii, enough experience, not the job owner, no block either way, not already assigned here.
@@ -40,6 +42,7 @@ JOIN localities l         ON l.id = wp.locality_id
 LEFT JOIN worker_availability wa   ON wa.worker_id = wp.id
 LEFT JOIN reputation_aggregates ra ON ra.user_id = wp.user_id AND ra.as_role = 'WORKER'
 WHERE p.id = :position_id
+  AND (CAST(:only AS uuid) IS NULL OR wp.user_id = :only)
   AND ST_DWithin(wp.base_location, j.location, LEAST(j.search_radius_km, wp.service_radius_km) * 1000)
   AND wp.user_id <> j.owner_id
   AND NOT EXISTS (SELECT 1 FROM blocks b
@@ -52,11 +55,14 @@ LIMIT 500
 """
 
 
-async def rank_candidates(session: AsyncSession, position_id: uuid.UUID, limit: int = 50) -> list[dict]:
+async def rank_candidates(
+    session: AsyncSession, position_id: uuid.UUID, limit: int = 50, only_user_id: uuid.UUID | None = None
+) -> list[dict]:
     """Eligible workers for one position, best first, each with score, points and reasons.
 
     Ties break on distance, then user id (SAD §15.13 tie_breakers). Instant jobs drop workers
-    who are neither available now nor available soon.
+    who are neither available now nor available soon. `only_user_id` scores one worker (for an
+    application) without loading everybody else.
     """
     pos = await fetch_one(
         session,
@@ -74,7 +80,7 @@ async def rank_candidates(session: AsyncSession, position_id: uuid.UUID, limit: 
     )
     now = datetime.now(UTC)
     ranked = []
-    for row in await fetch_all(session, CANDIDATES_SQL, position_id=position_id):
+    for row in await fetch_all(session, CANDIDATES_SQL, position_id=position_id, only=only_user_id):
         soon = is_available_soon(row["weekly_schedule"], now)
         if request.instant and not (row["available_now"] or soon):
             continue

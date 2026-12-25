@@ -17,11 +17,13 @@ from app.core.ids import new_id
 from app.infra.db.sql import execute, fetch_all, fetch_one
 from app.modules.catalog import public as catalog_public
 from app.modules.media import public as media_public
+from app.modules.safety import public as safety_public
 from app.modules.verification import public as verification_public
-from app.modules.workers.schemas import AvailabilityIn, PortfolioIn, WorkerProfileIn
+from app.modules.workers.schemas import AvailabilityIn, PortfolioIn, WorkerProfileIn, WorkHistoryIn
 
 type SM = async_sessionmaker[AsyncSession]
 
+MAX_WORK_HISTORY = 20
 MAX_PORTFOLIO = 12  # portfolio_items.sort_order CHECK 0..11
 
 # ~0.005° ≈ 500 m: the public point never reveals the exact base location.
@@ -97,6 +99,14 @@ async def _full_profile(s: AsyncSession, wp: dict, *, owner_view: bool) -> dict:
             "completed_assignments": rep["completed_assignments"] if rep else 0,
         },
         "portfolio": items,
+        "work_history": await fetch_all(
+            s,
+            "SELECT h.id, h.trade_code, t.label_en, t.label_hi, h.title, h.description, h.employer_label, h.start_year, "
+            "h.end_year FROM worker_work_history h JOIN trades t ON t.code = h.trade_code "
+            "WHERE h.worker_id = :w AND h.moderation_state = 'VISIBLE' "
+            "ORDER BY COALESCE(h.end_year, 9999) DESC, h.start_year DESC NULLS LAST",
+            w=wp["id"],
+        ),
         "badges": await verification_public.get_badges(s, wp["user_id"]),
     }
     if owner_view:
@@ -234,10 +244,11 @@ async def set_availability(sm: SM, user_id: uuid.UUID, body: AvailabilityIn) -> 
             s,
             "UPDATE worker_availability SET available_now_until = :until, "
             "weekly_schedule = COALESCE(CAST(:ws AS jsonb), weekly_schedule), "
-            "status_note = :note, version = version + 1, updated_at = now() WHERE worker_id = :w",
+            "status_note = CASE WHEN CAST(:keep_note AS boolean) THEN status_note ELSE :note END, version = version + 1, updated_at = now() WHERE worker_id = :w",
             until=until,
             ws=json.dumps(body.weekly_schedule) if body.weekly_schedule is not None else None,
             note=body.status_note,
+            keep_note="status_note" not in body.model_fields_set,  # the on/off switch must not erase it
             w=wp["id"],
         )
     return {"available_now": until is not None, "available_now_until": until}
@@ -271,12 +282,62 @@ async def add_portfolio_item(sm: SM, user_id: uuid.UUID, body: PortfolioIn) -> d
 
 
 async def delete_portfolio_item(sm: SM, user_id: uuid.UUID, item_id: uuid.UUID) -> None:
-    """Remove a portfolio item the caller owns. The picture itself stays in storage."""
+    """Remove a portfolio item the caller owns, and its picture."""
+    async with sm() as s, s.begin():
+        gone = await fetch_one(
+            s,
+            "DELETE FROM portfolio_items pi USING worker_profiles wp "
+            "WHERE pi.id = :id AND pi.worker_id = wp.id AND wp.user_id = :u RETURNING pi.media_id, pi.worker_id, "
+            "pi.sort_order",
+            id=item_id,
+            u=user_id,
+        )
+        if gone is None:
+            raise NotFound("NOT_FOUND")
+        await execute(  # close the gap, so the next picture gets a free place (sort_order is 0..11)
+            s,
+            "UPDATE portfolio_items SET sort_order = sort_order - 1 WHERE worker_id = :w AND sort_order > :o",
+            w=gone["worker_id"],
+            o=gone["sort_order"],
+        )
+        keys = await media_public.delete_media(s, gone["media_id"])
+    await media_public.delete_objects(keys)
+
+
+async def add_work_history(sm: SM, user_id: uuid.UUID, body: WorkHistoryIn) -> dict:
+    """Add one past job to the profile (max 20)."""
+    async with sm() as s, s.begin():
+        wp = await _profile_row(s, user_id)
+        if wp is None:
+            raise NotFound("PROFILE_NOT_FOUND")
+        if await catalog_public.get_trade(s, body.trade_code) is None:
+            raise ValidationFailed("VALIDATION_FAILED", fields={"trade_code": "UNKNOWN_TRADE"})
+        count = await fetch_one(s, "SELECT count(*) AS n FROM worker_work_history WHERE worker_id = :w", w=wp["id"])
+        if count and count["n"] >= MAX_WORK_HISTORY:
+            raise ValidationFailed("VALIDATION_FAILED", fields={"title": "MAX_ITEMS"})
+        item_id = new_id()
+        await execute(
+            s,
+            "INSERT INTO worker_work_history (id, worker_id, trade_code, title, description, employer_label, "
+            "start_year, end_year) VALUES (:id, :w, :t, :title, :d, :e, :sy, :ey)",
+            id=item_id,
+            w=wp["id"],
+            t=body.trade_code,
+            title=body.title,
+            d=body.description,
+            e=body.employer_label,
+            sy=body.start_year,
+            ey=body.end_year,
+        )
+    return {"id": item_id, **body.model_dump()}
+
+
+async def delete_work_history(sm: SM, user_id: uuid.UUID, item_id: uuid.UUID) -> None:
     async with sm() as s, s.begin():
         n = await execute(
             s,
-            "DELETE FROM portfolio_items pi USING worker_profiles wp "
-            "WHERE pi.id = :id AND pi.worker_id = wp.id AND wp.user_id = :u",
+            "DELETE FROM worker_work_history h USING worker_profiles wp "
+            "WHERE h.id = :id AND h.worker_id = wp.id AND wp.user_id = :u",
             id=item_id,
             u=user_id,
         )
@@ -284,10 +345,15 @@ async def delete_portfolio_item(sm: SM, user_id: uuid.UUID, item_id: uuid.UUID) 
         raise NotFound("NOT_FOUND")
 
 
-async def get_public_profile(sm: SM, user_id: uuid.UUID) -> dict:
-    """What a hirer sees (API §17.2): published profiles only, no exact location, no phone."""
+async def get_public_profile(sm: SM, user_id: uuid.UUID, viewer_id: uuid.UUID) -> dict:
+    """What a hirer sees (API §17.2): published profiles only, no exact location, no phone.
+
+    A worker may open their own page before publishing it, to preview what hirers will see.
+    """
     async with sm() as s:
         wp = await _profile_row(s, user_id)
-        if wp is None or wp["publication_state"] != "PUBLISHED":
+        if wp is None or (wp["publication_state"] != "PUBLISHED" and viewer_id != user_id):
+            raise NotFound("NOT_FOUND")
+        if await safety_public.is_blocked_between(s, viewer_id, user_id):
             raise NotFound("NOT_FOUND")
         return await _full_profile(s, wp, owner_view=False)

@@ -7,9 +7,10 @@ from fastapi import APIRouter, Body, Depends
 from pydantic import Field
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.ratelimit import enforce
 from app.core.schemas import StrictModel
 from app.infra.db.engine import get_sessionmaker
-from app.modules.hiring import service
+from app.modules.hiring import service, worker_side
 from app.modules.identity.deps import Principal, current_principal, require_capability
 from app.modules.identity.domain import Capability
 
@@ -57,12 +58,19 @@ async def send_offer(
     position_id: uuid.UUID, sm: SM, me: Hirer, worker_user_id: Annotated[uuid.UUID, Body(embed=True)]
 ) -> dict:
     """Offer the position to a worker the hirer picked from the ranked list."""
+    await enforce(sm, "offer_create", str(me.user_id))
     return await service.send_offer(sm, me.user_id, position_id, worker_user_id)
 
 
 @router.get("/offers")
 async def my_offers(sm: SM, me: Worker) -> dict:
     return {"items": await service.list_my_offers(sm, me.user_id)}
+
+
+@router.get("/offers/{offer_id}")
+async def my_offer(offer_id: uuid.UUID, sm: SM, me: Worker) -> dict:
+    """One offer with the full job terms, so the worker can decide."""
+    return await worker_side.get_offer(sm, me.user_id, offer_id)
 
 
 @router.post("/offers/{offer_id}/accept")
@@ -84,12 +92,29 @@ async def apply(
     me: Worker,
     message: Annotated[str | None, Body(embed=True, max_length=300)] = None,
 ) -> dict:
+    await enforce(sm, "application_create", str(me.user_id))
     return await service.apply(sm, me.user_id, position_id, message)
 
 
 @router.get("/jobs/{job_id}/applications")
 async def applications(job_id: uuid.UUID, sm: SM, me: Hirer) -> dict:
     return {"items": await service.list_applications(sm, me.user_id, job_id)}
+
+
+@router.get("/applications")
+async def my_applications(sm: SM, me: Worker) -> dict:
+    """The worker's own applications and what became of them."""
+    return {"items": await worker_side.list_my_applications(sm, me.user_id)}
+
+
+@router.post("/applications/{application_id}/withdraw")
+async def withdraw(application_id: uuid.UUID, sm: SM, me: Worker) -> dict:
+    return await worker_side.withdraw_application(sm, me.user_id, application_id)
+
+
+@router.post("/applications/{application_id}/reject")
+async def reject(application_id: uuid.UUID, sm: SM, me: Hirer) -> dict:
+    return await worker_side.reject_application(sm, me.user_id, application_id)
 
 
 @router.post("/applications/{application_id}/select")
@@ -127,7 +152,7 @@ async def start(
 
 @router.post("/assignments/{assignment_id}/complete")
 async def complete(assignment_id: uuid.UUID, sm: SM, me: Caller) -> dict:
-    """Legacy one-step completion (either party). The mobile apps use /completion instead."""
+    """The hirer closes work that is in progress without waiting for the worker's proof photo."""
     return await service.move_assignment(sm, me.user_id, assignment_id, "complete")
 
 

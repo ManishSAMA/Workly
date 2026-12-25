@@ -20,5 +20,5 @@
 
 ## Status
 
-Skeleton only. The tables/collections already exist (Alembic `0001_initial`, Mongo `m0001_initial`);
-endpoints, ORM classes and use cases are added when this module is built (SAD §27.8 order).
+Built in demo form: a person asks, an admin decides by hand. No documents are collected and the badge
+says "Demo verified". A real provider plugs in behind `POST /verification/{kind}/start`.

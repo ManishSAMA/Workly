@@ -27,7 +27,8 @@ UPDATE background_jobs
    SET status = 'RUNNING', attempts = attempts + 1, locked_by = :worker,
        locked_until = now() + make_interval(secs => :lease), started_at = now()
  WHERE id IN (SELECT id FROM background_jobs
-               WHERE queue = :queue AND status IN ('PENDING','RETRY') AND run_at <= now()
+               WHERE queue = :queue AND ((status IN ('PENDING','RETRY') AND run_at <= now())
+                  OR (status = 'RUNNING' AND locked_until < now()))  -- its worker died
                ORDER BY priority DESC, run_at
                LIMIT :batch
                FOR UPDATE SKIP LOCKED)

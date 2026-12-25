@@ -1,7 +1,6 @@
 """Public interface of the demand module: the ONLY names other modules may import (SAD §9.5).
 
-Functions here are thin wrappers over service.py / repository.py. Signatures are finalised
-when the module is implemented; the names below are fixed by Folder Structure §6.3.6.
+Thin wrappers only: each function runs inside the caller's transaction.
 """
 
 import uuid
@@ -10,11 +9,6 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.ids import new_id
-
-
-async def get_public_demand_summary(*args: object, **kwargs: object) -> object:
-    """Not implemented yet. See Folder Structure §6.3.6 for its contract."""
-    raise NotImplementedError("demand.get_public_demand_summary")
 
 
 async def create_default_profile(

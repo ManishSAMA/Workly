@@ -24,11 +24,13 @@ from app.modules.hiring import public as hiring_public
 from app.modules.jobs.schemas import JobIn
 from app.modules.media import public as media_public
 from app.modules.realtime import public as realtime
+from app.modules.safety import public as safety_public
 
 type SM = async_sessionmaker[AsyncSession]
 
 FINAL = ("COMPLETED", "CLOSED", "CANCELLED", "EXPIRED")
 REPOSTABLE = ("COMPLETED", "CANCELLED", "EXPIRED")
+DEFAULT_OPEN_DAYS = 14
 DAILY_JOB_POST_LIMIT = 5  # per client per IST day (mobile MVP guardrail)
 SNAP = "ST_SnapToGrid(ST_SetSRID(ST_MakePoint(:lng, :lat), 4326), 0.005)::geography"
 JOB_COLUMNS = """j.id, j.owner_id, j.demand_type, j.status, j.title, j.locality_id, l.name_en AS locality_name,
@@ -239,7 +241,11 @@ async def publish_job(sm: SM, owner_id: uuid.UUID, job_id: uuid.UUID) -> dict:
                 "DAILY_JOB_LIMIT_REACHED",
                 "You have reached the daily limit of 5 job posts. Please try again tomorrow.",
             )
-        ttl = timedelta(minutes=settings.instant_job_ttl_min) if job["demand_type"] == "INSTANT" else timedelta(days=14)
+        rev = await fetch_one(s, "SELECT content FROM job_revisions WHERE id = :r", r=job["current_revision_id"])
+        days = int((rev["content"] if rev else {}).get("expires_in_days") or DEFAULT_OPEN_DAYS)
+        ttl = (
+            timedelta(minutes=settings.instant_job_ttl_min) if job["demand_type"] == "INSTANT" else timedelta(days=days)
+        )
         await execute(
             s,
             "UPDATE jobs SET status = 'OPEN', published_at = now(), expires_at = now() + :ttl, "
@@ -271,12 +277,27 @@ async def publish_job(sm: SM, owner_id: uuid.UUID, job_id: uuid.UUID) -> dict:
     return result
 
 
+async def _delete_draft(s: AsyncSession, job_id: uuid.UUID) -> None:
+    """Remove an unpublished job and its parts. Its pictures stay in the owner's media."""
+    await execute(s, "UPDATE jobs SET current_revision_id = NULL WHERE id = :j", j=job_id)
+    for table in ("job_media", "job_positions", "job_revisions"):
+        await execute(s, f"DELETE FROM {table} WHERE job_id = :j", j=job_id)  # noqa: S608  fixed table names
+    await execute(s, "DELETE FROM jobs WHERE id = :j AND status = 'DRAFT'", j=job_id)
+
+
 async def cancel_job(sm: SM, owner_id: uuid.UUID, job_id: uuid.UUID, reason: str | None) -> dict:
     """Cancel a job that is not finished; open offers and live hires end too (API §16.7)."""
     async with sm() as s, s.begin():
         job = await _owned(s, job_id, owner_id, lock=True)
         if job["status"] in FINAL:
             raise Conflict("INVALID_STATE", fields={"status": job["status"]})
+        if job["status"] == "DRAFT":  # nobody ever saw it, so there is nothing to keep
+            await _delete_draft(s, job_id)
+            return {"id": job_id, "status": "DELETED"}
+        if await fetch_one(
+            s, "SELECT 1 FROM assignments WHERE job_id = :j AND status = 'COMPLETION_PENDING' LIMIT 1", j=job_id
+        ):
+            raise Conflict("WORK_AWAITING_CONFIRMATION")  # finished work is confirmed or reported, not cancelled
         await execute(
             s,
             "UPDATE jobs SET status = 'CANCELLED', cancel_reason = :r, "
@@ -303,12 +324,55 @@ async def get_job(sm: SM, user_id: uuid.UUID, job_id: uuid.UUID) -> dict:
             j=job_id,
             u=user_id,
         )
-        if not hired and job["status"] not in ("OPEN", "PARTIALLY_FILLED"):
-            raise NotFound("NOT_FOUND")
+        applied = await fetch_all(
+            s,
+            "SELECT id, position_id, status FROM applications WHERE job_id = :j AND worker_user_id = :u "
+            "ORDER BY created_at DESC",
+            j=job_id,
+            u=user_id,
+        )
+        if not hired and not applied:
+            if job["status"] not in ("OPEN", "PARTIALLY_FILLED"):
+                raise NotFound("NOT_FOUND")
+            if await safety_public.is_blocked_between(s, user_id, job["owner_id"]):
+                raise NotFound("NOT_FOUND")
         if not hired:
             job.pop("address_line")
-        job["positions"] = await _positions(s, job_id)
-        return job
+        out = await _owner_detail(s, job)
+        out["my_applications"] = applied
+        out["hirer"] = await _hirer_card(s, job["owner_id"])
+        away = await fetch_one(
+            s,
+            "SELECT ROUND((ST_Distance(wp.base_location, j.location) / 1000.0)::numeric, 1) AS km "
+            "FROM worker_profiles wp, jobs j WHERE wp.user_id = :u AND j.id = :j",
+            u=user_id,
+            j=job_id,
+        )
+        out["distance_km"] = away["km"] if away else None
+        return out
+
+
+async def _hirer_card(s: AsyncSession, owner_id: uuid.UUID) -> dict:
+    """What a worker may know about a hirer before being hired: first name, rating, track record."""
+    row = await fetch_one(
+        s,
+        "SELECT dp.display_name, dp.account_kind, u.created_at AS member_since, ra.average_score, "
+        "COALESCE(ra.published_review_count, 0) AS review_count, "
+        "(SELECT count(*) FROM assignments a WHERE a.demand_user_id = u.id AND a.status = 'COMPLETED') AS jobs_done "
+        "FROM users u LEFT JOIN demand_profiles dp ON dp.user_id = u.id "
+        "LEFT JOIN reputation_aggregates ra ON ra.user_id = u.id AND ra.as_role = 'DEMAND' WHERE u.id = :u",
+        u=owner_id,
+    )
+    assert row is not None  # jobs.owner_id references users
+    return {
+        "user_id": owner_id,
+        "first_name": (row["display_name"] or "").split(" ")[0] or None,
+        "account_kind": row["account_kind"],
+        "member_since": row["member_since"],
+        "rating": float(row["average_score"]) if row["average_score"] is not None else None,
+        "review_count": row["review_count"],
+        "jobs_done": row["jobs_done"],
+    }
 
 
 async def list_my_jobs(sm: SM, owner_id: uuid.UUID) -> list[dict]:
@@ -335,7 +399,7 @@ async def job_feed(sm: SM, worker_user_id: uuid.UUID) -> list[dict]:
     async with sm() as s:
         return await fetch_all(
             s,
-            "SELECT j.id AS job_id, j.title, j.demand_type, j.start_at, j.duration_days, j.employment_type, "
+            "SELECT j.id AS job_id, j.title, j.demand_type, j.start_at, j.duration_days, j.employment_type, "  # noqa: S608
             "j.expires_at, r.content->>'description' AS description, "
             "split_part(COALESCE(dp.display_name, ''), ' ', 1) AS client_name, "
             "l.name_en AS locality_name, ROUND((ST_Distance(wp.base_location, j.location) / 1000.0)::numeric, 1) "
@@ -352,6 +416,7 @@ async def job_feed(sm: SM, worker_user_id: uuid.UUID) -> list[dict]:
             "LEFT JOIN job_revisions r ON r.id = j.current_revision_id "
             "LEFT JOIN demand_profiles dp ON dp.user_id = j.owner_id "
             "WHERE wp.user_id = :u AND j.owner_id <> :u AND j.expires_at > now() "
+            f"AND {safety_public.not_blocked_sql('j.owner_id')} "
             "AND ST_DWithin(wp.base_location, j.location, LEAST(j.search_radius_km, wp.service_radius_km) * 1000) "
             "ORDER BY distance_km, j.published_at DESC LIMIT 100",
             u=worker_user_id,
@@ -364,8 +429,9 @@ async def job_feed(sm: SM, worker_user_id: uuid.UUID) -> list[dict]:
 async def repost_job(sm: SM, owner_id: uuid.UUID, job_id: uuid.UUID) -> dict:
     """Clone a finished job (COMPLETED/CANCELLED/EXPIRED) into a new DRAFT (API §16.8-style).
 
-    Carries over trade, issue_category, checklist, locality, description, photos, terms and the
-    location; the client publishes the clone (subject to the 5/day limit). reposted_from_id links back.
+    Carries over the kind of job, trade, issue_category, checklist, locality, description, photos, terms
+    and the location; the client publishes the clone (subject to the 5/day limit). reposted_from_id
+    links back. A start date that has passed moves to tomorrow, because the old one makes no sense.
     """
     async with sm() as s, s.begin():
         await _enforce_daily_limit(s, owner_id)
@@ -380,10 +446,13 @@ async def repost_job(sm: SM, owner_id: uuid.UUID, job_id: uuid.UUID) -> dict:
             s,
             "INSERT INTO jobs (id, owner_id, demand_type, title, locality_id, location, display_location, "
             "address_line, search_radius_km, arrive_within_min, issue_category, checklist, "
-            "before_photo_media_id, reposted_from_id) "
-            "SELECT :id, owner_id, 'INSTANT', title, locality_id, location, display_location, address_line, "
-            "search_radius_km, arrive_within_min, issue_category, checklist, before_photo_media_id, id "
-            "FROM jobs WHERE id = :src",
+            "before_photo_media_id, reposted_from_id, duration_days, employment_type, start_at, end_at) "
+            "SELECT :id, owner_id, demand_type, title, locality_id, location, display_location, address_line, "
+            "search_radius_km, arrive_within_min, issue_category, checklist, before_photo_media_id, id, "
+            "duration_days, employment_type, x.start_at, x.start_at + duration_days * interval '1 day' "
+            "FROM jobs CROSS JOIN LATERAL (SELECT CASE WHEN demand_type = 'INSTANT' THEN now() "
+            "  WHEN jobs.start_at IS NULL THEN NULL "
+            "  ELSE GREATEST(jobs.start_at, now() + interval '1 day') END AS start_at) x WHERE id = :src",
             id=new_id_,
             src=job_id,
         )
@@ -454,13 +523,15 @@ async def nearby_instant_feed(
             "FROM worker_profiles wp "
             "JOIN worker_trades wt ON wt.worker_id = wp.id "
             "JOIN job_positions p ON p.trade_code = wt.trade_code AND p.status IN ('OPEN','PARTIALLY_FILLED') "
-            "JOIN jobs j ON j.id = p.job_id AND j.status = 'OPEN' AND j.demand_type = 'INSTANT' "
+            "JOIN jobs j ON j.id = p.job_id AND j.status IN ('OPEN','PARTIALLY_FILLED') "
+            "AND j.demand_type = 'INSTANT' "
             "JOIN trades t ON t.code = p.trade_code "
             "JOIN localities l ON l.id = j.locality_id "
             "LEFT JOIN job_revisions r ON r.id = j.current_revision_id "
             "LEFT JOIN demand_profiles dp ON dp.user_id = j.owner_id "
             "LEFT JOIN reputation_aggregates ra ON ra.user_id = j.owner_id AND ra.as_role = 'DEMAND' "
             "WHERE wp.user_id = :u AND j.owner_id <> :u AND j.expires_at > now() "
+            f"AND {safety_public.not_blocked_sql('j.owner_id')} "
             f"AND ST_DWithin({here}, j.location, COALESCE(wp.service_radius_km, 15) * 1000) "
             "AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.job_id = j.id "
             "                AND a.worker_user_id = :u AND a.status <> 'CANCELLED') "

@@ -20,5 +20,5 @@
 
 ## Status
 
-Skeleton only. The tables/collections already exist (Alembic `0001_initial`, Mongo `m0001_initial`);
-endpoints, ORM classes and use cases are added when this module is built (SAD §27.8 order).
+Not built. The tables exist and the module keeps its boundary, but no route is exposed and no screen
+mentions voice entry.

@@ -15,6 +15,8 @@ from typing import Literal
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+MIN_SECRET_LENGTH = 32  # HS256 needs a key of at least 256 bits (RFC 7518 §3.2)
+
 
 class Settings(BaseSettings):
     """Every environment variable the backend reads. Field name == variable name, lower-cased."""
@@ -71,6 +73,14 @@ class Settings(BaseSettings):
     wati_otp_parameter_name: str = "code"
     wati_channel_number: str = ""
     wati_timeout_seconds: float = 10.0
+    # Email sign-in codes go out over SMTP. Empty SMTP_HOST = email sign-in only writes the code to
+    # the log, which is allowed outside production only.
+    smtp_host: str = ""
+    smtp_port: int = 587  # 587 = STARTTLS, 465 = TLS from the first byte
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = "Workly <no-reply@localhost>"
+    smtp_timeout_seconds: float = 10.0
     otp_mock_echo: bool = False  # return the OTP in the API response (local only)
     otp_pepper: SecretStr = SecretStr("change-me")
     phone_pepper: SecretStr = SecretStr("change-me")
@@ -126,6 +136,22 @@ class Settings(BaseSettings):
         return self.env == "production"
 
     @property
+    def jwt_verification_keys(self) -> dict[str, str]:
+        """Every key that may verify an access token, by key id: the current one and the retired ones.
+
+        JWT_PREVIOUS_KEYS is a comma-separated list of `kid:secret`. Keep a retired key there for
+        one access-token lifetime (15 min) after a rotation, so nobody is signed out by it.
+        """
+        keys = {}
+        for pair in filter(None, (p.strip() for p in self.jwt_previous_keys.split(","))):
+            kid, _, secret = pair.partition(":")
+            if not kid or not secret:
+                raise ValueError("JWT_PREVIOUS_KEYS must look like kid:secret,kid:secret")
+            keys[kid] = secret
+        keys[self.jwt_key_id] = self.jwt_signing_key.get_secret_value()
+        return keys
+
+    @property
     def effective_migrate_url(self) -> str:
         """Alembic connection string: the owner role if configured, else the app role."""
         return self.database_migrate_url or self.database_url
@@ -137,6 +163,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def forbid_unsafe_production(self) -> "Settings":
         """Refuse to start production with demo-only shortcuts switched on (AUTH-009, SAD §11.14)."""
+        _ = self.jwt_verification_keys  # a malformed JWT_PREVIOUS_KEYS must stop the start, not a request
         if self.otp_provider == "whatsapp":
             missing = [
                 name
@@ -168,8 +195,17 @@ class Settings(BaseSettings):
                 raise ValueError("DEMO_RESET_ENABLED must be false in production")
             if not self.cookie_secure:
                 raise ValueError("COOKIE_SECURE must be true in production")
-            if self.jwt_signing_key.get_secret_value().startswith("change-me"):
-                raise ValueError("JWT_SIGNING_KEY must be set to a real secret in production")
+            for name, secret in {
+                "JWT_SIGNING_KEY": self.jwt_signing_key,
+                "OTP_PEPPER": self.otp_pepper,
+                "PHONE_PEPPER": self.phone_pepper,
+                "ANALYTICS_PEPPER": self.analytics_pepper,
+            }.items():
+                value = secret.get_secret_value()
+                if value.startswith("change-me") or len(value) < MIN_SECRET_LENGTH:
+                    raise ValueError(
+                        f"{name} must be a random secret of at least {MIN_SECRET_LENGTH} characters in production"
+                    )
         return self
 
 

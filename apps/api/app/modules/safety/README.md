@@ -20,5 +20,5 @@
 
 ## Status
 
-Skeleton only. The tables/collections already exist (Alembic `0001_initial`, Mongo `m0001_initial`);
-endpoints, ORM classes and use cases are added when this module is built (SAD §27.8 order).
+Built. Blocks hide both people from each other in search, matching, offers and feeds. Reports go to the
+admin queue (`/admin/reports`), and the reporter sees the outcome under `/reports`.

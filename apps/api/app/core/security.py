@@ -22,8 +22,14 @@ def encode_access_token(claims: dict[str, Any], ttl_seconds: int | None = None) 
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
-    """Verify signature and expiry. Raises jwt.PyJWTError on any problem."""
-    return jwt.decode(token, settings.jwt_signing_key.get_secret_value(), algorithms=[ALGORITHM])
+    """Verify signature and expiry. Raises jwt.PyJWTError on any problem.
+
+    The token's `kid` header picks the key, so tokens signed just before a key rotation stay valid.
+    """
+    key = settings.jwt_verification_keys.get(jwt.get_unverified_header(token).get("kid", ""))
+    if key is None:
+        raise jwt.InvalidTokenError("unknown signing key")
+    return jwt.decode(token, key, algorithms=[ALGORITHM])
 
 
 def hmac_sha256(pepper: str, value: str) -> bytes:

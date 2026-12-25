@@ -13,6 +13,7 @@ Starlette runs the LAST added middleware FIRST, so install_middleware() adds the
 These are plain ASGI-style classes (not BaseHTTPMiddleware) to keep streaming bodies working.
 """
 
+import json
 import re
 import time
 import uuid
@@ -37,6 +38,10 @@ async def _send_json(send: Send, status: int, body: bytes) -> None:
     await send({"type": "http.response.body", "body": body})
 
 
+class _BodyTooLarge(BaseException):
+    """Stops a request whose body passed the limit. Not an Exception, so no handler below turns it into a 500."""
+
+
 class BodySizeLimitMiddleware:
     """(1) Reject bodies over the limit with 413 PAYLOAD_TOO_LARGE before parsing."""
 
@@ -50,15 +55,35 @@ class BodySizeLimitMiddleware:
         headers = dict(scope["headers"])
         is_multipart = headers.get(b"content-type", b"").startswith(b"multipart/")
         limit = MULTIPART_LIMIT_BYTES if is_multipart else JSON_LIMIT_BYTES
-        declared = int(headers.get(b"content-length", b"0") or 0)
-        if declared > limit:
-            import json
-
-            await _send_json(
-                send, 413, json.dumps(error_body("PAYLOAD_TOO_LARGE", "Request body is too large.", "")).encode()
-            )
+        too_large = json.dumps(error_body("PAYLOAD_TOO_LARGE", "Request body is too large.", "")).encode()
+        length = headers.get(b"content-length", b"")
+        if length.isdigit() and int(length) > limit:
+            await _send_json(send, 413, too_large)
             return
-        await self.app(scope, receive, send)
+
+        # A chunked request declares no length, so count what really arrives as well.
+        received = 0
+        started = False
+
+        async def counted_receive() -> Message:
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > limit:
+                    raise _BodyTooLarge
+            return message
+
+        async def tracked_send(message: Message) -> None:
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, counted_receive, tracked_send)
+        except _BodyTooLarge:
+            if not started:
+                await _send_json(send, 413, too_large)
 
 
 class CorrelationIdMiddleware:

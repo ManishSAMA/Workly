@@ -5,6 +5,7 @@ role stops working at once even while the caller's access token is still valid.
 SUPER_ADMIN may use every area.
 """
 
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated
@@ -23,7 +24,7 @@ ALL_ROLES = ("SUPPORT", "MODERATOR", "VERIFICATION_REVIEWER", "ANALYST", "TECH_A
 
 @dataclass(frozen=True)
 class Admin:
-    user_id: object
+    user_id: uuid.UUID
     roles: frozenset[str]
 
     @property

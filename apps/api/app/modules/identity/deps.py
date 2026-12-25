@@ -9,10 +9,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import jwt
-from fastapi import Header
+from fastapi import Header, Request
 
 from app.core.errors import AuthRequired, Forbidden
 from app.core.security import decode_access_token
+from app.modules.identity import session_guard
 from app.modules.identity.domain import Capability
 
 
@@ -27,12 +28,11 @@ class Principal:
     permissions: frozenset[str] = field(default_factory=frozenset)
 
 
-async def current_principal(authorization: str | None = Header(default=None)) -> Principal:
+async def current_principal(request: Request, authorization: str | None = Header(default=None)) -> Principal:
     """Verify the Bearer token and return the caller. 401 AUTH_REQUIRED / AUTH_EXPIRED otherwise.
 
-    Checks signature and expiry only, so it costs no database query. Identity routes that
-    touch the account also check that the session is not revoked (service._active_user);
-    other modules add that check through `session_guard` when they are built (API §4.7).
+    After the signature and expiry it checks that the session was not revoked and the account not
+    suspended (session_guard, remembered for a few seconds).
     """
     if not authorization or not authorization.lower().startswith("bearer "):
         raise AuthRequired("AUTH_REQUIRED")
@@ -42,16 +42,18 @@ async def current_principal(authorization: str | None = Header(default=None)) ->
         raise AuthRequired("AUTH_EXPIRED") from exc
     except jwt.PyJWTError as exc:
         raise AuthRequired("AUTH_REQUIRED") from exc
+    user_id, session_id = uuid.UUID(claims["sub"]), uuid.UUID(claims["sid"])
+    await session_guard.ensure_live(request.app.state.sessionmaker, user_id, session_id)
     return Principal(
-        user_id=uuid.UUID(claims["sub"]),
-        session_id=uuid.UUID(claims["sid"]),
+        user_id=user_id,
+        session_id=session_id,
         capabilities=frozenset(Capability(c) for c in claims.get("caps", [])),
         is_admin=bool(claims.get("adm", False)),
         permissions=frozenset(claims.get("perms", [])),
     )
 
 
-async def optional_principal(authorization: str | None = Header(default=None)) -> Principal | None:
+async def optional_principal(request: Request, authorization: str | None = Header(default=None)) -> Principal | None:
     """Like current_principal, but None when no Authorization header was sent.
 
     Used by /auth/otp/* where the bearer is optional (needed only for REAUTH). A header that
@@ -59,7 +61,7 @@ async def optional_principal(authorization: str | None = Header(default=None)) -
     """
     if authorization is None:
         return None
-    return await current_principal(authorization)
+    return await current_principal(request, authorization)
 
 
 def require_capability(cap: Capability) -> Callable[..., object]:

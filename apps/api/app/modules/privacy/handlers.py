@@ -1,8 +1,12 @@
-"""Background-job handlers for privacy (registered with @job_handler).
+"""Background-job handlers for privacy: erase accounts whose grace period is over."""
 
-Job types this module will handle: privacy.execute_deletion, privacy.export.
-Handlers must be idempotent: running one twice gives the same result (DB §14.4).
-Periodic ones also need a row in app/infra/jobsqueue/schedule.py.
-"""
+from typing import Any
 
-from app.infra.jobsqueue import job_handler  # noqa: F401
+from app.infra.jobsqueue import job_handler
+from app.infra.jobsqueue.registry import JobContext
+from app.modules.privacy import deletion
+
+
+@job_handler("privacy.execute_deletions")
+async def execute_deletions(_: dict[str, Any], ctx: JobContext) -> None:
+    await deletion.execute_due(ctx.sessionmaker)

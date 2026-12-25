@@ -57,6 +57,23 @@ class AvailabilityIn(StrictModel):
     status_note: str | None = Field(default=None, max_length=120)
 
 
+class WorkHistoryIn(StrictModel):
+    """One past job, in the worker's own words. It is self-declared and shown as such."""
+
+    trade_code: str = Field(max_length=40)
+    title: str = Field(min_length=3, max_length=100)
+    description: str | None = Field(default=None, max_length=300)
+    employer_label: str | None = Field(default=None, max_length=60)
+    start_year: int | None = Field(default=None, ge=1970, le=2100)
+    end_year: int | None = Field(default=None, ge=1970, le=2100)
+
+    @model_validator(mode="after")
+    def years_in_order(self) -> "WorkHistoryIn":
+        if self.start_year and self.end_year and self.end_year < self.start_year:
+            raise ValueError("end_year is before start_year")
+        return self
+
+
 class PortfolioIn(StrictModel):
     media_id: uuid.UUID
     caption: str | None = Field(default=None, max_length=200)

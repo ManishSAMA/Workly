@@ -20,5 +20,4 @@
 
 ## Status
 
-Skeleton only. The tables/collections already exist (Alembic `0001_initial`, Mongo `m0001_initial`);
-endpoints, ORM classes and use cases are added when this module is built (SAD §27.8 order).
+Built as a library: `audit.public.record` writes one append-only row per privileged action.

@@ -28,7 +28,9 @@ async def signed_urls(session: AsyncSession, media_ids: list[uuid.UUID]) -> dict
     """Signed URLs for many pictures at once: {media_id: url}."""
     if not media_ids:
         return {}
-    rows = await fetch_all(session, "SELECT id, object_key FROM media_objects WHERE id = ANY(:ids)", ids=media_ids)
+    rows = await fetch_all(
+        session, "SELECT id, object_key FROM media_objects WHERE id = ANY(:ids) AND state = 'READY'", ids=media_ids
+    )
     urls = await asyncio.gather(*(signed_url(r["id"], r["object_key"]) for r in rows), return_exceptions=True)
     out: dict[uuid.UUID, str] = {}
     for r, u in zip(rows, urls, strict=True):
@@ -52,6 +54,42 @@ async def require_own_media(session: AsyncSession, media_id: uuid.UUID, owner_id
     )
     if row is None:
         raise ValidationFailed("VALIDATION_FAILED", fields={"media_id": "UNKNOWN_MEDIA"})
+
+
+async def mark_owner_media_deleted(session: AsyncSession, owner_id: uuid.UUID) -> list[str]:
+    """Mark every picture of a user as deleted and return the storage keys.
+
+    The rows stay because finished jobs point at them; pass the keys to delete_objects() once the
+    transaction has committed.
+    """
+    rows = await fetch_all(
+        session,
+        "UPDATE media_objects SET state = 'DELETED', deleted_at = now(), updated_at = now() "
+        "WHERE owner_id = :o AND state <> 'DELETED' RETURNING object_key",
+        o=owner_id,
+    )
+    return [r["object_key"] for r in rows]
+
+
+async def delete_media(session: AsyncSession, media_id: uuid.UUID) -> list[str]:
+    """Like mark_owner_media_deleted, for one picture."""
+    rows = await fetch_all(
+        session,
+        "UPDATE media_objects SET state = 'DELETED', deleted_at = now(), updated_at = now() "
+        "WHERE id = :id AND state <> 'DELETED' RETURNING object_key",
+        id=media_id,
+    )
+    return [r["object_key"] for r in rows]
+
+
+async def delete_objects(keys: list[str]) -> None:
+    """Remove files from storage. A failure is logged with its key so it can be removed by hand."""
+    store = get_media_store()
+    for key in keys:
+        try:
+            await asyncio.to_thread(store.delete, key)
+        except Exception as exc:  # noqa: BLE001 - each storage provider raises its own types
+            log.error("media_delete_failed", object_key=key, error=type(exc).__name__)
 
 
 async def link_to_worker_profile(session: AsyncSession, media_id: uuid.UUID, worker_profile_id: uuid.UUID) -> None:

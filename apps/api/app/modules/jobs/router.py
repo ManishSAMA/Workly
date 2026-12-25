@@ -7,6 +7,7 @@ from fastapi import APIRouter, Body, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.errors import Forbidden
+from app.core.ratelimit import enforce
 from app.infra.db.engine import get_sessionmaker
 from app.modules.hiring import service as hiring_service
 from app.modules.identity.deps import Principal, current_principal, require_capability
@@ -49,6 +50,7 @@ async def list_jobs(
 @router.post("", status_code=201)
 async def create_job(body: JobIn, sm: SM, me: Hirer) -> dict:
     """Create a draft job. Nothing is visible to workers until it is published."""
+    await enforce(sm, "job_create", str(me.user_id))
     return await service.create_job(sm, me.user_id, body)
 
 

@@ -37,6 +37,7 @@ class User(Base):
         # Names match the ones PostgreSQL generated for the DDL's inline UNIQUE.
         UniqueConstraint("phone_e164", name="users_phone_e164_key"),
         UniqueConstraint("phone_hash", name="users_phone_hash_key"),
+        Index("uq_users_email", text("lower(email)"), unique=True, postgresql_where=text("email IS NOT NULL")),
         Index("ix_users_status", "status", postgresql_where=text("status <> 'ACTIVE'")),
     )
 

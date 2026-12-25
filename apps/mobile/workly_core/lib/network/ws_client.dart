@@ -15,7 +15,7 @@ class WsEvent {
   static const reconnected = 'reconnected';
 }
 
-/// The live channel to `/ws?token=`. Reconnects with exponential backoff (1 s .. 30 s, jitter).
+/// The live channel to `/ws`. Reconnects with exponential backoff (1 s .. 30 s, jitter).
 /// The server keeps sockets in memory and sends no history, so listeners refetch on [WsEvent.reconnected].
 class WsClient {
   WsClient(this.api);
@@ -60,7 +60,6 @@ class WsClient {
     return base.replace(
       scheme: base.scheme == 'https' ? 'wss' : 'ws',
       path: '${base.path}/ws',
-      queryParameters: {'token': api.store.accessToken ?? ''},
     );
   }
 
@@ -69,6 +68,8 @@ class WsClient {
     if (api.store.accessToken == null) return;
     final channel = WebSocketChannel.connect(_uri());
     _channel = channel;
+    // The token goes in the first message, never in the address: addresses end up in server logs.
+    channel.sink.add(jsonEncode({'type': 'auth', 'token': api.store.accessToken}));
     try {
       await channel.ready;
     } catch (_) {

@@ -12,6 +12,8 @@ from app.core.schemas import StrictModel
 from app.infra.db.sql import execute, fetch_all, fetch_one
 from app.modules.admin.service import SM, Admin, require_roles
 from app.modules.audit import public as audit
+from app.modules.identity import public as identity_public
+from app.modules.realtime import public as realtime
 
 router = APIRouter()
 Staff = Annotated[Admin, Depends(require_roles("SUPPORT", "MODERATOR"))]
@@ -89,8 +91,8 @@ async def _set_status(sm: SM, admin: Admin, user_id: uuid.UUID, reason: str, sus
         user = await fetch_one(s, "SELECT status FROM users WHERE id = :u FOR UPDATE", u=user_id)
         if user is None or user["status"] == "DELETED":
             raise NotFound("NOT_FOUND")
-        want_from, want_to = ("ACTIVE", "SUSPENDED") if suspend else ("SUSPENDED", "ACTIVE")
-        if user["status"] != want_from:
+        want_from, want_to = (("ACTIVE", "PENDING_DELETION"), "SUSPENDED") if suspend else (("SUSPENDED",), "ACTIVE")
+        if user["status"] not in want_from:
             raise Conflict("INVALID_STATE")
         await execute(
             s,
@@ -100,12 +102,7 @@ async def _set_status(sm: SM, admin: Admin, user_id: uuid.UUID, reason: str, sus
             u=user_id,
         )
         if suspend:
-            await execute(
-                s,
-                "UPDATE auth_sessions SET revoked_at = now(), revoked_reason = 'ACCOUNT_SUSPENDED' "
-                "WHERE user_id = :u AND revoked_at IS NULL",
-                u=user_id,
-            )
+            await identity_public.revoke_all_sessions(s, user_id, "ACCOUNT_SUSPENDED")
         await audit.record(
             s,
             actor_id=admin.user_id,
@@ -115,6 +112,9 @@ async def _set_status(sm: SM, admin: Admin, user_id: uuid.UUID, reason: str, sus
             target_id=user_id,
             reason=reason,
         )
+    if suspend:  # after the commit: their next request and any open socket end now
+        identity_public.forget(user_id)
+        await realtime.disconnect_user(user_id)
     return {"id": user_id, "status": want_to}
 
 

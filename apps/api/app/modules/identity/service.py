@@ -31,10 +31,12 @@ from app.core.ids import new_id
 from app.core.ratelimit import enforce, enforce_many
 from app.core.security import constant_time_equals
 from app.infra.db.uow import UnitOfWork
+from app.infra.email import send_sign_in_code
 from app.infra.otp import get_otp_sender
 from app.infra.otp.base import OtpSender
 from app.modules.demand import public as demand_public
 from app.modules.identity import repository as repo
+from app.modules.identity import session_guard
 from app.modules.identity.deps import Principal
 from app.modules.identity.domain import (
     Capability,
@@ -248,6 +250,9 @@ async def request_otp(
         if normalised_email is None:
             raise ValidationFailed("VALIDATION_FAILED", fields={"email": "INVALID_FORMAT"})
         address = normalised_email
+        async with sm() as session:  # only to write the email in the user's language
+            known = await repo.get_user_by_email(session, address)
+        locale = known.locale if known else "en"
     else:
         if phone is None:
             raise ValidationFailed("VALIDATION_FAILED", fields={"phone": "REQUIRED"})
@@ -284,12 +289,11 @@ async def request_otp(
         await uow.commit()
 
     # External call after the commit (API §10.1 rule 5). If it fails the challenge row stays;
-    # the client simply requests a new code. Email delivery is log-only until SMTP is wired;
-    # in demo mode the code is echoed anyway.
+    # the client simply requests a new code.
     if e164 is not None:
         await (sender or get_otp_sender()).send(e164, code, locale)
     else:
-        log.info("mock_email_otp_sent", demo_code=code, email_domain=(address or "").split("@")[-1])
+        await send_sign_in_code(address or "", code, locale)
 
     return OtpChallengeOut(
         challenge_id=challenge_id,
@@ -565,6 +569,8 @@ async def sign_out(
         ):
             await repo.revoke_session(uow.session, sid, RevokedReason.SIGN_OUT, _now())
         await uow.commit()
+    if auth_session:
+        session_guard.forget(auth_session.user_id)
 
 
 # ======================================================================= /me
@@ -700,3 +706,4 @@ async def revoke_session(sm: Sessionmaker, principal: Principal, session_id: uui
             raise NotFound("SESSION_NOT_FOUND")
         await repo.revoke_session(uow.session, session_id, RevokedReason.SIGN_OUT, _now())
         await uow.commit()
+    session_guard.forget(principal.user_id)

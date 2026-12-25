@@ -8,7 +8,9 @@ Add a row here when a module adds a periodic handler in its handlers.py.
 from datetime import timedelta
 
 SCHEDULE: dict[str, timedelta] = {
-    # "jobs.expire_jobs": timedelta(minutes=1),
-    # "hiring.expire_offers": timedelta(minutes=1),
-    # "core.purge_idempotency": timedelta(hours=1),
+    "hiring.expire_offers": timedelta(minutes=1),
+    "hiring.expire_jobs": timedelta(minutes=1),
+    "hiring.auto_confirm_completion": timedelta(minutes=15),
+    "privacy.execute_deletions": timedelta(hours=1),
+    "health.purge_expired": timedelta(hours=6),
 }

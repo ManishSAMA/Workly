@@ -1,4 +1,8 @@
-"""WebSocket endpoint for the mobile apps: GET /api/v1/ws?token=<access_jwt>.
+"""WebSocket endpoint for the mobile apps: GET /api/v1/ws.
+
+Sign-in: the first message is {"type": "auth", "token": "<access_jwt>"}. Older app builds put the
+token in the address (?token=); that still works, but addresses end up in proxy logs, so new
+clients must not use it.
 
 The socket is a dumb pipe plus a small state machine:
 
@@ -12,6 +16,7 @@ The socket is a dumb pipe plus a small state machine:
 Ping every 25 s keeps proxies from idling the socket out.
 """
 
+import asyncio
 import uuid
 from typing import Annotated
 
@@ -19,11 +24,14 @@ import jwt
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import AppError
 from app.core.security import decode_access_token
 from app.infra.db.sql import fetch_all, fetch_one
+from app.modules.identity import public as identity_public
 from app.modules.realtime.manager import ConnectionState, manager
 
 router = APIRouter(tags=["realtime"])
+AUTH_TIMEOUT_SECONDS = 10
 
 
 async def _seed_worker_state(s: AsyncSession, user_id: uuid.UUID, state: ConnectionState) -> None:
@@ -46,25 +54,40 @@ async def _seed_worker_state(s: AsyncSession, user_id: uuid.UUID, state: Connect
     state.trades = {t["trade_code"] for t in trades}
 
 
+async def _token_from_first_message(websocket: WebSocket) -> str | None:
+    """Wait a few seconds for {"type": "auth", "token": "..."}; None when it does not come."""
+    try:
+        message = await asyncio.wait_for(websocket.receive_json(), timeout=AUTH_TIMEOUT_SECONDS)
+    except (TimeoutError, WebSocketDisconnect, ValueError, KeyError):
+        return None
+    if not isinstance(message, dict) or message.get("type") != "auth":
+        return None
+    return str(message.get("token") or "")
+
+
 @router.websocket("/ws")
 async def ws_endpoint(
     websocket: WebSocket,
     token: Annotated[str | None, Query()] = None,
 ) -> None:
+    accepted = False
     if not token:
-        await websocket.close(code=4401)
-        return
+        await websocket.accept()
+        accepted = True
+        token = await _token_from_first_message(websocket)
+    sm = websocket.app.state.sessionmaker  # like get_sessionmaker, but websockets have no Request
     try:
-        claims = decode_access_token(token)
-    except jwt.PyJWTError:
+        claims = decode_access_token(token or "")
+        user_id = uuid.UUID(claims["sub"])
+        await identity_public.ensure_live(sm, user_id, uuid.UUID(claims["sid"]))
+    except (jwt.PyJWTError, AppError):
         await websocket.close(code=4401)
         return
-    user_id = uuid.UUID(claims["sub"])
     caps = frozenset(claims.get("caps", []))
 
-    await websocket.accept()
+    if not accepted:
+        await websocket.accept()
     state = ConnectionState(user_id=user_id, capabilities=caps, on_duty="WORKER" not in caps)
-    sm = websocket.app.state.sessionmaker  # like get_sessionmaker, but websockets have no Request
     async with sm() as s:
         await _seed_worker_state(s, user_id, state)
     manager.add(state, websocket)
@@ -79,7 +102,7 @@ async def ws_endpoint(
                 trades = message.get("trades")
                 if isinstance(trades, list):
                     state.trades = {str(t) for t in trades}
-    except WebSocketDisconnect:
+    except (WebSocketDisconnect, RuntimeError):  # RuntimeError: we closed it ourselves (disconnect_user)
         pass
     finally:
         manager.remove(user_id, websocket)

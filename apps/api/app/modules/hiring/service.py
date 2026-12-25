@@ -20,10 +20,10 @@ Race safety: every hire locks the position row (SELECT ... FOR UPDATE) before it
 after the other and the second gets 409 POSITION_ALREADY_FILLED. The table's CHECK
 (filled_count <= openings) is the last line of defence (HIRE-007).
 
-Assignment life (MVP): CONFIRMED -> IN_PROGRESS -> COMPLETED, or -> CANCELLED.
-shortcut: accepting an offer confirms the assignment directly (no PENDING_CONFIRMATION step) and
-offers expire lazily when read; add the confirmation step and the scheduler jobs
-(hiring.expire_offers, dispatch round 2 with a wider radius) when the worker process is deployed.
+Assignment life: CONFIRMED -> IN_PROGRESS -> COMPLETION_PENDING -> COMPLETED, or -> CANCELLED before
+the work is handed in. Accepting an offer confirms the assignment directly (there is no
+PENDING_CONFIRMATION step). Offers expire when read, and hiring/lifecycle.py sweeps up the rest:
+expired offers and jobs, and finished work the hirer never confirmed.
 """
 
 import secrets
@@ -35,16 +35,18 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.config import settings
 from app.core.errors import Conflict, Forbidden, NotFound, ValidationFailed
 from app.core.ids import new_id
-from app.core.security import sha256
+from app.core.ratelimit import enforce
+from app.core.security import constant_time_equals, sha256
 from app.infra.db.sql import execute, fetch_all, fetch_one
 from app.modules.matching import public as matching_public
 from app.modules.notifications import public as notify
 from app.modules.realtime import public as realtime
 from app.modules.reviews import public as reviews_public
+from app.modules.safety import public as safety_public
 
 type SM = async_sessionmaker[AsyncSession]
 
-LIVE = ("CONFIRMED", "IN_PROGRESS")
+LIVE = ("CONFIRMED", "IN_PROGRESS")  # work not handed in yet
 OFFER_TTL_SCHEDULED = timedelta(hours=48)  # offers for PROJECT / EMPLOYMENT jobs
 START_CODE_LEN = 6
 
@@ -101,16 +103,21 @@ async def _refresh_fill_state(s: AsyncSession, position_id: uuid.UUID, job_id: u
     )
     await execute(
         s,
-        "UPDATE jobs j SET status = CASE "
-        "  WHEN NOT EXISTS (SELECT 1 FROM job_positions p WHERE p.job_id = j.id AND p.status <> 'FILLED') THEN 'FILLED' "
-        "  WHEN EXISTS (SELECT 1 FROM job_positions p WHERE p.job_id = j.id AND p.filled_count > 0) THEN 'PARTIALLY_FILLED' "
-        "  ELSE 'OPEN' END, "
-        "dispatch_status = CASE WHEN j.demand_type = 'INSTANT' AND NOT EXISTS "
-        "  (SELECT 1 FROM job_positions p WHERE p.job_id = j.id AND p.status <> 'FILLED') THEN 'FILLED' "
-        "  ELSE j.dispatch_status END, "
+        "UPDATE jobs j SET status = CASE WHEN x.is_full THEN 'FILLED' "
+        "  WHEN x.any_filled THEN 'PARTIALLY_FILLED' ELSE 'OPEN' END, "
+        # A full job that reopens (someone cancelled) goes to "pick from the list", and gets time to be
+        # filled again: its first deadline may already have passed.
+        "dispatch_status = CASE WHEN j.demand_type <> 'INSTANT' THEN NULL WHEN x.is_full THEN 'FILLED' "
+        "  WHEN j.dispatch_status = 'FILLED' THEN 'FALLBACK' ELSE j.dispatch_status END, "
+        "expires_at = CASE WHEN j.status = 'FILLED' AND NOT x.is_full THEN GREATEST(j.expires_at, now() + "
+        "  CASE WHEN j.demand_type = 'INSTANT' THEN CAST(:instant_ttl AS interval) ELSE interval '3 days' END) "
+        "  ELSE j.expires_at END, "
         "version = version + 1, updated_at = now() "
+        "FROM (SELECT bool_and(p.status IN ('FILLED','CLOSED')) AS is_full, bool_or(p.filled_count > 0) AS any_filled "
+        "      FROM job_positions p WHERE p.job_id = :j) x "
         "WHERE j.id = :j AND j.status IN ('OPEN','PARTIALLY_FILLED','FILLED')",
         j=job_id,
+        instant_ttl=timedelta(minutes=settings.instant_job_ttl_min),
     )
 
 
@@ -133,6 +140,7 @@ async def _hire(
     pos = await fetch_one(
         s,
         "SELECT p.*, j.owner_id, j.status AS job_status, j.current_revision_id, j.title, j.demand_type, "
+        "j.expires_at <= now() AS job_expired, "
         "ST_Y(j.display_location::geometry) AS job_lat, ST_X(j.display_location::geometry) AS job_lng "
         "FROM job_positions p JOIN jobs j ON j.id = p.job_id WHERE p.id = :p FOR UPDATE OF p",
         p=position_id,
@@ -141,6 +149,17 @@ async def _hire(
         raise NotFound("NOT_FOUND")
     if pos["job_status"] not in ("OPEN", "PARTIALLY_FILLED") or pos["filled_count"] >= pos["openings"]:
         raise Conflict("POSITION_ALREADY_FILLED")
+    if pos["job_expired"]:
+        raise Conflict("JOB_EXPIRED")
+    if await safety_public.is_blocked_between(s, worker_id, pos["owner_id"]):
+        raise Conflict("USER_UNAVAILABLE")  # says nothing about who blocked whom
+    if await fetch_one(
+        s,
+        "SELECT 1 FROM assignments WHERE position_id = :p AND worker_user_id = :w AND status <> 'CANCELLED'",
+        p=position_id,
+        w=worker_id,
+    ):
+        raise Conflict("ALREADY_HIRED")
     assignment_id = new_id()
     start_code = new_start_code()
     qr_token = new_qr_token()
@@ -310,7 +329,8 @@ async def send_offer(sm: SM, owner_id: uuid.UUID, position_id: uuid.UUID, worker
     async with sm() as s, s.begin():
         pos = await fetch_one(
             s,
-            "SELECT p.id, p.job_id, p.status, j.owner_id, j.status AS job_status, j.demand_type, j.title "
+            "SELECT p.id, p.job_id, p.status, j.owner_id, j.status AS job_status, j.demand_type, j.title, "
+            "j.expires_at <= now() AS job_expired "
             "FROM job_positions p JOIN jobs j ON j.id = p.job_id WHERE p.id = :p",
             p=position_id,
         )
@@ -318,12 +338,17 @@ async def send_offer(sm: SM, owner_id: uuid.UUID, position_id: uuid.UUID, worker
             raise NotFound("NOT_FOUND")
         if pos["job_status"] not in ("OPEN", "PARTIALLY_FILLED") or pos["status"] not in ("OPEN", "PARTIALLY_FILLED"):
             raise Conflict("POSITION_NOT_OPEN")
+        if pos["job_expired"]:
+            raise Conflict("JOB_EXPIRED")
         if worker_id == owner_id:
             raise ValidationFailed("VALIDATION_FAILED", fields={"worker_user_id": "SELF"})
         published = await fetch_one(
-            s, "SELECT 1 FROM worker_profiles WHERE user_id = :w AND publication_state = 'PUBLISHED'", w=worker_id
+            s,
+            "SELECT 1 FROM worker_profiles wp JOIN users u ON u.id = wp.user_id AND u.status = 'ACTIVE' "
+            "WHERE wp.user_id = :w AND wp.publication_state = 'PUBLISHED'",
+            w=worker_id,
         )
-        if published is None:
+        if published is None or await safety_public.is_blocked_between(s, owner_id, worker_id):
             raise ValidationFailed("VALIDATION_FAILED", fields={"worker_user_id": "NOT_AVAILABLE"})
         await _expire_stale_offers(s, pos["job_id"])
         if await fetch_one(
@@ -439,11 +464,14 @@ async def apply(sm: SM, worker_id: uuid.UUID, position_id: uuid.UUID, message: s
     async with sm() as s, s.begin():
         pos = await fetch_one(
             s,
-            "SELECT p.id, p.job_id, p.status, j.owner_id, j.status AS job_status, j.demand_type, j.title "
+            "SELECT p.id, p.job_id, p.status, j.owner_id, j.status AS job_status, j.demand_type, j.title, "
+            "j.expires_at <= now() AS job_expired "
             "FROM job_positions p JOIN jobs j ON j.id = p.job_id WHERE p.id = :p",
             p=position_id,
         )
-        if pos is None or pos["job_status"] not in ("OPEN", "PARTIALLY_FILLED"):
+        if pos is None or pos["job_status"] not in ("OPEN", "PARTIALLY_FILLED") or pos["job_expired"]:
+            raise NotFound("NOT_FOUND")
+        if await safety_public.is_blocked_between(s, worker_id, pos["owner_id"]):
             raise NotFound("NOT_FOUND")
         if pos["demand_type"] == "INSTANT":
             raise Conflict("INSTANT_JOBS_USE_OFFERS")
@@ -467,8 +495,8 @@ async def apply(sm: SM, worker_id: uuid.UUID, position_id: uuid.UUID, message: s
         ):
             raise Conflict("ALREADY_APPLIED")
         # Score at apply time, so the hirer's list is ranked (applications.match_score).
-        ranked = await matching_public.rank_candidates(s, position_id, limit=500)
-        mine = next((c for c in ranked if c["user_id"] == worker_id), None)
+        ranked = await matching_public.rank_candidates(s, position_id, limit=1, only_user_id=worker_id)
+        mine = ranked[0] if ranked else None
         app_id = new_id()
         await execute(
             s,
@@ -666,14 +694,30 @@ async def _add_worker_view(s: AsyncSession, row: dict) -> None:
         row["site_lat"], row["site_lng"] = job["lat"], job["lng"]
 
 
+async def _after_completed(s: AsyncSession, assignment_id: uuid.UUID, job_id: uuid.UUID) -> None:
+    """What every completion does, however it was reached: both sides may review, and the job closes
+    once it is full and nobody on it is still working or waiting for confirmation."""
+    await reviews_public.open_review_rights(s, assignment_id)
+    await execute(
+        s,
+        "UPDATE jobs j SET status = 'COMPLETED', updated_at = now() WHERE j.id = :j AND j.status = 'FILLED' "
+        "AND NOT EXISTS (SELECT 1 FROM assignments x WHERE x.job_id = j.id "
+        "                AND x.status IN ('CONFIRMED','IN_PROGRESS','COMPLETION_PENDING'))",
+        j=job_id,
+    )
+
+
 async def move_assignment(
     sm: SM, user_id: uuid.UUID, assignment_id: uuid.UUID, action: str, reason: str | None = None
 ) -> dict:
-    """start (worker), complete (either party) or cancel (either party, with a reason code)."""
+    """complete (hirer only, once the work has started) or cancel (either party, with a reason code).
+
+    Starting has its own function because it needs the start code (start_assignment), and a worker
+    hands work in with proof through submit_completion.
+    """
     allowed = {
-        "start": (("CONFIRMED",), "IN_PROGRESS"),
-        "complete": (("CONFIRMED", "IN_PROGRESS"), "COMPLETED"),
-        "cancel": (("CONFIRMED", "IN_PROGRESS"), "CANCELLED"),
+        "complete": (("IN_PROGRESS",), "COMPLETED"),
+        "cancel": (LIVE, "CANCELLED"),
     }
     from_states, to_status = allowed[action]
     async with sm() as s, s.begin():
@@ -685,14 +729,13 @@ async def move_assignment(
         if a is None or user_id not in (a["worker_user_id"], a["demand_user_id"]):
             raise NotFound("NOT_FOUND")
         role = "WORKER" if user_id == a["worker_user_id"] else "DEMAND"
-        if action == "start" and role != "WORKER":
+        if action == "complete" and role != "DEMAND":
             raise Forbidden("FORBIDDEN")
         if a["status"] not in from_states:
             raise Conflict("INVALID_STATE", fields={"status": a["status"]})
         await execute(
             s,
             "UPDATE assignments SET status = :t, version = version + 1, updated_at = now(), "
-            "started_at = CASE WHEN :t = 'IN_PROGRESS' THEN now() ELSE started_at END, "
             "completed_at = CASE WHEN :t = 'COMPLETED' THEN now() ELSE completed_at END, "
             "completion_initiated_by = CASE WHEN :t = 'COMPLETED' THEN CAST(:u AS uuid) ELSE completion_initiated_by END, "
             "completion_initiated_at = CASE WHEN :t = 'COMPLETED' THEN now() ELSE completion_initiated_at END, "
@@ -706,13 +749,7 @@ async def move_assignment(
         await _event(s, assignment_id, user_id, role, a["status"], to_status, reason if action == "cancel" else None)
         other = a["demand_user_id"] if role == "WORKER" else a["worker_user_id"]
         if to_status == "COMPLETED":
-            await reviews_public.open_review_rights(s, assignment_id)
-            await execute(
-                s,
-                "UPDATE jobs j SET status = 'COMPLETED', updated_at = now() WHERE j.id = :j AND j.status = 'FILLED' "
-                "AND NOT EXISTS (SELECT 1 FROM assignments x WHERE x.job_id = j.id AND x.status IN ('CONFIRMED','IN_PROGRESS'))",
-                j=a["job_id"],
-            )
+            await _after_completed(s, assignment_id, a["job_id"])
             await notify.notify(
                 s,
                 other,
@@ -727,7 +764,7 @@ async def move_assignment(
                 f"How did '{a['title']}' go? Leave a review.",
                 assignment_id=assignment_id,
             )
-        elif to_status == "CANCELLED":
+        else:
             await execute(
                 s,
                 "UPDATE job_positions SET filled_count = filled_count - 1 WHERE id = :p AND filled_count > 0",
@@ -736,10 +773,6 @@ async def move_assignment(
             await _refresh_fill_state(s, a["position_id"], a["job_id"])
             await notify.notify(
                 s, other, "ASSIGNMENT_CANCELLED", f"'{a['title']}' was cancelled", assignment_id=assignment_id
-            )
-        else:
-            await notify.notify(
-                s, other, "ASSIGNMENT_STARTED", f"Work on '{a['title']}' has started", assignment_id=assignment_id
             )
     if to_status == "CANCELLED":  # live, after commit: the other phone updates at once
         payload = {"assignment_id": str(assignment_id), "job_id": str(a["job_id"]), "title": a["title"]}
@@ -766,13 +799,19 @@ async def on_job_cancelled(s: AsyncSession, job_id: uuid.UUID) -> None:
     )
     live = await fetch_all(
         s,
-        "UPDATE assignments SET status = 'CANCELLED', cancel_reason = 'JOB_CANCELLED', updated_at = now(), "
-        "version = version + 1 WHERE job_id = :j AND status IN ('CONFIRMED','IN_PROGRESS') "
-        "RETURNING id, worker_user_id, demand_user_id",
+        "SELECT id, worker_user_id, demand_user_id, status FROM assignments "
+        "WHERE job_id = :j AND status IN ('CONFIRMED','IN_PROGRESS') FOR UPDATE",
         j=job_id,
     )
     for a in live:
-        await _event(s, a["id"], a["demand_user_id"], "DEMAND", "CONFIRMED", "CANCELLED", "JOB_CANCELLED")
+        await execute(
+            s,
+            "UPDATE assignments SET status = 'CANCELLED', cancel_reason = 'JOB_CANCELLED', cancelled_by = :by, "
+            "updated_at = now(), version = version + 1 WHERE id = :id",
+            by=a["demand_user_id"],
+            id=a["id"],
+        )
+        await _event(s, a["id"], a["demand_user_id"], "DEMAND", a["status"], "CANCELLED", "JOB_CANCELLED")
         await notify.notify(
             s, a["worker_user_id"], "ASSIGNMENT_CANCELLED", "The hirer cancelled the job", assignment_id=a["id"]
         )
@@ -813,7 +852,7 @@ async def accept_job(sm: SM, worker_id: uuid.UUID, job_id: uuid.UUID) -> dict:
             "FROM jobs WHERE id = :j",
             j=job_id,
         )
-        if job is None or job["status"] != "OPEN" or job["demand_type"] != "INSTANT":
+        if job is None or job["status"] not in ("OPEN", "PARTIALLY_FILLED") or job["demand_type"] != "INSTANT":
             raise NotFound("NOT_FOUND")
         if job["expires_at"] <= datetime.now(UTC):
             raise Conflict("INVALID_STATE", fields={"status": "EXPIRED"})
@@ -826,6 +865,15 @@ async def accept_job(sm: SM, worker_id: uuid.UUID, job_id: uuid.UUID) -> dict:
         )
         if profile is None:
             raise Conflict("PROFILE_NOT_PUBLISHED")
+        if await safety_public.is_blocked_between(s, worker_id, job["owner_id"]):
+            raise NotFound("NOT_FOUND")  # the feed never showed it to them
+        if await fetch_one(
+            s,
+            "SELECT 1 FROM assignments a JOIN jobs j ON j.id = a.job_id WHERE a.worker_user_id = :w "
+            "AND a.status IN ('CONFIRMED','IN_PROGRESS') AND j.demand_type = 'INSTANT' LIMIT 1",
+            w=worker_id,
+        ):
+            raise Conflict("ALREADY_ON_A_JOB")  # "right now" jobs are done one at a time
         positions = await fetch_all(
             s,
             "SELECT p.id FROM job_positions p JOIN worker_trades wt ON wt.trade_code = p.trade_code "
@@ -862,8 +910,8 @@ async def start_assignment(
     """CONFIRMED -> IN_PROGRESS. The worker proves they are at the door with the client's
     6-digit start code or QR token; missing or wrong gives 422 INVALID_START_CODE.
     """
-    from app.core.security import constant_time_equals
-
+    # Counted before the check and in its own transaction, so wrong guesses always count.
+    await enforce(sm, "start_code", str(assignment_id))
     async with sm() as s, s.begin():
         a = await fetch_one(
             s,
@@ -989,13 +1037,7 @@ async def verify_completion(sm: SM, user_id: uuid.UUID, assignment_id: uuid.UUID
             id=assignment_id,
         )
         await _event(s, assignment_id, user_id, "DEMAND", "COMPLETION_PENDING", "COMPLETED")
-        await reviews_public.open_review_rights(s, assignment_id)
-        await execute(
-            s,
-            "UPDATE jobs j SET status = 'COMPLETED', updated_at = now() WHERE j.id = :j AND j.status = 'FILLED' "
-            "AND NOT EXISTS (SELECT 1 FROM assignments x WHERE x.job_id = j.id AND x.status IN ('CONFIRMED','IN_PROGRESS'))",
-            j=a["job_id"],
-        )
+        await _after_completed(s, assignment_id, a["job_id"])
         await notify.notify(
             s,
             a["worker_user_id"],

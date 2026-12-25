@@ -20,5 +20,5 @@
 
 ## Status
 
-Skeleton only. The tables/collections already exist (Alembic `0001_initial`, Mongo `m0001_initial`);
-endpoints, ORM classes and use cases are added when this module is built (SAD §27.8 order).
+Built. Consents, a JSON export of a person's own data, and account deletion with a waiting period
+(`deletion.py`, run by the hourly `privacy.execute_deletions` job).

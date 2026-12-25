@@ -34,6 +34,16 @@ async def emit_to_user(user_id: uuid.UUID, event: str, data: dict[str, Any]) -> 
         await _send(ws, state, payload)
 
 
+async def disconnect_user(user_id: uuid.UUID) -> None:
+    """Close every open socket of this user (their account was suspended or deleted)."""
+    for ws in list(manager._sockets.get(user_id, {})):  # noqa: SLF001  public.py is the module's facade
+        manager.remove(user_id, ws)
+        try:
+            await ws.close(code=4401)
+        except Exception:  # noqa: BLE001 - already gone
+            log.debug("ws_already_closed")
+
+
 async def emit_to_workers(
     event: str,
     data: dict[str, Any],
