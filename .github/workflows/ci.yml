@@ -12,6 +12,7 @@ jobs:
     outputs:
       api: ${{ steps.filter.outputs.api }}
       web: ${{ steps.filter.outputs.web }}
+      mobile: ${{ steps.filter.outputs.mobile }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -20,6 +21,7 @@ jobs:
           filters: |
             api: ['apps/api/**', 'scripts/**', '.env.example', 'docs/api/**']
             web: ['apps/web/**', 'docs/api/**']
+            mobile: ['apps/mobile/**']
 
   api-lint:
     needs: changes
@@ -88,6 +90,66 @@ jobs:
       - run: npm run lint && npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # A hirer and a worker go through the whole journey in a real browser, against a real API.
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_DB: workly, POSTGRES_USER: workly_owner, POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U workly_owner" --health-interval 5s --health-retries 20
+      mongo:
+        image: mongo:8.0
+        ports: ["27017:27017"]
+    env:
+      ENV: local
+      DATABASE_URL: postgresql+asyncpg://workly_owner:ci@localhost:5432/workly
+      MONGO_URI: mongodb://localhost:27017/workly
+      OTP_PROVIDER: mock
+      OTP_MOCK_ECHO: "true"
+      OTP_RESEND_COOLDOWN_SECONDS: "1"  # tests sign the same person in many times
+      MEDIA_STORE: local
+      API_PROXY_TARGET: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: pip install -e "apps/api"
+      - working-directory: apps/api
+        run: |
+          alembic upgrade head
+          python -m app.infra.mongo.migrate
+          python -m seeds all
+          nohup uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
+          nohup python -m app.worker > /tmp/worker.log 2>&1 &
+      - working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+          nohup npx next start -p 3000 > /tmp/web.log 2>&1 &
+          curl --fail --silent --retry 30 --retry-connrefused --retry-delay 1 http://localhost:3000/api/v1/health/ready
+          npm run e2e
+      - if: failure()
+        run: tail -n 100 /tmp/api.log /tmp/worker.log /tmp/web.log
+
+  mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "3.47.9", cache: true }
+      - run: cd apps/mobile/workly_core && flutter pub get && flutter analyze --no-fatal-infos && flutter test
+      - run: cd apps/mobile/workly_client && flutter pub get && flutter analyze --no-fatal-infos
+      - run: cd apps/mobile/workly_worker && flutter pub get && flutter analyze --no-fatal-infos
 
   security:
     runs-on: ubuntu-latest

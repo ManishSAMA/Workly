@@ -49,7 +49,7 @@ export function WorkerProfileView({ userId, actions }: { userId: string; actions
                   {p.bio ? <p className="max-w-prose text-pretty">{p.bio}</p> : null}
                   <p className="text-sm text-muted">{td("jobsCount", { n: p.reputation.completed_assignments })}</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {p.badges.map((b: Row) => <Badge key={b.kind} tone="success"><Icon name="shield" className="h-3 w-3" /> {tv(b.kind)} · {tc("verifiedDemo")}</Badge>)}
+                    {p.badges.map((b: Row) => <Badge key={b.kind} tone="success"><Icon name="shield" className="h-3 w-3" /> {tv(b.kind)} · {b.is_mock ? tc("verifiedDemo") : L.status("VERIFIED")}</Badge>)}
                   </div>
                 </div>
               </div>

@@ -5,10 +5,14 @@ import '../network/workly_api.dart';
 import '../theme/tokens.dart';
 
 /// Hidden demo setting (long-press the logo): point the app at the PC's API on the local Wi-Fi.
-Future<void> showServerUrlDialog(BuildContext context, WorklyApi api) => showDialog<void>(
-  context: context,
-  builder: (_) => _ServerUrlDialog(api: api),
-);
+/// Does nothing in a production build.
+Future<void> showServerUrlDialog(BuildContext context, WorklyApi api) async {
+  if (SessionStore.isProduction) return;
+  await showDialog<void>(
+    context: context,
+    builder: (_) => _ServerUrlDialog(api: api),
+  );
+}
 
 /// Owns its text controller, so the controller lives exactly as long as the dialog's widgets
 /// (disposing it from the caller while the dialog still animates out crashes the app).

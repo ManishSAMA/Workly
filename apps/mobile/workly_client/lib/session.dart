@@ -77,13 +77,15 @@ class SignedInOnly extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Center(
-                child: TextButton(
-                  onPressed: () => showServerUrlDialog(context, app.api),
-                  child: const Text('Server address'),
+              if (!SessionStore.isProduction) ...[
+                const SizedBox(height: 12),
+                Center(
+                  child: TextButton(
+                    onPressed: () => showServerUrlDialog(context, app.api),
+                    child: const Text('Server address'),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         );

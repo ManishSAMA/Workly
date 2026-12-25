@@ -178,7 +178,7 @@
 }
 
 /* Maps (components/map/AreaMap.tsx). */
-.workly-map {
+.workly-map.leaflet-container {
   background: rgb(var(--color-surface-2));
   font-family: inherit;
 }

@@ -1,11 +1,11 @@
 # Workly
 
 A hyperlocal marketplace that connects skilled and semi-skilled workers (plumbers, electricians,
-carpenters …) with households and businesses nearby. Workers can build their profile by voice in
-Hindi or English; people hiring see ranked, explained matches and can hire in minutes.
+carpenters …) with households and businesses nearby. People hiring see ranked, explained matches and can
+hire in minutes. The web app works in English and Hindi, on phones, tablets and laptops, in light and dark.
 
 **Stack:** FastAPI modular monolith (Python 3.12) · PostgreSQL 16 + PostGIS · MongoDB 8 ·
-Next.js (App Router) + Tailwind CSS + Motion · Docker Compose · Caddy.
+Next.js 15 (App Router) + Tailwind CSS + Motion · Flutter (Android) · Docker Compose · Caddy.
 
 ## Prerequisites
 
@@ -44,6 +44,7 @@ make web                      # terminal 2: http://localhost:3000
 ```text
 apps/api/     FastAPI backend: app/core, app/infra, app/modules (17 modules + health), migrations, seeds
 apps/web/     Next.js frontend: src/app (routes), src/features, src/components (ui, motion, layout)
+apps/mobile/  Two Flutter apps (workly_client to hire, workly_worker to work) and their shared workly_core
 infra/        Caddyfile, database init scripts, MinIO init, ops scripts
 docs/         Architecture documents, ADRs, guides, runbooks, OpenAPI export, report
 scripts/      Developer helpers (OpenAPI export, type generation, scaffolders)
@@ -52,28 +53,44 @@ load/         k6 load tests
 
 Where every file goes and why: [docs/architecture/Workly_Folder_Structure_v1.0.md](docs/architecture/Workly_Folder_Structure_v1.0.md).
 
-## What is built so far
+## What the product does
 
-| Area | Status |
+| Area | Features |
 |---|---|
-| Docker Compose stack (db, mongo, minio, migrate, api, worker, web, caddy) | Ready |
-| PostgreSQL schema: all 42 tables from the Database Design, via Alembic `0001_initial` | Ready |
-| MongoDB: 7 collections with validators and indexes, via the migration runner | Ready |
-| Backend core: config, error envelope, middleware (size limit, correlation ID, security headers, logging), JWT helpers, pagination | Ready |
-| Rate limits (all limiters of API §7, PostgreSQL fixed windows) and Idempotency-Key handling (API §3.7) | Ready |
-| **`identity`: OTP sign-in, refresh rotation with reuse detection, sign-out, `/me`, add worker/hire role, signed-in devices** | **Ready, tested against PostgreSQL** |
-| Background job queue (outbox) + worker + scheduler | Ready |
-| Health endpoints `/health/live`, `/health/ready` | Ready |
-| **MVP marketplace (2026-12-03)**: catalog, media upload to Supabase Storage, worker and hirer profiles, jobs, ranked matching with explanations, instant dispatch (top 5, first to accept wins), offers from the ranked list, applications, assignments, reviews (one score, prior 4.0, m = 5), in-app notifications | **Ready** |
-| Database and pictures on **Supabase** (PostgreSQL + PostGIS, private Storage bucket, row-level security on) | Ready, see [the setup guide](docs/guides/mvp-setup-supabase-and-sms.md) |
-| OTP made and checked by FastAPI; delivered to the log (dev) or as SMS through an Android phone gateway (demo) | Ready |
-| Web: worker profile, live offers, job feed, post job, job page with dispatch radar + ranked list, assignments with reviews, inbox | Ready: responsive (phone bottom tabs, tablet rail, desktop sidebar), live offer countdown, dispatch radar with live answers, score legend, loading and empty states |
-| Voice input, verification, safety reports, privacy requests, admin | Not in the MVP (skeletons only) |
+| Account | Sign in with a phone code, worker and hirer roles on one account, signed-in devices, notification choices |
+| Hiring | Post a job (now, scheduled, or a longer project), ranked matches with reasons, instant offers to the best five, applications, worker search |
+| Working | Guided profile, availability, portfolio, work history, live offers with a countdown, job feed |
+| The job itself | Start code or QR, live status, completion confirmed by both sides, cancellation with reasons, reviews both ways |
+| Trust | Block and report people, report tracking, verification requests, review moderation |
+| Privacy | Download my data, delete my account, consent to the terms |
+| Admin | Users, jobs, reports, verification, reviews, roles, match settings, audit log, numbers and system health |
 
-**Start here:** [docs/guides/mvp-setup-supabase-and-sms.md](docs/guides/mvp-setup-supabase-and-sms.md).
-Known MVP shortcuts (each marked `shortcut:` in the code): offers expire when read rather than by a
-scheduler; accepting an offer confirms the hire directly; scheduled jobs ignore date-range unavailability;
-web screens use hand-written API types and English text.
+Not built, on purpose or not yet:
+
+- **Voice profiles.** The API module is an empty skeleton.
+- **Payments.** People pay each other directly; Workly only records that it happened (ADR-014).
+- **Real identity checks.** Verification is a demo; badges in the app say "Demo verified".
+- **Legal review.** The terms and policy pages need a lawyer before real people use them.
+- **More than one API process.** Live updates are kept in memory, so the API runs with one worker.
+- Some trade and area names, and the text of notifications, are in English only.
+
+**Set it up with Supabase and SMS:** [docs/guides/mvp-setup-supabase-and-sms.md](docs/guides/mvp-setup-supabase-and-sms.md).
+
+## Tests
+
+```bash
+make lint && make test-api && make test-web   # needs PostgreSQL and MongoDB: make infra
+make e2e                                      # a hirer and a worker in a real browser
+```
+
+`make e2e` needs the API (with `OTP_MOCK_ECHO=true`), the worker (`python -m app.worker`) and the web app
+running, and the demo people from `make seed`. Set `OTP_RESEND_COOLDOWN_SECONDS=1`, because the tests sign the
+same people in again and again. The first time, run `npx playwright install chromium` in `apps/web`.
+
+## Android apps
+
+See [apps/mobile/workly_client/README.md](apps/mobile/workly_client/README.md). To get APKs from GitHub, open the
+**Actions** tab, choose **android**, then **Run workflow**, and enter the API address.
 
 ## Documentation
 
@@ -83,4 +100,12 @@ Start at [docs/README.md](docs/README.md). Contributing rules: [CONTRIBUTING.md]
 
 Sign in with any valid Indian mobile number (10 digits starting 6–9). The first sign-in creates the account.
 With `OTP_MOCK_ECHO=true` (the default in `.env.example` for local/demo) the code is shown on the verify screen
-under "Demo code" and also written to the API log. Seeded demo accounts come with `seeds/demo.py`.
+under "Demo code" and also written to the API log. `make seed` adds demo people, for example:
+
+| Phone | Who |
+|---|---|
+| 9000000010 | Priya, who hires |
+| 9000000001 | Rakesh, a worker |
+| 9000000099 | The admin |
+
+Turn `OTP_MOCK_ECHO` and `NEXT_PUBLIC_DEMO_MODE` off, and do not load the demo people, on a public server.

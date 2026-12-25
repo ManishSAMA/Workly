@@ -1,0 +1,47 @@
+# Builds the two Android apps on request: Actions tab, "android", Run workflow. The APKs are attached to the run.
+#
+# To sign them with your own key, add these repository secrets: ANDROID_KEYSTORE_BASE64 (the .jks file in
+# base64), ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Without them the APKs are signed
+# with a debug key: fine for a demo, refused by Google Play.
+name: android
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "API address, for example https://example.com/api/v1"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { app: [workly_client, workly_worker] }
+    defaults: { run: { working-directory: "apps/mobile/${{ matrix.app }}" } }
+    env:
+      API_BASE_URL: ${{ inputs.api_base_url }}
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "3.47.9", cache: true }
+      - name: Write the signing key
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/upload.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+      - run: flutter build apk --release --dart-define="API_BASE_URL=$API_BASE_URL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}
+          path: apps/mobile/${{ matrix.app }}/build/app/outputs/flutter-apk/app-release.apk

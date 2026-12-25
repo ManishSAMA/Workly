@@ -851,7 +851,7 @@ This table is how a developer finds the frontend code for any backend module.
 | `demand` | `features/demand-profile` | `/hire/profile` |
 | `jobs` | `features/job-post`, `features/job-feed`, `features/my-jobs` | `/hire/jobs/*`, `/worker/jobs/*` |
 | `matching` | `features/worker-search`, `features/match-explanations` | `/hire/workers/*` |
-| `hiring` | `features/applications`, `features/offers`, `features/candidates`, `features/dispatch`, `features/assignments` | `/worker/applications`, `/hire/jobs/[jobId]/candidates`, `/hire/jobs/[jobId]/dispatch`, `*/assignments/*` |
+| `hiring` | `features/applications`, `features/offers`, `features/candidates`, `features/assignments` | `/worker/applications`, `/hire/jobs/[jobId]/candidates`, `*/assignments/*` |
 | `reviews` | `features/reviews` | `/worker/reviews`, assignment detail |
 | `verification` | `features/verification` | `/settings/verification`, trust badges |
 | `safety` | `features/safety` (block button, report form) | `/reports/*`, `/settings/blocked-users` |

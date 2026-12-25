@@ -65,14 +65,16 @@ class ProfileScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                ListTile(
-                  minTileHeight: WorklyShape.touch,
-                  leading: const Icon(Icons.dns_outlined),
-                  title: const Text('Server address'),
-                  subtitle: Text(app.store.baseUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  onTap: () => showServerUrlDialog(context, app.api),
-                ),
-                const Divider(),
+                if (!SessionStore.isProduction) ...[
+                  ListTile(
+                    minTileHeight: WorklyShape.touch,
+                    leading: const Icon(Icons.dns_outlined),
+                    title: const Text('Server address'),
+                    subtitle: Text(app.store.baseUrl, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    onTap: () => showServerUrlDialog(context, app.api),
+                  ),
+                  const Divider(),
+                ],
                 ListTile(
                   minTileHeight: WorklyShape.touch,
                   leading: Icon(Icons.logout, color: c.danger),

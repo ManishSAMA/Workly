@@ -198,3 +198,20 @@ def test_saving_a_profile_without_a_point_keeps_the_pin(api: TestClient) -> None
     after = api.get(f"{V1}/worker/profile", headers=w.h).json()
     assert after["display_name"] == "Ravi Kumar"
     assert after["locality"] == before["locality"]  # the public point is worked out from the pin
+
+
+def test_a_worker_takes_one_instant_job_at_a_time(api: TestClient) -> None:
+    hirer, w = person(api, "demand", "Asha Hirer"), worker(api, "Ravi Worker")
+    offers = []
+    for _ in range(2):
+        j = job(api, hirer, "INSTANT")
+        mine = [o for o in api.get(f"{V1}/offers", headers=w.h).json()["items"] if o["job_id"] == j["id"]]
+        if not mine:  # the five best got it first; the hirer asks this worker by hand
+            sent = api.post(
+                f"{V1}/positions/{j['positions'][0]['id']}/offers", json={"worker_user_id": w.id}, headers=hirer.h
+            )
+            mine = [{"id": sent.json()["offer_id"]}]
+        offers.append(mine[0]["id"])
+    assert api.post(f"{V1}/offers/{offers[0]}/accept", headers=w.h).status_code == 200
+    second = api.post(f"{V1}/offers/{offers[1]}/accept", headers=w.h)
+    assert (second.status_code, second.json()["error"]["code"]) == (409, "ALREADY_ON_A_JOB")

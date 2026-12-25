@@ -3,12 +3,11 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
-    <!-- cleartext: the two-phone demo talks to the API over plain http on the local Wi-Fi -->
+    <!-- Plain http is allowed only in demo builds; build.gradle.kts decides from API_BASE_URL. -->
     <application
+        android:allowBackup="false"
         android:label="Workly"
-        android:usesCleartextTraffic="true"
+        android:usesCleartextTraffic="${cleartext}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

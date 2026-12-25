@@ -84,6 +84,8 @@ services:
     build: ./apps/api
     image: workly-api:local
     <<: *api-env
+    # Keep one worker: live updates (WebSocket) are held in this process's memory, so a second one
+    # would miss half of them. To grow, move them to PostgreSQL LISTEN/NOTIFY or Redis first.
     command: >
       uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
       --proxy-headers --forwarded-allow-ips=*
@@ -114,7 +116,8 @@ services:
       context: ./apps/web
       args:
         NEXT_PUBLIC_API_BASE: /api/v1
-        NEXT_PUBLIC_DEMO_MODE: "true"
+        NEXT_PUBLIC_DEMO_MODE: ${NEXT_PUBLIC_DEMO_MODE:-true}
+        SITE_URL: https://${SITE_ADDRESS:-workly.localhost}
     environment:
       NEXT_PUBLIC_API_BASE: /api/v1
       NEXT_PUBLIC_TILE_URL: https://tile.openstreetmap.org/{z}/{x}/{y}.png

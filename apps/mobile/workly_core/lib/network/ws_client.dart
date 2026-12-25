@@ -57,10 +57,7 @@ class WsClient {
 
   Uri _uri() {
     final base = Uri.parse(api.store.baseUrl);
-    return base.replace(
-      scheme: base.scheme == 'https' ? 'wss' : 'ws',
-      path: '${base.path}/ws',
-    );
+    return base.replace(scheme: base.scheme == 'https' ? 'wss' : 'ws', path: '${base.path}/ws');
   }
 
   Future<void> _open() async {

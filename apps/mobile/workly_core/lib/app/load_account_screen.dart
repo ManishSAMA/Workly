@@ -45,11 +45,11 @@ class _LoadAccountScreenState extends State<LoadAccountScreen> {
                     ),
                     const SizedBox(height: 16),
                     PrimaryButton('Try again', onPressed: _load, expand: false),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => showServerUrlDialog(context, AppScope.of(context).api),
-                      child: const Text('Server address'),
-                    ),
+                    if (!SessionStore.isProduction)
+                      TextButton(
+                        onPressed: () => showServerUrlDialog(context, AppScope.of(context).api),
+                        child: const Text('Server address'),
+                      ),
                   ],
                 ),
               ),

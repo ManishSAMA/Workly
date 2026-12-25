@@ -1,17 +1,26 @@
-# workly_client
+# Workly (`workly_client`)
 
-A new Flutter project.
+The Android app for people who hire. Shared code lives in `../workly_core`.
 
-## Getting Started
+```bash
+flutter run                                                        # emulator, API on this PC
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1   # phone on the same Wi-Fi
+flutter build apk --release --dart-define=API_BASE_URL=https://example.com/api/v1
+```
 
-This project is a starting point for a Flutter application.
+An `https://` address makes a **production build**: plain http is blocked and the hidden
+"Server address" setting is gone. Any other address makes a demo build.
 
-A few resources to get you started if this is your first Flutter project:
+## Signing
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Put your key in `android/key.properties` (already in `.gitignore`; never commit it):
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```properties
+storeFile=/full/path/to/upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Without that file a release build is signed with the debug key. That is fine for a demo, but Google Play
+refuses it. Keep a backup of the key: without it you cannot update an app that people have installed.

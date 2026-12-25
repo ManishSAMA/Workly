@@ -15,6 +15,10 @@ class SessionStore {
     defaultValue: 'http://10.0.2.2:8000/api/v1', // the Android emulator's view of the PC
   );
 
+  /// True for a build that talks to a real server (`--dart-define=API_BASE_URL=https://...`).
+  /// Such a build always uses that server: the hidden server setting is for demos on local Wi-Fi.
+  static final isProduction = defaultBaseUrl.startsWith('https://');
+
   String? accessToken;
   String? refreshToken;
 
@@ -30,7 +34,7 @@ class SessionStore {
     signedIn.value = refreshToken != null;
   }
 
-  String get baseUrl => _prefs.getString('server_url') ?? defaultBaseUrl;
+  String get baseUrl => isProduction ? defaultBaseUrl : _prefs.getString('server_url') ?? defaultBaseUrl;
 
   Future<void> setBaseUrl(String? url) async {
     final clean = url?.trim().replaceAll(RegExp(r'/+$'), '');

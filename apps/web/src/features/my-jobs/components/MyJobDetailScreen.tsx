@@ -285,7 +285,7 @@ export function MyJobDetailScreen() {
                         </span>
                         {c.verified?.map((k: string) => (
                           <span key={k} className="spec border-success text-success">
-                            <Icon name="shield" className="h-3 w-3" /> {tv(k)} · {tc("verifiedDemo")}
+                            <Icon name="shield" className="h-3 w-3" /> {tv(k)} · {k === "PHONE" ? L.status("VERIFIED") : tc("verifiedDemo")}
                           </span>
                         ))}
                       </p>

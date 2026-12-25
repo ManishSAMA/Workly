@@ -414,6 +414,19 @@ async def list_my_offers(sm: SM, worker_id: uuid.UUID) -> list[dict]:
         )
 
 
+async def _require_free(s: AsyncSession, worker_id: uuid.UUID) -> None:
+    """409 ALREADY_ON_A_JOB while the worker has an instant job: "right now" jobs are done one at a
+    time. Locks the worker's row, so two taps at the same moment cannot both pass."""
+    await fetch_one(s, "SELECT 1 FROM worker_profiles WHERE user_id = :w FOR UPDATE", w=worker_id)
+    if await fetch_one(
+        s,
+        "SELECT 1 FROM assignments a JOIN jobs j ON j.id = a.job_id WHERE a.worker_user_id = :w "
+        "AND a.status IN ('CONFIRMED','IN_PROGRESS') AND j.demand_type = 'INSTANT' LIMIT 1",
+        w=worker_id,
+    ):
+        raise Conflict("ALREADY_ON_A_JOB")
+
+
 async def respond_to_offer(sm: SM, worker_id: uuid.UUID, offer_id: uuid.UUID, accept: bool) -> dict:
     """Accept (first acceptance wins the position) or decline an offer (API §18.10–18.11)."""
     async with sm() as s, s.begin():
@@ -434,6 +447,8 @@ async def respond_to_offer(sm: SM, worker_id: uuid.UUID, offer_id: uuid.UUID, ac
             await execute(s, "UPDATE offers SET status = 'DECLINED', responded_at = now() WHERE id = :id", id=offer_id)
             await _expire_stale_offers(s, offer["job_id"])  # last decline may trigger the fallback
             return {"offer_id": offer_id, "status": "DECLINED"}
+        if await fetch_one(s, "SELECT 1 FROM jobs WHERE id = :j AND demand_type = 'INSTANT'", j=offer["job_id"]):
+            await _require_free(s, worker_id)
         # A worker who loses the race usually finds the offer already CANCELLED/FILLED above: the
         # winner's _hire() cancels it while holding the row lock this SELECT ... FOR UPDATE waits on.
         hired = await _hire(
@@ -869,13 +884,7 @@ async def accept_job(sm: SM, worker_id: uuid.UUID, job_id: uuid.UUID) -> dict:
             raise Conflict("PROFILE_NOT_PUBLISHED")
         if await safety_public.is_blocked_between(s, worker_id, job["owner_id"]):
             raise NotFound("NOT_FOUND")  # the feed never showed it to them
-        if await fetch_one(
-            s,
-            "SELECT 1 FROM assignments a JOIN jobs j ON j.id = a.job_id WHERE a.worker_user_id = :w "
-            "AND a.status IN ('CONFIRMED','IN_PROGRESS') AND j.demand_type = 'INSTANT' LIMIT 1",
-            w=worker_id,
-        ):
-            raise Conflict("ALREADY_ON_A_JOB")  # "right now" jobs are done one at a time
+        await _require_free(s, worker_id)
         positions = await fetch_all(
             s,
             "SELECT p.id FROM job_positions p JOIN worker_trades wt ON wt.trade_code = p.trade_code "
