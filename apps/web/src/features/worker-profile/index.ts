@@ -2,3 +2,4 @@
 export { WorkerDashboardScreen } from "./components/WorkerDashboardScreen";
 export { WorkerProfileScreen } from "./components/WorkerProfileScreen";
 export { WorkerProfilePreviewScreen } from "./components/WorkerProfilePreviewScreen";
+export { AboutFields, AreaFields, TradeFields, useProfileForm } from "./components/ProfileFields";

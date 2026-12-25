@@ -61,14 +61,11 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       keyframes: {
-        // Instant-dispatch radar rings (SAD §12.10): CSS, not JS, so it is cheap on low-end phones.
-        radar: { "0%": { transform: "scale(0.4)", opacity: "0.7" }, "100%": { transform: "scale(2.4)", opacity: "0" } },
         shimmer: { "0%": { backgroundPosition: "-200% 0" }, "100%": { backgroundPosition: "200% 0" } },
       },
       // Spring-like overshoot for shape morphs and presses (M3 Expressive "spatial" motion).
       transitionTimingFunction: { spring: "cubic-bezier(0.34, 1.45, 0.64, 1)", standard: "cubic-bezier(0.2, 0, 0, 1)" },
       animation: {
-        radar: "radar 2s cubic-bezier(0.2, 0, 0, 1) infinite",
         shimmer: "shimmer 1.4s linear infinite",
       },
     },

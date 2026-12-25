@@ -5,6 +5,7 @@
  * 2. Commands (POST/PUT/PATCH/DELETE) get an Idempotency-Key unless the caller passes one.
  * 3. If the access token expires within 60 s it refreshes first (API §4.3 step 3).
  *    On 401 AUTH_EXPIRED it refreshes once and retries once; a second 401 signs out.
+ *    A FormData body (a picture) goes out as multipart; everything else as JSON.
  * 4. Non-2xx responses become ApiError (parsed error envelope).
  */
 import { env } from "@/lib/env";
@@ -25,20 +26,21 @@ export async function apiFetch<T>(path: string, opts: RequestOptions = {}, retri
   const method = opts.method ?? "GET";
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "Accept-Language": opts.locale ?? "en",
+    "Accept-Language": opts.locale ?? (typeof document === "undefined" ? "en" : document.documentElement.lang || "en"),
     "X-Correlation-ID": crypto.randomUUID(),
   };
   let current = sessionStore.get();
   if (current && current.expiresAt - Date.now() < 60_000) current = await refreshSession();
   const token = current?.accessToken;
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  const multipart = opts.body instanceof FormData; // the browser writes its own Content-Type then
+  if (opts.body !== undefined && !multipart) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["Idempotency-Key"] = opts.idempotencyKey ?? newIdempotencyKey();
 
   const res = await fetch(`${env.NEXT_PUBLIC_API_BASE}${path}`, {
     method,
     headers,
-    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    body: multipart ? (opts.body as FormData) : opts.body === undefined ? undefined : JSON.stringify(opts.body),
     credentials: "include",
     signal: opts.signal,
   });

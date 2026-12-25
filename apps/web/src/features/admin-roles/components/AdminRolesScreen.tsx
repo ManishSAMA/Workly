@@ -10,6 +10,7 @@ import { useState } from "react";
 import { ReasonAction } from "@/components/domain/ReasonAction";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { StaggerList } from "@/components/motion/StaggerList";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -50,7 +51,7 @@ export function AdminRolesScreen() {
         {userId.trim().length >= 32 ? <ReasonAction label={t("grant")} pending={grant.isPending} onConfirm={(reason) => grant.mutate(reason)} /> : null}
       </Card>
       {note ? <p role="status" className="text-sm font-medium">{note}</p> : null}
-      {list.isError ? <p role="alert" className="text-danger">{L.error(list.error)}</p> : null}
+      {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.isSuccess && items.length === 0 ? <EmptyState icon="user" title={t("empty")} /> : null}
       <StaggerList
         items={items}

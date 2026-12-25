@@ -15,9 +15,10 @@ import { duration, ease } from "@/components/motion/tokens";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/errors";
 import { useSession } from "@/lib/auth/SessionProvider";
+import { env } from "@/lib/env";
 import { requestOtp } from "../api";
 import { saveChallenge } from "../challenge-storage";
 import { homeFor, safeNext } from "../redirect";
@@ -97,7 +98,13 @@ export function SignInScreen() {
               </m.p>
             ) : null}
           </AnimatePresence>
-          <p className="mt-4 text-xs text-muted">{t("demoNote")}</p>
+          <p className="mt-4 text-sm text-muted">
+            {t.rich("agree", {
+              terms: (c) => <Link href="/policies/terms" className="underline underline-offset-4">{c}</Link>,
+              privacy: (c) => <Link href="/policies/privacy" className="underline underline-offset-4">{c}</Link>,
+            })}
+          </p>
+          {env.NEXT_PUBLIC_DEMO_MODE ? <p className="mt-2 text-sm text-muted">{t("demoNote")}</p> : null}
         </Card>
       </FadeIn>
     </div>

@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { THEME_SCRIPT } from "@/components/layout/ThemeSwitcher";
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/site";
 import { AppProviders } from "@/providers/AppProviders";
 
 // Self-hosted at build time by next/font: no request to Google from the user's phone.
@@ -17,10 +18,18 @@ const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-mono", display: "swap" });
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--font-deva", display: "swap" });
 
-export const metadata: Metadata = {
-  title: { default: "Workly", template: "%s · Workly" },
-  description: "Hire skilled workers nearby, or find work near you.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "landing" });
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: "Workly", template: "%s · Workly" },
+    description: t("subtitle"),
+    icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+    openGraph: { type: "website", siteName: "Workly", description: t("subtitle"), images: ["/icons/icon-512.png"] },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

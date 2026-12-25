@@ -5,30 +5,32 @@
 import type { IconName } from "@/components/ui/Icon";
 import type { Role } from "@/types";
 
-export type NavItem = { href: string; labelKey: string; icon: IconName };
+/** `also`: other paths that belong to the item, so it stays highlighted there. */
+export type NavItem = { href: string; labelKey: string; icon: IconName; also?: string[] };
 
 export const NAV_ITEMS: Record<Role, NavItem[]> = {
   worker: [
     { href: "/worker/dashboard", labelKey: "home", icon: "home" },
-    { href: "/worker/jobs", labelKey: "findJobs", icon: "search" },
+    { href: "/worker/jobs", labelKey: "findJobs", icon: "search", also: ["/worker/applications"] },
     { href: "/worker/assignments", labelKey: "myWork", icon: "briefcase" },
     { href: "/notifications", labelKey: "inbox", icon: "bell" },
-    { href: "/worker/profile", labelKey: "profile", icon: "user" },
+    { href: "/worker/profile", labelKey: "profile", icon: "user", also: ["/worker/portfolio", "/worker/availability", "/worker/work-history", "/worker/reviews", "/worker/onboarding"] },
   ],
   hire: [
-    { href: "/hire/dashboard", labelKey: "home", icon: "home" },
+    { href: "/hire/dashboard", labelKey: "myJobs", icon: "briefcase", also: ["/hire/jobs"] },
+    { href: "/hire/workers", labelKey: "findWorkers", icon: "search" },
     { href: "/hire/jobs/new", labelKey: "postJob", icon: "plus" },
-    { href: "/hire/jobs", labelKey: "myJobs", icon: "briefcase" },
-    { href: "/hire/assignments", labelKey: "hired", icon: "check" },
+    { href: "/hire/assignments", labelKey: "hired", icon: "check", also: ["/hire/reviews"] },
     { href: "/notifications", labelKey: "inbox", icon: "bell" },
   ],
 };
 
-/** The item to highlight: the longest href that prefixes the path (/hire/jobs/new beats /hire/jobs). */
+/** The item to highlight: the longest path that prefixes the path (/hire/jobs/new beats /hire/jobs). */
 export function activeHref(items: NavItem[], pathname: string): string | undefined {
   return items
-    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+    .flatMap((i) => [i.href, ...(i.also ?? [])].map((path) => ({ path, href: i.href })))
+    .filter((x) => pathname === x.path || pathname.startsWith(`${x.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.href;
 }
 
 /** Shared screens (/notifications, /settings) keep the side the user came from. */

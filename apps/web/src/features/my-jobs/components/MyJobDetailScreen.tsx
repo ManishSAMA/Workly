@@ -7,14 +7,13 @@
  *  - Ranked list: every eligible worker, reasons first as a plain checklist; the six score
  *    parts wait behind "Score details". "Offer job" sends that worker the position.
  *  - Applications (project / employment jobs): best match first, "Hire" selects one.
- *  - Cancel asks once inline before it calls the API (it cannot be undone).
+ *  - A draft can be published or deleted; a finished job can be posted again.
+ *  - Cancel asks once in a dialog before it calls the API (it cannot be undone).
  * Endpoints: GET /jobs/{id}, GET /jobs/{id}/dispatch, GET /positions/{id}/candidates,
- *            POST /positions/{id}/offers, GET /jobs/{id}/applications, POST /applications/{id}/select,
- *            POST /jobs/{id}/cancel
+ *            POST /positions/{id}/offers, POST /jobs/{id}/publish|cancel|repost
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
-import { useState } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { AreaMap, type MapMarker } from "@/components/map";
@@ -25,6 +24,10 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { useToast } from "@/components/ui/Toast";
+import { ApplicationsPanel } from "@/features/candidates";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDistanceKm } from "@/lib/format/distance";
 import { api, type Row } from "@/lib/api/marketplace";
@@ -32,7 +35,7 @@ import { useTranslations } from "next-intl";
 import { useLabels } from "@/lib/i18n/useLabels";
 import { useNow } from "@/hooks/useNow";
 import { HOT_MS, mmss } from "@/lib/format/countdown";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 /** The six weighted score components (SAD §15.8), in weight order. */
 const PARTS = ["skill", "distance", "availability", "experience", "reputation", "wage"] as const;
@@ -64,7 +67,6 @@ function ScoreDetail({ points }: { points: Record<string, number> }) {
   );
 }
 
-/** Where a dispatched worker's tag sits on the map: around the job, farther for longer distances. */
 export function MyJobDetailScreen() {
   const { jobId } = useParams<{ jobId: string }>();
   const qc = useQueryClient();
@@ -73,8 +75,8 @@ export function MyJobDetailScreen() {
   const tv = useTranslations("verification");
   const L = useLabels();
   const now = useNow(1000);
-  const [note, setNote] = useState("");
-  const [confirmCancel, setConfirmCancel] = useState(false);
+  const toast = useToast();
+  const router = useRouter();
   const job = useQuery({ queryKey: ["job", jobId], queryFn: () => api.job(jobId) });
   const instant = job.data?.demand_type === "INSTANT";
   const dispatch = useQuery({
@@ -90,30 +92,37 @@ export function MyJobDetailScreen() {
     queryFn: () => api.candidates(position!.id),
     enabled: Boolean(position && open),
   });
-  const applications = useQuery({
-    queryKey: ["applications", jobId],
-    queryFn: () => api.applications(jobId),
-    enabled: Boolean(job.data && !instant),
-  });
-  const refresh = () => ["job", "dispatch", "candidates", "applications"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  const refresh = () => ["job", "my-jobs", "dispatch", "candidates", "applications"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  const onError = (e: unknown) => toast(L.error(e), "error");
   const offer = useMutation({
     mutationFn: (workerId: string) => api.sendOffer(position!.id, workerId),
-    onSuccess: () => { setNote(t("offerSent")); refresh(); },
-    onError: (e) => setNote(L.error(e)),
+    onSuccess: () => { toast(t("offerSent")); refresh(); },
+    onError,
   });
-  const select = useMutation({
-    mutationFn: api.selectApplication,
-    onSuccess: () => { setNote(t("hiredNote")); refresh(); },
-    onError: (e) => setNote(L.error(e)),
+  const publish = useMutation({
+    mutationFn: () => api.publishJob(jobId),
+    onSuccess: () => { toast(t("published")); refresh(); },
+    onError,
+  });
+  const repost = useMutation({
+    mutationFn: () => api.repostJob(jobId),
+    onSuccess: (copy) => { refresh(); router.push(`/hire/jobs/${copy.id}`); },
+    onError,
   });
   const cancel = useMutation({
     mutationFn: () => api.cancelJob(jobId),
-    onSuccess: () => { setConfirmCancel(false); setNote(t("cancelled")); refresh(); },
-    onError: (e) => setNote(L.error(e)),
+    onSuccess: (r) => {
+      // A draft is deleted, so there is no page left to show.
+      if (r.status === "DELETED") router.replace("/hire/dashboard");
+      toast(r.status === "DELETED" ? t("draftDeleted") : t("cancelled"));
+      if (r.status === "DELETED") void qc.invalidateQueries({ queryKey: ["my-jobs"] });
+      else refresh();
+    },
+    onError,
   });
 
   const j = job.data;
-  if (job.isError) return <p role="alert" className="text-danger">{L.error(job.error)}</p>;
+  if (job.isError && !j) return <ErrorState error={job.error} onRetry={() => void job.refetch()} />;
   if (!j) {
     return (
       <div className="space-y-4" aria-busy="true">
@@ -123,6 +132,7 @@ export function MyJobDetailScreen() {
     );
   }
   const d = dispatch.data;
+  const draft = j.status === "DRAFT";
   const offers: Row[] = d?.offers ?? [];
   const offered = new Map<string, string>(offers.map((o) => [o.worker_user_id, o.status]));
   const waiting = offers.filter((o) => o.status === "SENT").length;
@@ -157,18 +167,30 @@ export function MyJobDetailScreen() {
         action={
           <div className="flex flex-wrap items-center gap-2">
             {open ? null : <Badge tone={j.status === "FILLED" ? "success" : j.status === "CANCELLED" ? "danger" : "brand"}>{L.status(j.status)}</Badge>}
-            {open && !confirmCancel ? <Button variant="secondary" onClick={() => setConfirmCancel(true)}>{t("cancelJob")}</Button> : null}
-            {open && confirmCancel ? (
-              <span className="flex items-center gap-2 text-sm">
-                {t("cancelAsk")}
-                <Button variant="danger" onClick={() => cancel.mutate()} disabled={cancel.isPending}>{tc("yesCancel")}</Button>
-                <Button variant="ghost" onClick={() => setConfirmCancel(false)}>{tc("no")}</Button>
-              </span>
+            {j.status === "DRAFT" ? <Button onClick={() => publish.mutate()} disabled={publish.isPending}>{t("publish")}</Button> : null}
+            {open || j.status === "DRAFT" ? (
+              <ConfirmButton variant="secondary" title={draft ? t("deleteAsk") : t("cancelAsk")} body={draft ? undefined : t("cancelBody")} confirmLabel={draft ? t("deleteDraft") : t("cancelJob")} onConfirm={() => cancel.mutateAsync()}>
+                {draft ? t("deleteDraft") : t("cancelJob")}
+              </ConfirmButton>
             ) : null}
+            {["COMPLETED", "CANCELLED", "EXPIRED"].includes(j.status) ? <Button variant="secondary" onClick={() => repost.mutate()} disabled={repost.isPending}>{t("repost")}</Button> : null}
           </div>
         }
       />
-      {note ? <p role="status" className="text-sm font-medium">{note}</p> : null}
+      {draft ? <Card className="border-warning"><p>{t("draftNote")}</p></Card> : null}
+      {j.description || j.photos?.length ? (
+        <Card className="space-y-3">
+          {j.description ? <p className="max-w-prose whitespace-pre-line text-pretty">{j.description}</p> : null}
+          {j.photos?.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {j.photos.map((p: Row) => (
+                // eslint-disable-next-line @next/next/no-img-element -- signed URL that expires
+                <li key={p.media_id}><img src={p.url} alt={t("photo")} className="h-28 w-28 rounded-control border border-border object-cover" /></li>
+              ))}
+            </ul>
+          ) : null}
+        </Card>
+      ) : null}
 
       {instant && d?.dispatch_status === "ACTIVE" ? (
         <div className="grid overflow-hidden rounded-card border border-fg bg-surface shadow-hard md:grid-cols-[1fr_20rem]">
@@ -314,34 +336,10 @@ export function MyJobDetailScreen() {
         </section>
       ) : null}
 
-      {!instant && applications.data?.items.length ? (
+      {!instant && !draft ? (
         <section className="space-y-3" aria-labelledby="apps-heading">
-          <h2 id="apps-heading" className="text-lg font-semibold">{t("applications")}</h2>
-          <StaggerList
-            items={applications.data.items}
-            getKey={(a) => a.id}
-            className="space-y-2"
-            renderItem={(a) => (
-              <Card className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-semibold">
-                    {a.display_name}
-                    {a.match_score != null ? <span className="ml-2 text-sm font-normal text-muted tabular-nums">{t("matchScore", { score: Number(a.match_score).toFixed(1) })}</span> : null}
-                  </p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-muted">
-                    <Icon name="star" className="h-3.5 w-3.5 fill-current text-accent" label={tc("rating")} />
-                    {Number(a.rating).toFixed(1)}
-                    {a.message ? <span className="text-fg">· “{a.message}”</span> : null}
-                  </p>
-                </div>
-                {a.status === "SUBMITTED" && open ? (
-                  <Button onClick={() => select.mutate(a.id)} disabled={select.isPending}>{t("hire")}</Button>
-                ) : (
-                  <Badge tone={a.status === "SELECTED" ? "success" : "neutral"}>{L.status(a.status)}</Badge>
-                )}
-              </Card>
-            )}
-          />
+          <h2 id="apps-heading" className="display text-2xl">{t("applications")}</h2>
+          <ApplicationsPanel jobId={jobId} canHire={open} />
         </section>
       ) : null}
     </section>

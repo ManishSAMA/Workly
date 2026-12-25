@@ -50,15 +50,22 @@ export function SettingsScreen() {
       <ScreenHeader title={t("title")} description={t("description")} />
       <Group label={t("groupAccount")}>
         <LinkRow a={{ href: "/settings/account", icon: "user", title: t("account"), hint: t("accountHint") }} />
+        {user?.capabilities.includes("WORKER") ? (
+          <LinkRow a={{ href: "/worker/profile", icon: "briefcase", title: t("worker"), hint: t("workerHint") }} />
+        ) : null}
         {user?.capabilities.includes("DEMAND") ? (
           <LinkRow a={{ href: "/hire/profile", icon: "briefcase", title: t("hirer"), hint: t("hirerHint") }} />
         ) : null}
       </Group>
       <Group label={t("groupTrust")}>
         <LinkRow a={{ href: "/settings/verification", icon: "shield", title: t("verification"), hint: t("verificationHint") }} />
+        <LinkRow a={{ href: "/settings/privacy", icon: "lock", title: t("privacy"), hint: t("privacyHint") }} />
+        <LinkRow a={{ href: "/settings/blocked-users", icon: "ban", title: t("blocked"), hint: t("blockedHint") }} />
+        <LinkRow a={{ href: "/reports", icon: "flag", title: t("reports"), hint: t("reportsHint") }} />
         <LinkRow a={{ href: "/settings/sessions", icon: "phone", title: t("sessions"), hint: t("sessionsHint") }} />
       </Group>
       <Group label={t("groupPrefs")}>
+        <LinkRow a={{ href: "/settings/notifications", icon: "bell", title: t("notifications"), hint: t("notificationsHint") }} />
         <li className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <Icon name="globe" className="h-5 w-5 shrink-0" />
           <span className="flex-1 font-bold">{t("language")}</span>
@@ -72,7 +79,7 @@ export function SettingsScreen() {
       </Group>
       {user?.is_admin ? (
         <Group label={t("groupAdmin")}>
-          <LinkRow a={{ href: "/admin", icon: "lock", title: t("admin"), hint: t("adminHint") }} />
+          <LinkRow a={{ href: "/admin", icon: "settings", title: t("admin"), hint: t("adminHint") }} />
         </Group>
       ) : null}
     </section>

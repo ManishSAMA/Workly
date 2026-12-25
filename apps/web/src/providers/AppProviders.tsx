@@ -4,6 +4,7 @@
  * Order: data (Query) outside, then the session bootstrap, presentation (Motion) inside.
  */
 import type { ReactNode } from "react";
+import { ToastProvider } from "@/components/ui/Toast";
 import { SessionProvider } from "@/lib/auth/SessionProvider";
 import { MotionProvider } from "./MotionProvider";
 import { QueryProvider } from "./QueryProvider";
@@ -17,7 +18,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <MotionProvider>
           <SmoothScroll />
           <NavProgress />
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </MotionProvider>
       </SessionProvider>
     </QueryProvider>

@@ -9,42 +9,37 @@ import { useTranslations } from "next-intl";
 import { Pulse } from "@/components/motion/Pulse";
 import { StaggerList } from "@/components/motion/StaggerList";
 import { JobCard } from "@/components/domain/JobCard";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Button } from "@/components/ui/Button";
+import { CreateProfile, useWorkerProfile } from "@/components/domain/WithWorkerProfile";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { useToast } from "@/components/ui/Toast";
 import { OffersPanel } from "@/features/offers";
-import { ApiError } from "@/lib/api/errors";
 import { api } from "@/lib/api/marketplace";
 import { Link } from "@/i18n/navigation";
 import { useLabels } from "@/lib/i18n/useLabels";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { buttonStyles } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
 
 export function WorkerDashboardScreen() {
   const t = useTranslations("workerDashboard");
   const L = useLabels();
-  const profile = useQuery({
-    queryKey: ["worker-profile"],
-    queryFn: () => api.workerProfile().catch((e) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e))),
-  });
+  const profile = useWorkerProfile();
+  const toast = useToast();
   const qc = useQueryClient();
   const offers = useQuery({ queryKey: ["offers"], queryFn: api.offers, refetchInterval: 5000 });
   const duty = useMutation({
     mutationFn: (v: boolean) => api.setAvailability(v),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["worker-profile"] }),
+    onError: (e) => toast(L.error(e), "error"),
   });
   const feed = useQuery({ queryKey: ["job-feed"], queryFn: api.jobFeed, enabled: Boolean(profile.data) });
   const p = profile.data;
 
-  if (profile.isSuccess && !p) {
-    return (
-      <EmptyState
-        title={t("createTitle")}
-        body={t("createBody")}
-        action={<Link href="/worker/profile"><Button>{t("createCta")}</Button></Link>}
-      />
-    );
-  }
+  if (profile.isError && !p) return <ErrorState error={profile.error} onRetry={() => void profile.refetch()} />;
+  if (profile.isSuccess && !p) return <CreateProfile />;
   if (profile.isPending) {
     return (
       <div className="space-y-4" aria-busy="true">
@@ -105,16 +100,24 @@ export function WorkerDashboardScreen() {
         </div>
       </div>
 
+      <ActiveWork />
+      {p && p.publication_state !== "PUBLISHED" ? (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-warning">
+          <p className="font-semibold">{t("notPublished")}</p>
+          <Link href="/worker/profile" className={buttonStyles("primary")}>{t("toPublish")}</Link>
+        </Card>
+      ) : null}
       <OffersPanel />
 
       <section>
         <h2 className="display mb-3 text-2xl">{t("recentJobs")}</h2>
+        {feed.isSuccess && feed.data.items.length === 0 ? <p className="text-muted">{t("noJobs")}</p> : null}
         <StaggerList
           items={(feed.data?.items ?? []).slice(0, 4)}
           getKey={(j) => j.position_id}
           className="grid gap-3 md:grid-cols-2"
           renderItem={(j) => (
-            <Link href="/worker/jobs">
+            <Link href={`/worker/jobs/${j.job_id}`} className="block h-full">
               <JobCard
                 job={{
                   id: j.position_id,
@@ -132,4 +135,19 @@ export function WorkerDashboardScreen() {
       </section>
     </div>
   );
+}
+
+/** Work the person is hired for right now, one tap from its next step. */
+function ActiveWork() {
+  const L = useLabels();
+  const q = useQuery({ queryKey: ["assignments"], queryFn: api.assignments, refetchInterval: 30_000 });
+  const live = (q.data?.items ?? []).filter((a) => a.my_role === "WORKER" && ["CONFIRMED", "IN_PROGRESS"].includes(a.status));
+  return live.map((a) => (
+    <Link key={a.id} href={`/worker/assignments/${a.id}`} className="block">
+      <Card className="lift flex items-center justify-between gap-3 border-fg">
+        <span className="min-w-0"><b className="block truncate">{a.title}</b><span className="text-sm text-muted">{a.hirer_name} · {a.locality_name}</span></span>
+        <Badge tone="success">{L.status(a.status)}</Badge>
+      </Card>
+    </Link>
+  ));
 }

@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { spring } from "@/components/motion/tokens";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { UnreadDot } from "./UnreadDot";
 import { activeHref, NAV_ITEMS, roleFromPath } from "./nav-items";
 
 export function BottomNav() {
@@ -37,6 +38,7 @@ export function BottomNav() {
                     <m.span layoutId="bottom-nav-active" transition={spring.bouncy} className="absolute inset-0 rounded-control bg-brand" />
                   ) : null}
                   <Icon name={item.icon} className={cn("relative h-6 w-6", active && "text-brand-fg")} />
+                  {item.labelKey === "inbox" ? <UnreadDot /> : null}
                 </span>
                 <span className="max-w-full truncate">{t(item.labelKey)}</span>
               </Link>

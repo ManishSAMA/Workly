@@ -6,6 +6,7 @@
  */
 import type { ReactNode } from "react";
 import { BottomNav } from "./BottomNav";
+import { OfflineBanner } from "./OfflineBanner";
 import { SideNav } from "./SideNav";
 import { TopBar } from "./TopBar";
 
@@ -13,6 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       <TopBar />
+      <OfflineBanner />
       <div className="flex">
         <SideNav />
         <main id="main" className="pb-safe-nav min-w-0 flex-1 px-4 py-6 md:px-8 md:pb-10">

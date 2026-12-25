@@ -787,7 +787,6 @@ src/components/
 │   ├── AnimatedNumber.tsx
 │   ├── Pulse.tsx
 │   ├── CheckmarkDraw.tsx
-│   ├── RadarRings.tsx         Instant-dispatch pulse rings (CSS keyframes)
 │   └── useReducedMotionSafe.ts
 ├── domain/          Workly-specific display components reused across features:
 │                    WorkerCard, JobCard, PositionCard, AssignmentCard, TrustBadge, MatchReasons,

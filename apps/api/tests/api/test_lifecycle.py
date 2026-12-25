@@ -182,3 +182,19 @@ def test_offer_detail_is_private_and_hides_the_address(api: TestClient) -> None:
     assert (offer["status"], offer["description"], offer["hirer_name"]) == ("SENT", "It drips all night", "Asha")
     assert "address_line" not in offer
     assert api.get(f"{V1}/offers/{sent['offer_id']}", headers=other.h).status_code == 404
+
+
+def test_saving_a_profile_without_a_point_keeps_the_pin(api: TestClient) -> None:
+    w = worker(api, "Ravi Worker")
+    before = api.get(f"{V1}/worker/profile", headers=w.h).json()
+    body = {
+        "display_name": "Ravi Kumar",
+        "locality_id": before["locality_id"],
+        "service_radius_km": 12,
+        "skills": ["pipe_repair"],
+        "trades": [{"trade_code": "plumber", "is_primary": True, "experience_years": 15}],
+    }
+    assert api.put(f"{V1}/worker/profile", json=body, headers=w.h).status_code == 200
+    after = api.get(f"{V1}/worker/profile", headers=w.h).json()
+    assert after["display_name"] == "Ravi Kumar"
+    assert after["locality"] == before["locality"]  # the public point is worked out from the pin

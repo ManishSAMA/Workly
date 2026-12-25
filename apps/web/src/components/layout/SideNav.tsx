@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { spring } from "@/components/motion/tokens";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { UnreadDot } from "./UnreadDot";
 import { activeHref, NAV_ITEMS, roleFromPath } from "./nav-items";
 
 export function SideNav() {
@@ -40,6 +41,7 @@ export function SideNav() {
                     className="absolute inset-0 rounded-control bg-brand" />
                 ) : null}
                 <Icon name={item.icon} className="relative h-6 w-6" />
+                {item.labelKey === "inbox" ? <UnreadDot /> : null}
                 {/* Outer span keeps the label above the active background; the inner one hides it on the rail. */}
                 <span className="relative">
                   <span className="sr-only lg:not-sr-only">{t(item.labelKey)}</span>

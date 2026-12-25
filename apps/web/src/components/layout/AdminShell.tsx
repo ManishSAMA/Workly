@@ -1,8 +1,8 @@
 "use client";
 /**
  * Admin console shell: separate from the marketplace shell (SAD §12.4).
- * Sidebar on large screens; a horizontal scrolling menu on small ones. Only the areas with a
- * working backend are listed (reviews, reports, analytics, system and match configs are later).
+ * Sidebar on large screens; a horizontal scrolling menu on small ones. Every area
+ * is listed; the API answers 403 where the caller's role does not reach.
  */
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -12,8 +12,9 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const ADMIN_LINKS = [
-  ["/admin", "overview"], ["/admin/users", "users"], ["/admin/verification", "verification"],
-  ["/admin/jobs", "jobs"], ["/admin/audit", "audit"], ["/admin/roles", "roles"],
+  ["/admin", "overview"], ["/admin/analytics", "analytics"], ["/admin/reports", "reports"], ["/admin/verification", "verification"],
+  ["/admin/users", "users"], ["/admin/jobs", "jobs"], ["/admin/reviews", "reviews"], ["/admin/audit", "audit"],
+  ["/admin/roles", "roles"], ["/admin/match-configs", "match"], ["/admin/system", "system"],
 ] as const;
 
 export function AdminShell({ children }: { children: ReactNode }) {

@@ -5,11 +5,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { StaggerList } from "@/components/motion/StaggerList";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
 import { adminApi } from "@/lib/api/marketplace";
+import { Link } from "@/i18n/navigation";
 import { useLabels } from "@/lib/i18n/useLabels";
 
 const STATUSES = ["OPEN", "PARTIALLY_FILLED", "FILLED", "COMPLETED", "CANCELLED"];
@@ -33,14 +35,14 @@ export function AdminJobsScreen() {
           </div>
         }
       />
-      {list.isError ? <p role="alert" className="text-danger">{L.error(list.error)}</p> : null}
+      {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.isSuccess && items.length === 0 ? <EmptyState icon="briefcase" title={t("empty")} /> : null}
       <StaggerList
         items={items}
         getKey={(j) => j.id}
         className="grid gap-2 md:grid-cols-2"
         renderItem={(j) => (
-          <Card className="flex h-full flex-col gap-1 py-4">
+          <Link href={`/admin/jobs/${j.id}`} className="block h-full"><Card className="lift flex h-full flex-col gap-1 py-4">
             <div className="flex items-start justify-between gap-2">
               <p className="font-semibold">{j.title}</p>
               <Badge tone={j.status === "CANCELLED" ? "danger" : j.status === "OPEN" ? "brand" : "success"}>{L.status(j.status)}</Badge>
@@ -51,7 +53,7 @@ export function AdminJobsScreen() {
             <p className="text-sm tabular-nums">
               {t("filled")}: {j.filled ?? 0}/{j.openings ?? 0} · {t("created")} {L.dateTime(j.created_at)}
             </p>
-          </Card>
+          </Card></Link>
         )}
       />
     </section>

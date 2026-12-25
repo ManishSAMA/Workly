@@ -1,2 +1,3 @@
-/** Public exports of the reviews feature: the screens routes render, and hooks other features may use. */
+/** Public exports of the reviews feature: the screens routes render, and pieces other features may use. */
 export { MyReviewsScreen } from "./components/MyReviewsScreen";
+export { ReviewCard } from "./components/ReviewCard";

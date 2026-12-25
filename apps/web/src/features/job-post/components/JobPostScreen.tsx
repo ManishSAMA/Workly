@@ -4,24 +4,30 @@
  * "Need someone now" = INSTANT: publishing sends offers to the 5 best-ranked workers at once.
  * Endpoints: POST /jobs, POST /jobs/{id}/publish, POST /media (job photo)
  */
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { ChipSelect } from "@/components/ui/ChipSelect";
+import { PhotoField } from "@/components/ui/PhotoField";
+import { Textarea } from "@/components/ui/Textarea";
+import { useToast } from "@/components/ui/Toast";
 import { Select } from "@/components/ui/Select";
 import { useTranslations } from "next-intl";
 import { LocationPicker } from "@/components/map/LocationPicker";
 import { areaOf } from "@/components/map/area";
 import type { LatLng } from "@/components/map";
-import { api, uploadPhoto } from "@/lib/api/marketplace";
+import { api } from "@/lib/api/marketplace";
 import { useLabels } from "@/lib/i18n/useLabels";
 import { useRouter } from "@/i18n/navigation";
 
 export function JobPostScreen() {
   const router = useRouter();
+  const qc = useQueryClient();
+  const toast = useToast();
   const t = useTranslations("jobPost");
   const L = useLabels();
   const TYPES = [
@@ -52,11 +58,11 @@ export function JobPostScreen() {
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   const post = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (publish: boolean) => {
       const job = await api.createJob({
         demand_type: f.type,
-        title: f.title,
-        description: f.description || null,
+        title: f.title.trim(),
+        description: f.description.trim() || null,
         locality_id: f.locality,
         ...(point ?? {}), // exact job point, kept private; without it the API uses the area centre
         address_line: f.address || null,
@@ -69,10 +75,16 @@ export function JobPostScreen() {
           { trade_code: f.trade, required_skills: skills, openings: Number(f.openings), pay_paise: Math.round(Number(f.pay) * 100), pay_unit: f.unit },
         ],
       });
-      await api.publishJob(job.id);
+      if (publish) {
+        // The job is saved by now. If publishing fails, its page shows the draft with a Publish button.
+        await api.publishJob(job.id).catch((e) => toast(L.error(e), "error"));
+      }
       return job;
     },
-    onSuccess: (job) => router.push(`/hire/jobs/${job.id}`),
+    onSuccess: (job) => {
+      void qc.invalidateQueries({ queryKey: ["my-jobs"] });
+      router.push(`/hire/jobs/${job.id}`);
+    },
     onError: (e) => setError(L.error(e)),
   });
 
@@ -86,7 +98,7 @@ export function JobPostScreen() {
             onSubmit={(e) => {
               e.preventDefault();
               setError("");
-              post.mutate();
+              post.mutate(true);
             }}
           >
             <Select label={t("kind")} value={f.type} onChange={set("type")} options={TYPES} />
@@ -112,33 +124,17 @@ export function JobPostScreen() {
               </>
             ) : null}
             <Input label={t("address")} value={f.address} onChange={set("address")} maxLength={200} />
-            <Input label={t("details")} value={f.description} onChange={set("description")} maxLength={2000} />
-            <fieldset className="md:col-span-2">
-              <legend className="mb-2 text-sm font-medium">{t("skills")}</legend>
-              <div className="flex flex-wrap gap-2">
-                {(skillList.data?.items ?? []).map((s) => {
-                  const on = skills.includes(s.code);
-                  return (
-                    <button type="button" key={s.code} aria-pressed={on}
-                      onClick={() => setSkills(on ? skills.filter((x) => x !== s.code) : [...skills, s.code])}
-                      className={`min-h-touch rounded-control border px-4 text-sm transition-colors ${on ? "border-brand bg-brand-soft font-bold underline decoration-2 underline-offset-4" : "border-border hover:bg-surface-2"}`}>
-                      {L.label(s)}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-            <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-              <label className="inline-flex min-h-touch cursor-pointer items-center rounded-control border border-border px-4 text-sm">
-                {photo ? t("photoAdded") : t("photoAdd")}
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    try { setPhoto((await uploadPhoto(file, "JOB_PHOTO")).media_id); } catch (err) { setError(L.error(err)); }
-                  }} />
-              </label>
-              <Button type="submit" variant={f.type === "INSTANT" ? "accent" : "primary"} className="ml-auto" disabled={post.isPending}>
+            <div className="md:col-span-2">
+              <Textarea label={t("details")} hint={t("detailsHint")} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={2000} />
+            </div>
+            <div className="md:col-span-2">
+              <ChipSelect label={t("skills")} value={skills} onChange={setSkills} options={(skillList.data?.items ?? []).map((s) => ({ value: s.code, label: L.label(s) }))} />
+            </div>
+            <PhotoField className="md:col-span-2" label={t("photoAdd")} kind="JOB_PHOTO" onUploaded={setPhoto} />
+            <p className="text-sm text-muted md:col-span-2">{t("payNote")}</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end md:col-span-2">
+              <Button type="button" variant="ghost" disabled={post.isPending} onClick={(e) => { if (e.currentTarget.form?.reportValidity()) { setError(""); post.mutate(false); } }}>{t("saveDraft")}</Button>
+              <Button type="submit" variant={f.type === "INSTANT" ? "accent" : "primary"} disabled={post.isPending}>
                 {post.isPending ? t("posting") : f.type === "INSTANT" ? t("findNow") : t("post")}
               </Button>
             </div>

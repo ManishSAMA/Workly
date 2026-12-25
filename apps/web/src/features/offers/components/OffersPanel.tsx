@@ -15,6 +15,8 @@ import { StaggerList } from "@/components/motion/StaggerList";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { useToast } from "@/components/ui/Toast";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useNow } from "@/hooks/useNow";
 import { HOT_MS, mmss } from "@/lib/format/countdown";
@@ -30,6 +32,7 @@ export function OffersPanel() {
   const qc = useQueryClient();
   const t = useTranslations("offers");
   const L = useLabels();
+  const toast = useToast();
   const now = useNow(1000);
   const [note, setNote] = useState<{ text: string; won?: boolean } | null>(null);
   const offers = useQuery({ queryKey: ["offers"], queryFn: api.offers, refetchInterval: 5000 });
@@ -38,9 +41,11 @@ export function OffersPanel() {
     onSuccess: (r) => {
       setNote(r.status === "ACCEPTED" ? { text: t("won"), won: true } : { text: t("declined") });
       qc.invalidateQueries({ queryKey: ["offers"] });
+      qc.invalidateQueries({ queryKey: ["assignments"] });
     },
     onError: (e) => {
-      setNote({ text: L.error(e) });
+      setNote(null);
+      toast(L.error(e), "error");
       qc.invalidateQueries({ queryKey: ["offers"] });
     },
   });
@@ -62,6 +67,7 @@ export function OffersPanel() {
           ) : null}
         </p>
       ) : null}
+      {offers.isError && !offers.data ? <ErrorState error={offers.error} onRetry={() => void offers.refetch()} /> : null}
       {offers.isSuccess && open.length === 0 ? (
         <EmptyState
           icon="bell"
@@ -95,7 +101,7 @@ export function OffersPanel() {
                 ) : null}
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-xl font-extrabold leading-snug">{o.title}</h3>
+                    <h3 className="text-xl font-extrabold leading-snug"><Link href={`/worker/offers/${o.id}`} className="underline decoration-1 underline-offset-4 hover:decoration-2">{o.title}</Link></h3>
                     {o.via_dispatch ? null : <Badge>{t("offer")}</Badge>}
                   </div>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">

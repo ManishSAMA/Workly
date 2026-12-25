@@ -241,6 +241,21 @@
   80%, 100% { box-shadow: 0 0 0 18px rgb(var(--color-accent) / 0); }
 }
 
+/* Dialog: a sheet that rises on phones and settles in place on larger screens. */
+.workly-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  animation: backdrop-in 180ms ease-out;
+}
+.workly-dialog[open] {
+  animation: sheet-in 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(32px); }
+}
+
 /* Reduced motion: every CSS animation stops; Motion components handle themselves via MotionConfig. */
 @media (prefers-reduced-motion: reduce) {
   *,

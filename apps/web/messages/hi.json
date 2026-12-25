@@ -23,7 +23,8 @@
     "roleHire": "भर्ती",
     "account": "खाता",
     "postJob": "काम पोस्ट करें",
-    "hired": "रखे गए"
+    "hired": "रखे गए",
+    "unread": "नई"
   },
   "public": {
     "signIn": "साइन इन",
@@ -62,7 +63,8 @@
     "submit": "कोड भेजें",
     "demoNote": "डेमो मोड: कोड अगली स्क्रीन पर दिखेगा।",
     "rateLimited": "बहुत सारे कोड माँगे गए। {seconds} सेकंड बाद फिर कोशिश करें।",
-    "genericError": "कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।"
+    "genericError": "कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।",
+    "agree": "साइन इन करके आप <terms>शर्तें</terms> और <privacy>गोपनीयता सूचना</privacy> स्वीकार करते हैं।"
   },
   "workerDashboard": {
     "greeting": "नमस्ते",
@@ -85,215 +87,10 @@
     "onDutyHint": "पास के लोग आपको काम भेज सकते हैं",
     "offDutyHint": "तुरंत काम पाने के लिए चालू करें",
     "jobsCount": "{n} काम",
-    "dutyLabel": "काम पर: पास के लोग आपको तुरंत काम भेज सकते हैं"
-  },
-  "dispatch": {
-    "title": "कामगार ढूँढ रहे हैं",
-    "subtitle": "यह काम पास के 5 सबसे अच्छे कामगारों को भेजा गया है। जो पहले स्वीकार करेगा उसे मिलेगा।",
-    "waiting": "5 कामगारों का इंतज़ार…",
-    "sampleNote": "तुरंत भेजने वाली स्क्रीन का पूर्वावलोकन।"
-  },
-  "placeholder": {
-    "endpoints": "बैकएंड एंडपॉइंट",
-    "body": "यह स्क्रीन योजना का हिस्सा है और इसके बैकएंड मॉड्यूल के साथ बनेगी।"
-  },
-  "screens": {
-    "register": {
-      "title": "अपना खाता बनाएँ",
-      "description": "Sign up with your phone number. You can be a worker, hire, or both."
-    },
-    "verifyOtp": {
-      "title": "कोड दर्ज करें",
-      "description": "We sent a 6-digit code to your phone."
-    },
-    "policy": {
-      "title": "नीति",
-      "description": "Privacy policy and terms of use."
-    },
-    "onboarding": {
-      "title": "अपनी प्रोफ़ाइल बनाएँ",
-      "description": "Fill in your profile by typing, or just speak and we fill it in for you."
-    },
-    "workerProfile": {
-      "title": "मेरी प्रोफ़ाइल",
-      "description": "Your trades, skills, rate and service area."
-    },
-    "workerProfilePreview": {
-      "title": "प्रोफ़ाइल पूर्वावलोकन",
-      "description": "See your profile the way people hiring see it."
-    },
-    "availability": {
-      "title": "उपलब्धता",
-      "description": "Your weekly schedule and days you are away."
-    },
-    "portfolio": {
-      "title": "पोर्टफ़ोलियो",
-      "description": "Photos of your past work."
-    },
-    "workHistory": {
-      "title": "कार्य इतिहास",
-      "description": "Places and people you have worked for before."
-    },
-    "jobFeed": {
-      "title": "आपके पास की नौकरियाँ",
-      "description": "Jobs that match your trades, ranked for you."
-    },
-    "jobDetail": {
-      "title": "नौकरी का विवरण",
-      "description": "Pay, place, timing and how to apply."
-    },
-    "myApplications": {
-      "title": "मेरे आवेदन",
-      "description": "Jobs you applied to and offers you received."
-    },
-    "offerDetail": {
-      "title": "प्रस्ताव",
-      "description": "Accept or decline this offer."
-    },
-    "workerAssignments": {
-      "title": "मेरा काम",
-      "description": "Jobs you are hired for."
-    },
-    "assignmentDetail": {
-      "title": "कार्य",
-      "description": "Status, timeline, contact and next steps."
-    },
-    "myReviews": {
-      "title": "समीक्षाएँ",
-      "description": "What people said about your work."
-    },
-    "hireDashboard": {
-      "title": "काम पर रखें",
-      "description": "Post a job or find a worker nearby."
-    },
-    "demandProfile": {
-      "title": "आपकी प्रोफ़ाइल",
-      "description": "Household or business details shown to workers."
-    },
-    "workerSearch": {
-      "title": "कामगार खोजें",
-      "description": "Search by trade and area. Filters, list and map."
-    },
-    "publicWorker": {
-      "title": "कामगार प्रोफ़ाइल",
-      "description": "Skills, reviews and trust badges. Send an offer."
-    },
-    "myJobs": {
-      "title": "मेरी नौकरियाँ",
-      "description": "Jobs you posted."
-    },
-    "jobPost": {
-      "title": "नौकरी पोस्ट करें",
-      "description": "A few short steps. Your draft is saved as you go."
-    },
-    "myJobDetail": {
-      "title": "नौकरी",
-      "description": "Details, edit, close or repost."
-    },
-    "candidates": {
-      "title": "उम्मीदवार",
-      "description": "Shortlist, reject or select applicants."
-    },
-    "hireAssignments": {
-      "title": "काम पर रखे कामगार",
-      "description": "Workers you hired and their progress."
-    },
-    "inbox": {
-      "title": "सूचनाएँ",
-      "description": "Updates about your jobs and work."
-    },
-    "myReports": {
-      "title": "मेरी शिकायतें",
-      "description": "Problems you reported and their status."
-    },
-    "reportDetail": {
-      "title": "शिकायत",
-      "description": "Report details and your statement."
-    },
-    "settings": {
-      "title": "सेटिंग्स",
-      "description": "Account, language, privacy and safety."
-    },
-    "accountSettings": {
-      "title": "खाता",
-      "description": "Name, language, roles and deactivation."
-    },
-    "sessions": {
-      "title": "साइन-इन डिवाइस",
-      "description": "See and sign out other devices."
-    },
-    "notificationPrefs": {
-      "title": "सूचना सेटिंग्स",
-      "description": "Choose which optional updates you get."
-    },
-    "verification": {
-      "title": "सत्यापन (डेमो)",
-      "description": "Trust badges. Verification is simulated in this version."
-    },
-    "blockedUsers": {
-      "title": "ब्लॉक किए गए लोग",
-      "description": "People you blocked."
-    },
-    "privacySettings": {
-      "title": "गोपनीयता",
-      "description": "Consents, data export and account deletion."
-    },
-    "adminOverview": {
-      "title": "एडमिन अवलोकन",
-      "description": "Key numbers and open cases."
-    },
-    "adminUsers": {
-      "title": "उपयोगकर्ता",
-      "description": "Search, suspend, revoke sessions."
-    },
-    "adminUserDetail": {
-      "title": "उपयोगकर्ता",
-      "description": "Account details and actions."
-    },
-    "adminJobs": {
-      "title": "नौकरियाँ",
-      "description": "Moderate jobs and job photos."
-    },
-    "adminJobDetail": {
-      "title": "नौकरी",
-      "description": "Job details and moderation."
-    },
-    "adminVerification": {
-      "title": "सत्यापन",
-      "description": "Review verification records."
-    },
-    "adminReviews": {
-      "title": "समीक्षाएँ",
-      "description": "Moderate reviews and responses."
-    },
-    "adminReports": {
-      "title": "शिकायतें",
-      "description": "Safety reports queue."
-    },
-    "adminReportDetail": {
-      "title": "शिकायत",
-      "description": "Case details, notes and decision."
-    },
-    "adminAnalytics": {
-      "title": "विश्लेषण",
-      "description": "Daily metrics."
-    },
-    "adminAudit": {
-      "title": "ऑडिट लॉग",
-      "description": "Every privileged action, with reasons."
-    },
-    "adminSystem": {
-      "title": "सिस्टम",
-      "description": "Queues, dead jobs and dependencies."
-    },
-    "adminMatchConfigs": {
-      "title": "मैच कॉन्फ़िग",
-      "description": "Versions of the ranking weights."
-    },
-    "adminRoles": {
-      "title": "एडमिन भूमिकाएँ",
-      "description": "Grant and revoke admin roles."
-    }
+    "dutyLabel": "काम पर: पास के लोग आपको तुरंत काम भेज सकते हैं",
+    "notPublished": "हायरर आपको नहीं ढूँढ सकते: प्रोफ़ाइल प्रकाशित नहीं है।",
+    "toPublish": "प्रोफ़ाइल खोलें",
+    "noJobs": "आज पास में आपके काम का कोई खुला काम नहीं।"
   },
   "verifyOtp": {
     "title": "कोड डालें",
@@ -398,7 +195,11 @@
     "PROJECT": "प्रोजेक्ट",
     "EMPLOYMENT": "नौकरी",
     "WORKER": "कामगार",
-    "DEMAND": "हायरर"
+    "DEMAND": "हायरर",
+    "SHORTLISTED": "चुनी सूची में",
+    "COMPLETION_PENDING": "जाँच का इंतज़ार",
+    "REMOVED": "हटाया गया",
+    "DELETED": "हटाया गया"
   },
   "unit": {
     "DAY": "दिन",
@@ -419,7 +220,47 @@
     "NOT_PENDING": "इस अनुरोध पर फ़ैसला हो चुका है।",
     "ADMIN_ROLE_REQUIRED": "आपकी एडमिन भूमिका से यह नहीं खुलता।",
     "VERIFICATION_PENDING": "यह जाँच पहले से चल रही है।",
-    "VERIFICATION_VERIFIED": "यह पहले से सत्यापित है।"
+    "VERIFICATION_VERIFIED": "यह पहले से सत्यापित है।",
+    "JOB_EXPIRED": "यह काम खत्म हो चुका है।",
+    "USER_UNAVAILABLE": "यह व्यक्ति उपलब्ध नहीं है।",
+    "ALREADY_HIRED": "यह कामगार इस काम के लिए पहले से रखा गया है।",
+    "ALREADY_ON_A_JOB": "आपके पास पहले से एक तुरंत काम है। पहले उसे पूरा करें।",
+    "WORK_AWAITING_CONFIRMATION": "पहले इस काम के पूरे हुए हिस्से की पुष्टि करें।",
+    "ALREADY_REPORTED": "आप इसकी शिकायत कर चुके हैं। हम जाँच रहे हैं।",
+    "ALREADY_RESPONDED": "इस रिव्यू का जवाब दिया जा चुका है।",
+    "LIVE_ASSIGNMENTS": "आपका काम चल रहा है। पहले उसे पूरा या रद्द करें।",
+    "DELETION_ALREADY_REQUESTED": "खाता पहले से हटाए जाने के इंतज़ार में है।",
+    "ADMIN_ROLE_HELD": "पहले अपनी एडमिन भूमिका सौंपें।",
+    "EMAIL_UNAVAILABLE": "ईमेल नहीं भेज पाए। बाद में कोशिश करें।",
+    "OUTCOME_DOES_NOT_FIT": "यह फ़ैसला इस तरह की शिकायत पर लागू नहीं होता।",
+    "JOB_NOT_ACTIVE": "यह काम अब चालू नहीं है।",
+    "INVALID_STATE": "इस बीच यह बदल गया। पेज फिर से खोलें।",
+    "RATE_LIMITED": "बहुत ज़्यादा कोशिशें। थोड़ा रुककर फिर करें।",
+    "VALIDATION_FAILED": "कुछ छूट गया या सही नहीं है। फ़ॉर्म जाँचें।",
+    "NOT_FOUND": "यह मौजूद नहीं है, या आप इसे नहीं देख सकते।",
+    "PROFILE_NOT_FOUND": "पहले अपनी प्रोफ़ाइल बनाएँ।",
+    "PROFILE_SUSPENDED": "हमारी टीम ने यह प्रोफ़ाइल रोकी है। सूचनाएँ देखें।",
+    "FORBIDDEN": "आपको इसकी अनुमति नहीं है।",
+    "INTERNAL_ERROR": "सर्वर में दिक्कत है। थोड़ी देर में फिर करें।",
+    "FILE_TOO_LARGE": "यह फ़ोटो बहुत बड़ी है। सीमा 5 MB है।",
+    "PAYLOAD_TOO_LARGE": "यह फ़ोटो बहुत बड़ी है। सीमा 5 MB है।",
+    "UNSUPPORTED_MEDIA_TYPE": "यह JPEG, PNG या WebP फ़ोटो नहीं है।",
+    "PAYMENT_CONFIRMATION_REQUIRED": "पुष्टि करें कि आपको पैसे मिल गए।",
+    "REVIEW_WINDOW_CLOSED": "रेटिंग का समय खत्म हो गया।",
+    "ALREADY_GRANTED": "इस व्यक्ति के पास यह भूमिका पहले से है।",
+    "ALREADY_REVIEWED": "आप इस काम का रिव्यू लिख चुके हैं।",
+    "CANNOT_REVOKE_OWN_SUPER_ADMIN": "आप अपनी सुपर एडमिन भूमिका नहीं हटा सकते।",
+    "CSRF_FAILED": "पेज फिर से खोलें और कोशिश करें।",
+    "IDEMPOTENCY_IN_PROGRESS": "हम इस पर काम कर रहे हैं। थोड़ा रुकें।",
+    "IDEMPOTENCY_KEY_REUSED": "पेज फिर से खोलें और कोशिश करें।",
+    "INSTANT_JOBS_USE_OFFERS": "तुरंत काम के लिए आवेदन नहीं होता। काम पर रहने पर ऑफ़र मिलता है।",
+    "OFFER_ALREADY_SENT": "इस कामगार को इस काम का ऑफ़र पहले से मिला है।",
+    "OFFER_EXPIRED": "इस ऑफ़र का जवाब देने का समय खत्म हो गया।",
+    "POSITION_ALREADY_FILLED": "यह काम पहले ही किसी और को मिल गया।",
+    "POSITION_NOT_OPEN": "इस काम के लिए अब कामगार नहीं लिए जा रहे।",
+    "PROFILE_INCOMPLETE": "पहले अपनी प्रोफ़ाइल पूरी करें।",
+    "SESSION_NOT_FOUND": "यह डिवाइस पहले से साइन आउट है।",
+    "STALE_VERSION": "इस बीच यह बदल गया। पेज फिर से खोलें।"
   },
   "common2": {
     "save": "सहेजें",
@@ -435,7 +276,10 @@
     "perUnit": "/ {unit}",
     "verifiedDemo": "डेमो सत्यापित",
     "rating": "रेटिंग",
-    "none": "—"
+    "none": "—",
+    "close": "बंद करें",
+    "goBack": "वापस",
+    "offline": "आप ऑफ़लाइन हैं। जो दिख रहा है वह पुराना हो सकता है।"
   },
   "jobPost": {
     "title": "काम पोस्ट करें",
@@ -468,7 +312,10 @@
     "photoAdded": "फ़ोटो जुड़ गई",
     "posting": "पोस्ट हो रहा है…",
     "findNow": "अभी कामगार खोजें",
-    "post": "काम पोस्ट करें"
+    "post": "काम पोस्ट करें",
+    "detailsHint": "क्या खराब है या चाहिए, कामगार क्या साथ लाए।",
+    "saveDraft": "ड्राफ़्ट रखें",
+    "payNote": "आप कामगार को सीधे नकद या UPI से पैसे देते हैं। Workly कोई कमीशन नहीं लेता।"
   },
   "jobFeed": {
     "title": "काम खोजें",
@@ -479,7 +326,12 @@
     "openings": "{count} जगह",
     "appliedBadge": "आवेदन किया · {status}",
     "apply": "आवेदन करें",
-    "job": "नौकरी"
+    "job": "नौकरी",
+    "myApplications": "मेरे आवेदन",
+    "emptyWait": "आपके काम और दूरी में अभी कोई खुला काम नहीं है। बाद में फिर देखें।",
+    "toProfile": "मेरी प्रोफ़ाइल खोलें",
+    "all": "सभी",
+    "noneOfKind": "इस तरह का कोई काम पास में नहीं।"
   },
   "myJobs": {
     "title": "मेरी नौकरियाँ",
@@ -487,7 +339,13 @@
     "description": "आपके काम और रखे गए कामगार।",
     "emptyTitle": "अभी कोई काम नहीं",
     "emptyBody": "अपना पहला काम पोस्ट करें। तुरंत वाला काम पास के 5 सबसे अच्छे कामगारों को एक साथ जाता है।",
-    "hiredCount": "{filled}/{openings} रखे गए"
+    "hiredCount": "{filled}/{openings} रखे गए",
+    "running": "चल रहे",
+    "drafts": "ड्राफ़्ट",
+    "past": "पुराने",
+    "noneHere": "यहाँ कुछ नहीं।",
+    "toConfirm": "{name} ने “{title}” पूरा किया। क्या काम हो गया?",
+    "check": "काम देखें"
   },
   "jobDetail": {
     "cancelJob": "काम रद्द करें",
@@ -527,7 +385,16 @@
     "you": "आप",
     "bestMatch": "सबसे अच्छा मिलान",
     "why": "{name} क्यों",
-    "scoreDetail": "स्कोर का ब्योरा (100 में से {score})"
+    "scoreDetail": "स्कोर का ब्योरा (100 में से {score})",
+    "publish": "प्रकाशित करें",
+    "published": "प्रकाशित हुआ। अब कामगार इसे देख सकते हैं।",
+    "draftNote": "यह ड्राफ़्ट है। प्रकाशित करने तक इसे कोई और नहीं देखता।",
+    "deleteDraft": "ड्राफ़्ट हटाएँ",
+    "deleteAsk": "यह ड्राफ़्ट हटाएँ?",
+    "draftDeleted": "ड्राफ़्ट हटाया गया।",
+    "cancelBody": "खुले ऑफ़र और आवेदन बंद होंगे। इंतज़ार करने वालों को बताया जाएगा।",
+    "repost": "फिर से पोस्ट करें",
+    "photo": "काम की फ़ोटो"
   },
   "assignments": {
     "workerTitle": "मेरा काम",
@@ -550,14 +417,81 @@
     "comment": "टिप्पणी (वैकल्पिक)",
     "submitReview": "रिव्यू भेजें",
     "thanks": "रिव्यू के लिए धन्यवाद।",
-    "youRated": "आपने {name} को {score}/5 दिए।"
+    "youRated": "आपने {name} को {score}/5 दिए।",
+    "live": "चल रहे",
+    "past": "खत्म",
+    "noneHere": "यहाँ कुछ नहीं।",
+    "findWork": "काम खोजें",
+    "findWorkers": "कामगार खोजें",
+    "steps": {
+      "CONFIRMED": "तय हुआ",
+      "IN_PROGRESS": "काम जारी",
+      "COMPLETION_PENDING": "जाँच",
+      "COMPLETED": "पूरा"
+    },
+    "codeTitle": "आपका शुरू कोड",
+    "codeBody": "{name} के दरवाज़े पर आने पर ही बताएँ, पहले नहीं। इससे पता चलता है कि सही व्यक्ति आया।",
+    "startCodeHint": "हायरर को इस पेज पर 6 अंक दिखते हैं। पहुँचने पर पूछें।",
+    "started": "काम शुरू हुआ।",
+    "runningTitle": "काम चल रहा है",
+    "runningBody": "पूरा होने पर {name} फ़ोटो भेजेंगे और आप पुष्टि करेंगे। पैसे सीधे उन्हें दें।",
+    "closeWork": "बिना फ़ोटो के पूरा करें",
+    "closeAsk": "क्या काम पूरा हुआ?",
+    "closeBody": "इससे काम दोनों के लिए बंद होगा। फिर आप एक-दूसरे को रेटिंग दे सकते हैं।",
+    "closeYes": "हाँ, पूरा हुआ",
+    "closed": "काम पूरा हुआ।",
+    "waitingConfirm": "आपने काम सौंप दिया। अब {name} पुष्टि करेंगे। जवाब न आने पर यह अपने आप पूरा होगा।",
+    "checkTitle": "{name} कहते हैं काम पूरा है",
+    "confirmWork": "हाँ, काम पूरा है",
+    "notRight": "ठीक नहीं? पहले कॉल करें। बात न बने तो नीचे 'शिकायत करें' दबाएँ।",
+    "proofPhoto": "पूरे काम की फ़ोटो",
+    "beforePhoto": "काम से पहले की फ़ोटो",
+    "handInTitle": "काम पूरा? सौंप दें",
+    "afterPhoto": "पूरे काम की फ़ोटो",
+    "whatDone": "आपने क्या किया?",
+    "wasPaid": "हायरर ने मुझे पैसे दे दिए",
+    "handIn": "काम सौंपें",
+    "handedIn": "काम सौंपा गया। अब हायरर पुष्टि करेंगे।",
+    "payWorker": "हायरर आपको सीधे नकद या UPI से पैसे देंगे।",
+    "payHirer": "{name} को सीधे नकद या UPI से पैसे दें। Workly पैसे नहीं संभालता।",
+    "directions": "रास्ता",
+    "cancelWork": "काम रद्द करें",
+    "cancelBody": "{name} को तुरंत बताया जाएगा।",
+    "cancelYes": "हाँ, रद्द करें",
+    "cancelled": "काम रद्द हुआ।",
+    "reviewUntil": "{date} तक रेटिंग दे सकते हैं।",
+    "reviewClosed": "रेटिंग का समय खत्म हो गया।"
   },
   "inbox": {
     "title": "सूचनाएँ",
     "description": "ऑफ़र, भर्ती और रिव्यू।",
     "emptyTitle": "अभी कोई सूचना नहीं",
     "emptyBody": "ऑफ़र, भर्ती और रिव्यू यहाँ दिखेंगे।",
-    "new": "नया"
+    "new": "नया",
+    "settings": "सूचना सेटिंग्स",
+    "older": "पुरानी दिखाएँ",
+    "kinds": {
+      "OFFER_RECEIVED": "काम का नया ऑफ़र",
+      "OFFER_ACCEPTED": "आपका ऑफ़र स्वीकार हुआ",
+      "OFFER_FILLED": "काम किसी और को मिला",
+      "DISPATCH_FALLBACK": "समय पर किसी ने स्वीकार नहीं किया",
+      "APPLICATION_RECEIVED": "नया आवेदन",
+      "APPLICATION_SELECTED": "आपको रख लिया गया",
+      "APPLICATION_REJECTED": "इस बार नहीं",
+      "APPLICATION_EXPIRED": "काम बिना जवाब बंद हुआ",
+      "ASSIGNMENT_CANCELLED": "काम रद्द हुआ",
+      "ASSIGNMENT_COMPLETED": "काम पूरा हुआ",
+      "COMPLETION_PENDING": "काम की पुष्टि करें",
+      "REVIEW_RECEIVED": "नया रिव्यू",
+      "REVIEW_REQUESTED": "रिव्यू लिखें",
+      "REVIEW_RESPONSE": "आपके रिव्यू का जवाब आया",
+      "JOB_EXPIRED": "आपके काम का समय खत्म",
+      "JOB_SUSPENDED": "आपका काम हटाया गया",
+      "REPORT_RESOLVED": "आपकी शिकायत का जवाब",
+      "VERIFICATION_DECIDED": "सत्यापन का फ़ैसला",
+      "ACCOUNT_DELETION": "खाता हटाया जाएगा",
+      "WARNING": "Workly की चेतावनी"
+    }
   },
   "offers": {
     "title": "काम के ऑफ़र",
@@ -576,7 +510,9 @@
     "accept": "काम स्वीकार करें",
     "decline": "अभी नहीं",
     "instantBand": "तुरंत काम · पहले स्वीकार करने वाले को मिलेगा",
-    "waiting": "{n} इंतज़ार में"
+    "waiting": "{n} इंतज़ार में",
+    "openAssignment": "काम खोलें",
+    "closedNote": "यह ऑफ़र बंद है। नए ऑफ़र होम पर दिखेंगे।"
   },
   "time": {
     "expired": "समय खत्म",
@@ -607,7 +543,29 @@
     "locationFailed": "जगह नहीं मिली। हम आपके इलाके का केंद्र इस्तेमाल करेंगे।",
     "locationDone": "जगह जुड़ गई",
     "useLocation": "मेरी जगह इस्तेमाल करें",
-    "save": "प्रोफ़ाइल सहेजें"
+    "save": "प्रोफ़ाइल सहेजें",
+    "photo": "आपकी फ़ोटो",
+    "bioHint": "आप क्या अच्छा करते हैं, आपके औज़ार, आपकी भाषाएँ।",
+    "negotiable": "मज़दूरी पर बात हो सकती है",
+    "radius": "काम के लिए कितनी दूर जाते हैं",
+    "km": "{km} किमी",
+    "nowPublished": "प्रकाशित हुई। अब हायरर आपको ढूँढ सकते हैं।",
+    "nowPaused": "रोकी गई। अब हायरर आपको नहीं ढूँढ सकते।",
+    "publishedHint": "पास के हायरर आपको ढूँढ सकते हैं और ऑफ़र भेज सकते हैं।",
+    "hiddenHint": "प्रकाशित करने तक कोई आपको नहीं ढूँढ सकता।",
+    "sections": {
+      "about": "आपके बारे में",
+      "trade": "आपका काम",
+      "area": "आपका इलाका"
+    },
+    "links": {
+      "preview": "हायरर की नज़र से",
+      "portfolio": "मेरे काम की फ़ोटो",
+      "availability": "उपलब्धता",
+      "history": "काम का इतिहास",
+      "reviews": "रिव्यू",
+      "verification": "सत्यापन"
+    }
   },
   "publicWorker": {
     "unavailable": "यह प्रोफ़ाइल उपलब्ध नहीं है।",
@@ -615,7 +573,14 @@
     "years": "{count} साल",
     "reviews": "रिव्यू",
     "noReviews": "अभी कोई रिव्यू नहीं। नए कामगार 4.0 रेटिंग से शुरू होते हैं।",
-    "scoreOf": "5 में से {score}"
+    "scoreOf": "5 में से {score}",
+    "unavailableBody": "कामगार ने इसे रोका है, या लिंक पुराना है।",
+    "pastWork": "पुराना काम",
+    "pastWorkPhoto": "पुराने काम की फ़ोटो",
+    "history": "काम का इतिहास",
+    "today": "अब तक",
+    "selfDeclared": "कामगार के अपने शब्दों में। Workly ने इसकी जाँच नहीं की।",
+    "hours": "आम तौर पर काम के घंटे"
   },
   "consent": {
     "title": "शुरू करने से पहले",
@@ -666,7 +631,17 @@
     "groupAccount": "खाता",
     "groupTrust": "भरोसा और सुरक्षा",
     "groupPrefs": "पसंद",
-    "groupAdmin": "एडमिन"
+    "groupAdmin": "एडमिन",
+    "worker": "कामगार प्रोफ़ाइल",
+    "workerHint": "काम, फ़ोटो, घंटे और पुराना काम",
+    "privacy": "गोपनीयता",
+    "privacyHint": "डेटा डाउनलोड करें या खाता हटाएँ",
+    "blocked": "ब्लॉक किए लोग",
+    "blockedHint": "देखें और अनब्लॉक करें",
+    "reports": "मेरी शिकायतें",
+    "reportsHint": "जो समस्याएँ आपने बताईं",
+    "notifications": "सूचनाएँ",
+    "notificationsHint": "चुनें कि किस बारे में सूचना चाहिए"
   },
   "demandProfile": {
     "title": "हायरर प्रोफ़ाइल",
@@ -693,7 +668,12 @@
       "jobs": "काम",
       "verification": "सत्यापन",
       "audit": "ऑडिट लॉग",
-      "roles": "भूमिकाएँ"
+      "roles": "भूमिकाएँ",
+      "analytics": "आँकड़े",
+      "reports": "शिकायतें",
+      "reviews": "रिव्यू",
+      "match": "मिलान",
+      "system": "सिस्टम"
     },
     "overview": {
       "title": "सार",
@@ -710,7 +690,8 @@
       "average_review": "औसत रिव्यू",
       "pending_verifications": "सत्यापन कतार",
       "suspended_users": "निलंबित यूज़र",
-      "review": "कतार देखें →"
+      "review": "कतार देखें →",
+      "open_reports": "खुली शिकायतें"
     },
     "users": {
       "title": "यूज़र",
@@ -752,7 +733,17 @@
       "job": "काम",
       "owner": "हायरर",
       "filled": "भरा",
-      "created": "पोस्ट किया"
+      "created": "पोस्ट किया",
+      "places": "जगहें और मज़दूरी",
+      "hires": "भर्तियाँ",
+      "noHires": "अभी किसी को नहीं रखा।",
+      "reports": "शिकायतें",
+      "noReports": "कोई शिकायत नहीं।",
+      "created_at": "बनाया",
+      "published_at": "प्रकाशित",
+      "start_at": "शुरू",
+      "expires_at": "खत्म",
+      "cancel_reason": "रद्द होने का कारण"
     },
     "verification": {
       "title": "सत्यापन कतार",
@@ -792,6 +783,132 @@
         "TECH_ADMIN": "टेक एडमिन",
         "SUPER_ADMIN": "सुपर एडमिन"
       }
+    },
+    "analytics": {
+      "title": "आँकड़े",
+      "description": "हर दिन क्या हुआ, भारतीय समय में।",
+      "range": "अवधि",
+      "lastDays": "{n} दिन",
+      "sign_ups": "नए खाते",
+      "jobs": "पोस्ट किए काम",
+      "hires": "भर्तियाँ",
+      "completed": "पूरा काम",
+      "peak": "सबसे अच्छा दिन: {n}",
+      "chartLabel": "{title}: {days} दिन में {total}। हर दिन पढ़ने के लिए तीर बटन दबाएँ।",
+      "funnel": "पोस्ट से पूरा होने तक",
+      "funnelHint": "इस अवधि में पोस्ट हुए कामों में से कितने हर कदम तक पहुँचे।",
+      "steps": {
+        "published": "पोस्ट हुए",
+        "with_interest": "ऑफ़र या आवेदन मिला",
+        "hired": "किसी को रखा",
+        "completed": "पूरे हुए"
+      },
+      "trades": "सबसे ज़्यादा माँग वाले काम",
+      "trade": "काम",
+      "places": "भरी जगहें",
+      "noJobs": "इस अवधि में कोई काम नहीं।",
+      "asTable": "सभी आँकड़े तालिका में",
+      "day": "दिन"
+    },
+    "reports": {
+      "title": "शिकायतें",
+      "description": "सबसे ज़रूरी पहले, फिर सबसे पुरानी।",
+      "open": "करनी हैं",
+      "closed": "बंद",
+      "empty": "यहाँ कुछ नहीं",
+      "urgent": "ज़रूरी",
+      "line": "{subject} के बारे में, {reporter} की ओर से",
+      "repeat": "इस व्यक्ति के बारे में {count} शिकायतें",
+      "wrote": "{name} ने लिखा",
+      "about": "किस बारे में है",
+      "firstReport": "इस व्यक्ति के बारे में यह पहली शिकायत है।",
+      "notes": "अंदरूनी नोट",
+      "addNote": "नोट जोड़ें",
+      "noteHint": "केवल एडमिन देखते हैं।",
+      "saveNote": "नोट रखें",
+      "noteAdded": "नोट रखा गया।",
+      "decide": "फ़ैसला करें",
+      "take": "यह शिकायत लें",
+      "taken": "यह शिकायत अब आपकी है।",
+      "assigned": "{name} देख रहे हैं",
+      "outcome": "फ़ैसला",
+      "outcomes": {
+        "NO_ACTION": "कोई कार्रवाई नहीं",
+        "WARNING": "चेतावनी भेजें",
+        "CONTENT_REMOVED": "लेख हटाएँ",
+        "JOB_SUSPENDED": "काम हटाएँ",
+        "ACCOUNT_SUSPENDED": "खाता निलंबित करें"
+      },
+      "outcomeHints": {
+        "NO_ACTION": "शिकायत बंद होगी। और कुछ नहीं बदलेगा।",
+        "WARNING": "व्यक्ति को आपका कारण चेतावनी के रूप में मिलेगा।",
+        "CONTENT_REMOVED": "लेख अब किसी को नहीं दिखेगा और रेटिंग फिर से बनेगी।",
+        "JOB_SUSPENDED": "नई भर्ती बंद। इस काम के खुले ऑफ़र और चल रहा काम खत्म होगा।",
+        "ACCOUNT_SUSPENDED": "व्यक्ति हर जगह साइन आउट होगा और एडमिन की अनुमति तक वापस नहीं आ सकेगा।"
+      },
+      "reason": "कारण",
+      "reasonHint": "शिकायत करने वाला इसे पढ़ेगा। 5 से 300 अक्षर।",
+      "close": "शिकायत बंद करें",
+      "resolved": "शिकायत बंद हुई।"
+    },
+    "reviews": {
+      "title": "रिव्यू",
+      "description": "नियम तोड़ने वाले रिव्यू हटाएँ। केवल खराब रेटिंग कारण नहीं है।",
+      "show": "दिखाएँ",
+      "PUBLISHED": "प्रकाशित",
+      "REMOVED": "हटाए गए",
+      "score": "स्कोर",
+      "any": "कोई भी",
+      "upTo": "{n} या कम",
+      "empty": "कोई रिव्यू नहीं",
+      "about": "इनके बारे में:",
+      "remove": "हटाएँ",
+      "restore": "वापस लाएँ",
+      "removed": "रिव्यू हटाया गया।",
+      "restored": "रिव्यू वापस आया।"
+    },
+    "system": {
+      "title": "सिस्टम",
+      "description": "क्या पीछे का काम चल रहा है?",
+      "ok": "वर्कर चल रहा है",
+      "okHint": "ऑफ़र समय पर खत्म होते हैं, पूरे काम पक्के होते हैं और खाते मिटते हैं।",
+      "down": "वर्कर नहीं चल रहा",
+      "downHint": "इसे चलाएँ: python -m app.worker। तब तक कुछ खत्म नहीं होगा और कोई संदेश नहीं जाएगा।",
+      "queue": {
+        "PENDING": "इंतज़ार में",
+        "RUNNING": "चल रहे",
+        "RETRY": "फिर कोशिश",
+        "SUCCEEDED": "पूरे",
+        "DEAD": "छोड़ दिए"
+      },
+      "tasks": "नियमित काम",
+      "names": {
+        "hiring_expire_offers": "बिना जवाब के ऑफ़र बंद करना",
+        "hiring_expire_jobs": "पुराने काम बंद करना",
+        "hiring_auto_confirm_completion": "पूरे काम की अपने आप पुष्टि",
+        "privacy_execute_deletions": "हटाए गए खाते मिटाना",
+        "health_purge_expired": "पुराना तकनीकी डेटा हटाना"
+      },
+      "everyMin": "हर {n} मिनट",
+      "everyHour": "हर {n} घंटे",
+      "last": "{when} पूरा",
+      "never": "अभी नहीं",
+      "dead": "जो काम छोड़ दिए गए",
+      "noDead": "कोई नहीं।",
+      "tries": "{n} कोशिशें",
+      "retry": "फिर कोशिश करें",
+      "queued": "फिर कतार में।"
+    },
+    "match": {
+      "title": "मिलान",
+      "description": "काम के लिए कामगारों का क्रम कैसे बनता है।",
+      "weights": "क्या गिना जाता है और कितना",
+      "rules": "नियम",
+      "dispatch": "तुरंत काम {n} सबसे अच्छे कामगारों को जाता है, जिनके पास जवाब के लिए {min} मिनट हैं।",
+      "widen": "पास में कम हों तो खोज {factor} गुना बढ़ती है, ज़्यादा से ज़्यादा {n} बार।",
+      "prior": "नए कामगार {rating} स्टार से शुरू करते हैं। लगभग {n} रिव्यू इस शुरुआत पर भारी पड़ते हैं।",
+      "experience": "अनुभव {years} साल तक गिना जाता है।",
+      "readOnly": "इसे यहाँ नहीं बदल सकते। यह कोड का हिस्सा है, ताकि हर बदलाव जाँचा जाए।"
     }
   },
   "theme": {
@@ -809,5 +926,403 @@
     "pinArea": "{area} का बीच का हिस्सा लिया गया।",
     "pinSet": "नक्शे पर पिन लगा दिया।",
     "failed": "आपकी लोकेशन नहीं मिली। नक्शे पर टैप करें।"
+  },
+  "photo": {
+    "choose": "फ़ोटो खींचें या चुनें",
+    "change": "बदलने के लिए दबाएँ",
+    "uploading": "अपलोड हो रहा है…",
+    "ready": "अपलोड हो गया"
+  },
+  "safety": {
+    "report": "शिकायत करें",
+    "reportTitle": "समस्या की शिकायत करें",
+    "reportHint": "हमारी टीम हर शिकायत पढ़ती है। दूसरे व्यक्ति को नहीं बताया जाता कि शिकायत किसने की।",
+    "what": "क्या हुआ?",
+    "choose": "एक चुनें",
+    "describe": "और बताएँ",
+    "describeHint": "कम से कम 10 अक्षर",
+    "send": "शिकायत भेजें",
+    "reportSent": "शिकायत भेजी गई। फ़ैसला होने पर हम बताएँगे।",
+    "emergency": "अगर अभी खतरा है, तो पहले 112 पर कॉल करें।",
+    "block": "ब्लॉक करें",
+    "blockTitle": "{name} को ब्लॉक करें?",
+    "blockBody": "आप दोनों एक-दूसरे के काम या प्रोफ़ाइल नहीं देखेंगे और ऑफ़र नहीं भेज पाएँगे। उन्हें बताया नहीं जाता।",
+    "blocked": "{name} को ब्लॉक किया।",
+    "unblock": "अनब्लॉक करें",
+    "unblocked": "{name} अब ब्लॉक नहीं हैं।",
+    "blockedTitle": "ब्लॉक किए लोग",
+    "blockedEmpty": "आपने किसी को ब्लॉक नहीं किया",
+    "blockedEmptyBody": "आप किसी को उनकी प्रोफ़ाइल, काम या साथ के काम से ब्लॉक कर सकते हैं।",
+    "since": "{when} ब्लॉक किया",
+    "reportsTitle": "मेरी शिकायतें",
+    "reportsDescription": "जो समस्याएँ आपने बताईं और हमारा फ़ैसला।",
+    "reportsEmpty": "कोई शिकायत नहीं",
+    "reportsEmptyBody": "कुछ गलत हो, तो काम या प्रोफ़ाइल पर 'शिकायत करें' दबाएँ।",
+    "youWrote": "आपने क्या लिखा",
+    "answer": "हमारा जवाब",
+    "waitingTitle": "हम जाँच रहे हैं",
+    "waitingBody": "फ़ैसला होने पर आपको सूचना मिलेगी।",
+    "statuses": {
+      "OPEN": "मिली",
+      "ASSIGNED": "जाँच में",
+      "AWAITING_INFO": "जानकारी का इंतज़ार",
+      "RESOLVED": "कार्रवाई हुई",
+      "DISMISSED": "कोई कार्रवाई नहीं"
+    },
+    "targets": {
+      "USER": "व्यक्ति के बारे में",
+      "JOB": "काम के बारे में",
+      "ASSIGNMENT": "भर्ती के बारे में",
+      "REVIEW": "रिव्यू के बारे में",
+      "REVIEW_RESPONSE": "रिव्यू के जवाब के बारे में"
+    },
+    "categories": {
+      "NON_PAYMENT": "मुझे पैसे नहीं मिले",
+      "NO_SHOW": "वे नहीं आए",
+      "COMPLETION_DISPUTE": "काम तय हुए जैसा नहीं हुआ",
+      "FAKE_JOB": "काम नकली है",
+      "FRAUD": "धोखाधड़ी",
+      "HARASSMENT": "परेशान करना",
+      "UNSAFE_CONDITIONS": "असुरक्षित जगह या काम",
+      "MISCONDUCT": "बुरा बर्ताव",
+      "DISCRIMINATION": "भेदभाव",
+      "INAPPROPRIATE_CONTENT": "आपत्तिजनक लेख या फ़ोटो",
+      "PRIVACY": "निजी जानकारी साझा की",
+      "OTHER": "कुछ और"
+    }
+  },
+  "reviews": {
+    "title": "रिव्यू",
+    "description": "पूरे हुए काम की रेटिंग, दोनों तरफ़ से।",
+    "rate": "{name} के साथ कैसा रहा?",
+    "until": "{date} तक",
+    "write": "रिव्यू लिखें",
+    "received": "आपके बारे में",
+    "given": "आपके लिखे",
+    "receivedEmpty": "अभी कोई रिव्यू नहीं",
+    "receivedEmptyBody": "काम पूरा होने पर दूसरा व्यक्ति आपको रेटिंग दे सकता है।",
+    "givenEmpty": "आपने कोई रिव्यू नहीं लिखा",
+    "givenEmptyBody": "काम पूरा होने पर आप दूसरे व्यक्ति को रेटिंग दे सकते हैं।",
+    "answer": "जवाब",
+    "reply": "सबके सामने जवाब दें",
+    "yourAnswer": "आपका जवाब",
+    "answerHint": "इसे सब पढ़ सकते हैं। जवाब एक ही बार दे सकते हैं।",
+    "sendAnswer": "जवाब प्रकाशित करें",
+    "answerSent": "आपका जवाब प्रकाशित हुआ।"
+  },
+  "applications": {
+    "title": "मेरे आवेदन",
+    "description": "जिन कामों के लिए आपने आवेदन किया और उनका क्या हुआ।",
+    "findJobs": "काम खोजें",
+    "empty": "अभी कोई आवेदन नहीं",
+    "emptyBody": "किसी काम के लिए आवेदन करें और उसे यहाँ देखें।",
+    "waiting": "इंतज़ार में",
+    "closed": "जवाब मिला",
+    "waitingEmpty": "कोई आवेदन इंतज़ार में नहीं",
+    "closedEmpty": "अभी कोई जवाब नहीं",
+    "openWork": "काम खोलें",
+    "withdraw": "वापस लें",
+    "withdrawTitle": "यह आवेदन वापस लें?",
+    "withdrawBody": "फिर हायरर आपको नहीं चुन सकता। काम खुला रहने तक आप दोबारा आवेदन कर सकते हैं।",
+    "withdrawn": "आवेदन वापस लिया।"
+  },
+  "jobFacts": {
+    "away": "{km} दूर",
+    "arrive": "{min} मिनट में पहुँचें",
+    "starts": "{date} से शुरू",
+    "days": "{count} दिन का काम",
+    "employment": {
+      "FULL_TIME": "पूरा समय",
+      "PART_TIME": "आधा समय",
+      "CONTRACT": "ठेका",
+      "TEMPORARY": "अस्थायी"
+    },
+    "about": "काम के बारे में",
+    "photo": "काम की फ़ोटो {n}",
+    "hirer": "हायरर",
+    "someone": "एक हायरर",
+    "noRating": "अभी कोई रिव्यू नहीं",
+    "jobsDone": "{count} काम पूरे",
+    "mapNote": "लगभग जगह। रखे जाने पर पूरा पता दिखेगा।"
+  },
+  "jobView": {
+    "message": "हायरर के लिए संदेश (वैकल्पिक)",
+    "messageHint": "जैसे: ऐसा काम पहले किया है, या कब शुरू कर सकते हैं।",
+    "applying": "भेज रहे हैं…",
+    "applied": "आवेदन हो गया। हायरर को मिल गया।",
+    "waiting": "आपका आवेदन हायरर के पास है। जवाब आने पर सूचना मिलेगी।",
+    "withdraw": "वापस लें",
+    "withdrawTitle": "यह आवेदन वापस लें?",
+    "withdrawBody": "काम खुला रहने तक आप दोबारा आवेदन कर सकते हैं।",
+    "withdrawn": "आवेदन वापस लिया।",
+    "closed": "इस काम के लिए अब आवेदन नहीं लिए जा रहे।",
+    "thisHirer": "इस हायरर"
+  },
+  "candidates": {
+    "title": "आवेदक",
+    "empty": "अभी कोई आवेदन नहीं",
+    "emptyBody": "पास के कामगार यह काम देख रहे हैं। आवेदन आने पर आपको सूचना मिलेगी।",
+    "open": "नए",
+    "hired": "रखे गए",
+    "closed": "बंद",
+    "openEmpty": "कोई खुला आवेदन नहीं।",
+    "hiredEmpty": "आवेदनों से अभी किसी को नहीं रखा।",
+    "closedEmpty": "यहाँ कुछ नहीं।",
+    "reject": "इस बार नहीं",
+    "rejected": "उन्हें बता दिया गया।",
+    "rejectTitle": "{name} को मना करें?",
+    "rejectBody": "उन्हें सूचना मिलेगी, ताकि वे दूसरा काम देख सकें।"
+  },
+  "search": {
+    "title": "कामगार खोजें",
+    "description": "पास के कामगार, रिव्यू और मज़दूरी के साथ।",
+    "name": "नाम या शब्द",
+    "namePlaceholder": "रमेश, बाथरूम, वायरिंग…",
+    "trade": "काम",
+    "anyTrade": "कोई भी काम",
+    "area": "इसके पास",
+    "radius": "दूरी",
+    "within": "{km} किमी के अंदर",
+    "rating": "रेटिंग",
+    "anyRating": "कोई भी रेटिंग",
+    "atLeast": "{rating} या ज़्यादा",
+    "sort": "क्रम",
+    "sorts": {
+      "distance": "सबसे पास पहले",
+      "rating": "सबसे अच्छी रेटिंग पहले",
+      "experience": "सबसे ज़्यादा अनुभव पहले"
+    },
+    "availableNow": "अभी उपलब्ध",
+    "now": "अभी",
+    "new": "नए",
+    "empty": "कोई कामगार नहीं मिला",
+    "emptyBody": "दूरी बढ़ाएँ या कोई फ़िल्टर हटाएँ।",
+    "reset": "50 किमी में सब खोजें",
+    "more": "और दिखाएँ"
+  },
+  "offerTo": {
+    "button": "काम ऑफ़र करें",
+    "title": "{name} के लिए कौन सा काम?",
+    "none": "इस कामगार के काम का आपका कोई खुला काम नहीं है। पहले काम पोस्ट करें।",
+    "sent": "ऑफ़र भेजा गया। कामगार को सूचना मिलेगी।"
+  },
+  "preview": {
+    "note": "हायरर को यही दिखता है।",
+    "edit": "प्रोफ़ाइल बदलें"
+  },
+  "workHistory": {
+    "title": "काम का इतिहास",
+    "description": "पुराने काम जो आपका हुनर दिखाते हैं।",
+    "add": "पुराना काम जोड़ें",
+    "empty": "अभी कोई पुराना काम नहीं",
+    "emptyBody": "पुराने काम वाली प्रोफ़ाइल पर हायरर ज़्यादा भरोसा करते हैं।",
+    "what": "आपने क्या किया?",
+    "whatPlaceholder": "3 मंज़िला घर की वायरिंग",
+    "employer": "किसके लिए (वैकल्पिक)",
+    "from": "किस साल से",
+    "to": "किस साल तक",
+    "toHint": "खाली: अभी भी वहीं",
+    "yearsWrong": "यह पहले साल से पहले है।",
+    "details": "ब्योरा (वैकल्पिक)",
+    "save": "प्रोफ़ाइल में जोड़ें",
+    "added": "प्रोफ़ाइल में जोड़ा गया।",
+    "remove": "{title} हटाएँ",
+    "removeTitle": "इसे प्रोफ़ाइल से हटाएँ?",
+    "removeYes": "हटाएँ",
+    "removed": "हटाया गया।"
+  },
+  "portfolio": {
+    "title": "मेरे काम की फ़ोटो",
+    "description": "{max} में से {count} फ़ोटो। हायरर इन्हें आपकी प्रोफ़ाइल पर देखते हैं।",
+    "add": "फ़ोटो जोड़ें",
+    "empty": "अभी कोई फ़ोटो नहीं",
+    "emptyBody": "पूरा किया काम दिखाएँ। एक अच्छी फ़ोटो लंबे लेख से ज़्यादा कहती है।",
+    "photo": "आपके काम की फ़ोटो",
+    "caption": "इसमें क्या है? (वैकल्पिक)",
+    "captionPlaceholder": "नया बाथरूम, सेक्टर 45",
+    "save": "प्रोफ़ाइल में जोड़ें",
+    "added": "फ़ोटो जोड़ी गई।",
+    "remove": "फ़ोटो हटाएँ",
+    "removeTitle": "यह फ़ोटो हटाएँ?",
+    "removeBody": "यह प्रोफ़ाइल से हटकर हमेशा के लिए मिट जाएगी।",
+    "removed": "फ़ोटो हटाई गई।"
+  },
+  "availability": {
+    "title": "उपलब्धता",
+    "description": "आप कब काम कर सकते हैं।",
+    "on": "काम पर",
+    "off": "काम पर नहीं",
+    "until": "{time} तक तुरंत काम आएँगे।",
+    "offHint": "पास के तुरंत काम पाने के लिए चालू करें।",
+    "howLong": "इतनी देर काम पर रहें",
+    "hours": "{n} घंटे",
+    "week": "आम हफ़्ता",
+    "from": "से",
+    "to": "तक",
+    "wrong": "अंत शुरू के बाद होना चाहिए।",
+    "note": "हायरर के लिए नोट (वैकल्पिक)",
+    "noteHint": "प्रोफ़ाइल पर दिखेगा, जैसे: त्योहार पर काम नहीं।",
+    "days": {
+      "mon": "सोमवार",
+      "tue": "मंगलवार",
+      "wed": "बुधवार",
+      "thu": "गुरुवार",
+      "fri": "शुक्रवार",
+      "sat": "शनिवार",
+      "sun": "रविवार"
+    },
+    "short": {
+      "mon": "सोम",
+      "tue": "मंगल",
+      "wed": "बुध",
+      "thu": "गुरु",
+      "fri": "शुक्र",
+      "sat": "शनि",
+      "sun": "रवि"
+    }
+  },
+  "onboarding": {
+    "title": "प्रोफ़ाइल बनाएँ",
+    "description": "तीन छोटे कदम, फिर पास के हायरर आपको ढूँढ सकेंगे।",
+    "step": "कदम {n}, कुल {of}",
+    "next": "आगे",
+    "finish": "प्रकाशित करें और काम पर आएँ",
+    "hints": {
+      "about": "हायरर सबसे पहले आपका नाम और फ़ोटो देखते हैं।",
+      "trade": "आपके हुनर से तय होता है कि कौन से काम आप तक पहुँचें।",
+      "area": "पिन वहाँ रखें जहाँ से आप निकलते हैं। दूसरों को लगभग 500 मीटर इधर-उधर की जगह दिखती है।"
+    },
+    "doneTitle": "आप तैयार हैं",
+    "doneBody": "प्रोफ़ाइल प्रकाशित है और आप 4 घंटे काम पर हैं। पास के तुरंत काम अब आपके होम पर आएँगे।",
+    "toDashboard": "होम पर जाएँ",
+    "addPhotos": "काम की फ़ोटो जोड़ें"
+  },
+  "register": {
+    "title": "Workly से जुड़ें",
+    "description": "बस एक फ़ोन नंबर चाहिए। एक ही खाते से काम और भर्ती दोनों कर सकते हैं।",
+    "have": "खाता है?",
+    "signIn": "साइन इन करें",
+    "worker": {
+      "title": "मुझे काम चाहिए",
+      "one": "पास के काम, मज़दूरी पहले से साफ़",
+      "two": "रखे जाने तक आपका नंबर निजी",
+      "three": "रिव्यू जो अगला काम दिलाएँ",
+      "cta": "काम खोजें"
+    },
+    "hire": {
+      "title": "मुझे कामगार चाहिए",
+      "one": "तुरंत काम पास के 5 सबसे अच्छे कामगारों से पूछता है",
+      "two": "पहले हुनर, दूरी और रिव्यू देखें",
+      "three": "कामगार को सीधे पैसे, कोई कमीशन नहीं",
+      "cta": "काम पोस्ट करें"
+    }
+  },
+  "notificationPrefs": {
+    "title": "सूचना सेटिंग्स",
+    "description": "चुनें कि आपको किस बारे में सूचना चाहिए।",
+    "always": "ऑफ़र, चल रहे काम, सुरक्षा और खाते के संदेश हमेशा आते हैं। एक छूटा तो काम जा सकता है।",
+    "groups": {
+      "APPLICATIONS": "आवेदन",
+      "REVIEWS": "रिव्यू",
+      "JOB_CLOSING": "बंद हुए काम"
+    },
+    "hints": {
+      "APPLICATIONS": "किसी ने आवेदन किया या आपके आवेदन का जवाब आया",
+      "REVIEWS": "नए रिव्यू, जवाब और रेटिंग की याद",
+      "JOB_CLOSING": "काम बंद हुआ या किसी और को मिला"
+    }
+  },
+  "privacySettings": {
+    "title": "गोपनीयता",
+    "description": "दूसरे क्या देखते हैं, आपका डेटा और खाता।",
+    "sharedTitle": "क्या निजी रहता है",
+    "shared": {
+      "phone": "भर्ती पक्की होने तक आपका फ़ोन नंबर।",
+      "location": "आपकी सही जगह। दूसरों को लगभग 500 मीटर इधर-उधर की जगह दिखती है।",
+      "address": "किसी को रखने तक काम का पता।"
+    },
+    "readPrivacy": "गोपनीयता सूचना",
+    "readTerms": "शर्तें",
+    "exportTitle": "अपना डेटा डाउनलोड करें",
+    "exportBody": "एक फ़ाइल जिसमें आपके बारे में सब कुछ है। दिन में दो बार ले सकते हैं।",
+    "export": "डाउनलोड करें",
+    "exporting": "इकट्ठा कर रहे हैं…",
+    "exported": "फ़ाइल डाउनलोड हुई।",
+    "deleteTitle": "खाता हटाएँ",
+    "deleteBody": "खाता तुरंत छिप जाता है और 14 दिन बाद मिट जाता है। तब तक आप मन बदल सकते हैं।",
+    "delete": "मेरा खाता हटाएँ",
+    "deleteAsk": "खाता हटाएँ?",
+    "deleteAskBody": "प्रोफ़ाइल अभी रुक जाएगी और खुले काम रद्द होंगे। 14 दिन बाद आपका सारा डेटा मिट जाएगा और वापस नहीं आएगा।",
+    "deletionAsked": "खाता 14 दिन में हट जाएगा।",
+    "deletionOn": "खाता {date} को मिटा दिया जाएगा।",
+    "keep": "मेरा खाता रखें",
+    "deletionStopped": "खाता बना रहेगा। दिखने के लिए प्रोफ़ाइल फिर प्रकाशित करें।"
+  },
+  "policy": {
+    "updated": "पिछला बदलाव {date}",
+    "privacy": {
+      "title": "गोपनीयता सूचना",
+      "lead": "हम क्या रखते हैं, कौन देखता है, और इसे कैसे हटाएँ।"
+    },
+    "terms": {
+      "title": "शर्तें",
+      "lead": "Workly इस्तेमाल करने के नियम, सीधे शब्दों में।"
+    }
+  },
+  "error": {
+    "title": "इस पेज पर कुछ गड़बड़ हुई",
+    "body": "आपका डेटा सुरक्षित है। फिर से कोशिश करें या शुरुआती पेज पर जाएँ।"
+  },
+  "titles": {
+    "register": "अपना खाता बनाएँ",
+    "verifyOtp": "कोड दर्ज करें",
+    "onboarding": "अपनी प्रोफ़ाइल बनाएँ",
+    "workerProfile": "मेरी प्रोफ़ाइल",
+    "workerProfilePreview": "प्रोफ़ाइल पूर्वावलोकन",
+    "availability": "उपलब्धता",
+    "portfolio": "पोर्टफ़ोलियो",
+    "workHistory": "कार्य इतिहास",
+    "jobFeed": "आपके पास की नौकरियाँ",
+    "jobDetail": "नौकरी का विवरण",
+    "myApplications": "मेरे आवेदन",
+    "offerDetail": "प्रस्ताव",
+    "workerAssignments": "मेरा काम",
+    "assignmentDetail": "कार्य",
+    "myReviews": "समीक्षाएँ",
+    "hireDashboard": "काम पर रखें",
+    "demandProfile": "आपकी प्रोफ़ाइल",
+    "workerSearch": "कामगार खोजें",
+    "publicWorker": "कामगार प्रोफ़ाइल",
+    "myJobs": "मेरी नौकरियाँ",
+    "jobPost": "नौकरी पोस्ट करें",
+    "myJobDetail": "नौकरी",
+    "candidates": "आवेदक",
+    "hireAssignments": "काम पर रखे कामगार",
+    "inbox": "सूचनाएँ",
+    "myReports": "मेरी शिकायतें",
+    "reportDetail": "शिकायत",
+    "settings": "सेटिंग्स",
+    "accountSettings": "खाता",
+    "sessions": "साइन-इन डिवाइस",
+    "notificationPrefs": "सूचना सेटिंग्स",
+    "verification": "सत्यापन",
+    "blockedUsers": "ब्लॉक किए गए लोग",
+    "privacySettings": "गोपनीयता",
+    "adminOverview": "एडमिन अवलोकन",
+    "adminUsers": "उपयोगकर्ता",
+    "adminUserDetail": "उपयोगकर्ता",
+    "adminJobs": "नौकरियाँ",
+    "adminJobDetail": "नौकरी",
+    "adminVerification": "सत्यापन",
+    "adminReviews": "समीक्षाएँ",
+    "adminReports": "शिकायतें",
+    "adminReportDetail": "शिकायत",
+    "adminAnalytics": "विश्लेषण",
+    "adminAudit": "ऑडिट लॉग",
+    "adminSystem": "सिस्टम",
+    "adminMatchConfigs": "मिलान",
+    "adminRoles": "एडमिन भूमिकाएँ",
+    "signIn": "साइन इन",
+    "workerDashboard": "होम"
   }
 }

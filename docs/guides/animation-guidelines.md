@@ -12,7 +12,6 @@ make the user wait, and it switches off for users who ask their OS for reduced m
 | `PageTransition` | Already applied to every marketplace page via `(marketplace)/template.tsx` |
 | `AnimatedNumber` | Match scores, counters |
 | `CheckmarkDraw` | Confirmed hire, review submitted |
-| `RadarRings` | Instant dispatch in progress |
 | `Pulse` | Recording / available-now dot |
 
 ```tsx

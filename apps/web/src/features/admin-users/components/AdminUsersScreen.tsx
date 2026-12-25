@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { StaggerList } from "@/components/motion/StaggerList";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -46,7 +47,7 @@ export function AdminUsersScreen() {
           options={[{ value: "", label: t("statusAll") }, ...["ACTIVE", "SUSPENDED", "DEACTIVATED"].map((s) => ({ value: s, label: L.status(s) }))]}
         />
       </form>
-      {list.isError ? <p role="alert" className="text-danger">{L.error(list.error)}</p> : null}
+      {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}
       {list.isSuccess && items.length === 0 ? <EmptyState icon="user" title={t("empty")} /> : null}
       <StaggerList
         items={items}

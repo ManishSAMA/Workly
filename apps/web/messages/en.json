@@ -23,7 +23,8 @@
     "roleHire": "Hire",
     "account": "Account",
     "postJob": "Post a job",
-    "hired": "Hired"
+    "hired": "Hired",
+    "unread": "unread"
   },
   "public": {
     "signIn": "Sign in",
@@ -62,7 +63,8 @@
     "submit": "Send code",
     "demoNote": "Demo mode: the code is shown on the next screen.",
     "rateLimited": "Too many codes requested. Try again in {seconds} seconds.",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "agree": "By signing in you accept the <terms>Terms</terms> and the <privacy>Privacy Notice</privacy>."
   },
   "workerDashboard": {
     "greeting": "Namaste",
@@ -85,215 +87,10 @@
     "onDutyHint": "Hirers nearby can send you jobs",
     "offDutyHint": "Turn on to get instant jobs",
     "jobsCount": "{n, plural, one {# job} other {# jobs}}",
-    "dutyLabel": "On duty: hirers nearby can send you instant jobs"
-  },
-  "dispatch": {
-    "title": "Finding a worker",
-    "subtitle": "We offered this job to the 5 best matches nearby. The first to accept gets it.",
-    "waiting": "Waiting for 5 workers…",
-    "sampleNote": "Preview of the instant-dispatch screen."
-  },
-  "placeholder": {
-    "endpoints": "Backend endpoints",
-    "body": "This screen is part of the plan and will be built with its backend module."
-  },
-  "screens": {
-    "register": {
-      "title": "Create your account",
-      "description": "Sign up with your phone number. You can be a worker, hire, or both."
-    },
-    "verifyOtp": {
-      "title": "Enter the code",
-      "description": "We sent a 6-digit code to your phone."
-    },
-    "policy": {
-      "title": "Policy",
-      "description": "Privacy policy and terms of use."
-    },
-    "onboarding": {
-      "title": "Set up your profile",
-      "description": "Fill in your profile by typing, or just speak and we fill it in for you."
-    },
-    "workerProfile": {
-      "title": "My profile",
-      "description": "Your trades, skills, rate and service area."
-    },
-    "workerProfilePreview": {
-      "title": "Profile preview",
-      "description": "See your profile the way people hiring see it."
-    },
-    "availability": {
-      "title": "Availability",
-      "description": "Your weekly schedule and days you are away."
-    },
-    "portfolio": {
-      "title": "Portfolio",
-      "description": "Photos of your past work."
-    },
-    "workHistory": {
-      "title": "Work history",
-      "description": "Places and people you have worked for before."
-    },
-    "jobFeed": {
-      "title": "Jobs near you",
-      "description": "Jobs that match your trades, ranked for you."
-    },
-    "jobDetail": {
-      "title": "Job details",
-      "description": "Pay, place, timing and how to apply."
-    },
-    "myApplications": {
-      "title": "My applications",
-      "description": "Jobs you applied to and offers you received."
-    },
-    "offerDetail": {
-      "title": "Offer",
-      "description": "Accept or decline this offer."
-    },
-    "workerAssignments": {
-      "title": "My work",
-      "description": "Jobs you are hired for."
-    },
-    "assignmentDetail": {
-      "title": "Assignment",
-      "description": "Status, timeline, contact and next steps."
-    },
-    "myReviews": {
-      "title": "Reviews",
-      "description": "What people said about your work."
-    },
-    "hireDashboard": {
-      "title": "Hire",
-      "description": "Post a job or find a worker nearby."
-    },
-    "demandProfile": {
-      "title": "Your hiring profile",
-      "description": "Household or business details shown to workers."
-    },
-    "workerSearch": {
-      "title": "Find workers",
-      "description": "Search by trade and area. Filters, list and map."
-    },
-    "publicWorker": {
-      "title": "Worker profile",
-      "description": "Skills, reviews and trust badges. Send an offer."
-    },
-    "myJobs": {
-      "title": "My jobs",
-      "description": "Jobs you posted."
-    },
-    "jobPost": {
-      "title": "Post a job",
-      "description": "A few short steps. Your draft is saved as you go."
-    },
-    "myJobDetail": {
-      "title": "Job",
-      "description": "Details, edit, close or repost."
-    },
-    "candidates": {
-      "title": "Candidates",
-      "description": "Shortlist, reject or select applicants."
-    },
-    "hireAssignments": {
-      "title": "Hired workers",
-      "description": "Workers you hired and their progress."
-    },
-    "inbox": {
-      "title": "Notifications",
-      "description": "Updates about your jobs and work."
-    },
-    "myReports": {
-      "title": "My reports",
-      "description": "Problems you reported and their status."
-    },
-    "reportDetail": {
-      "title": "Report",
-      "description": "Report details and your statement."
-    },
-    "settings": {
-      "title": "Settings",
-      "description": "Account, language, privacy and safety."
-    },
-    "accountSettings": {
-      "title": "Account",
-      "description": "Name, language, roles and deactivation."
-    },
-    "sessions": {
-      "title": "Signed-in devices",
-      "description": "See and sign out other devices."
-    },
-    "notificationPrefs": {
-      "title": "Notification settings",
-      "description": "Choose which optional updates you get."
-    },
-    "verification": {
-      "title": "Verification (demo)",
-      "description": "Trust badges. Verification is simulated in this version."
-    },
-    "blockedUsers": {
-      "title": "Blocked people",
-      "description": "People you blocked."
-    },
-    "privacySettings": {
-      "title": "Privacy",
-      "description": "Consents, data export and account deletion."
-    },
-    "adminOverview": {
-      "title": "Admin overview",
-      "description": "Key numbers and open cases."
-    },
-    "adminUsers": {
-      "title": "Users",
-      "description": "Search, suspend, revoke sessions."
-    },
-    "adminUserDetail": {
-      "title": "User",
-      "description": "Account details and actions."
-    },
-    "adminJobs": {
-      "title": "Jobs",
-      "description": "Moderate jobs and job photos."
-    },
-    "adminJobDetail": {
-      "title": "Job",
-      "description": "Job details and moderation."
-    },
-    "adminVerification": {
-      "title": "Verification",
-      "description": "Review verification records."
-    },
-    "adminReviews": {
-      "title": "Reviews",
-      "description": "Moderate reviews and responses."
-    },
-    "adminReports": {
-      "title": "Reports",
-      "description": "Safety reports queue."
-    },
-    "adminReportDetail": {
-      "title": "Report",
-      "description": "Case details, notes and decision."
-    },
-    "adminAnalytics": {
-      "title": "Analytics",
-      "description": "Daily metrics."
-    },
-    "adminAudit": {
-      "title": "Audit log",
-      "description": "Every privileged action, with reasons."
-    },
-    "adminSystem": {
-      "title": "System",
-      "description": "Queues, dead jobs and dependencies."
-    },
-    "adminMatchConfigs": {
-      "title": "Match configs",
-      "description": "Versions of the ranking weights."
-    },
-    "adminRoles": {
-      "title": "Admin roles",
-      "description": "Grant and revoke admin roles."
-    }
+    "dutyLabel": "On duty: hirers nearby can send you instant jobs",
+    "notPublished": "Hirers cannot find you: your profile is not published.",
+    "toPublish": "Open profile",
+    "noJobs": "No open jobs in your trade near you today."
   },
   "verifyOtp": {
     "title": "Enter the code",
@@ -398,7 +195,11 @@
     "PROJECT": "Project",
     "EMPLOYMENT": "Job opening",
     "WORKER": "Worker",
-    "DEMAND": "Hirer"
+    "DEMAND": "Hirer",
+    "SHORTLISTED": "Shortlisted",
+    "COMPLETION_PENDING": "Waiting for the check",
+    "REMOVED": "Removed",
+    "DELETED": "Deleted"
   },
   "unit": {
     "DAY": "day",
@@ -419,7 +220,47 @@
     "NOT_PENDING": "Someone decided this request already.",
     "ADMIN_ROLE_REQUIRED": "Your admin role does not give access to this.",
     "VERIFICATION_PENDING": "This check is in review already.",
-    "VERIFICATION_VERIFIED": "This check is verified already."
+    "VERIFICATION_VERIFIED": "This check is verified already.",
+    "JOB_EXPIRED": "This job has ended.",
+    "USER_UNAVAILABLE": "This person is not available.",
+    "ALREADY_HIRED": "This worker is hired for this job already.",
+    "ALREADY_ON_A_JOB": "You have an instant job already. Finish it first.",
+    "WORK_AWAITING_CONFIRMATION": "Confirm the finished work on this job first.",
+    "ALREADY_REPORTED": "You reported this already. We are looking into it.",
+    "ALREADY_RESPONDED": "This review has an answer already.",
+    "LIVE_ASSIGNMENTS": "You have running work. Finish or cancel it first.",
+    "DELETION_ALREADY_REQUESTED": "Your account is waiting for deletion already.",
+    "ADMIN_ROLE_HELD": "Hand over your admin role first.",
+    "EMAIL_UNAVAILABLE": "We could not send the email. Try again later.",
+    "OUTCOME_DOES_NOT_FIT": "This decision does not fit this kind of report.",
+    "JOB_NOT_ACTIVE": "This job is not running any more.",
+    "INVALID_STATE": "This changed in the meantime. Refresh the page.",
+    "RATE_LIMITED": "Too many tries. Wait a little and try again.",
+    "VALIDATION_FAILED": "Something is missing or not allowed. Check the form.",
+    "NOT_FOUND": "This does not exist, or you cannot see it.",
+    "PROFILE_NOT_FOUND": "Create your profile first.",
+    "PROFILE_SUSPENDED": "Our team paused this profile. Look in your inbox.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "INTERNAL_ERROR": "The server has a problem. Try again in a moment.",
+    "FILE_TOO_LARGE": "This picture is too large. The limit is 5 MB.",
+    "PAYLOAD_TOO_LARGE": "This picture is too large. The limit is 5 MB.",
+    "UNSUPPORTED_MEDIA_TYPE": "This is not a JPEG, PNG or WebP picture.",
+    "PAYMENT_CONFIRMATION_REQUIRED": "Confirm that you were paid.",
+    "REVIEW_WINDOW_CLOSED": "The time to rate is over.",
+    "ALREADY_GRANTED": "This person has this role already.",
+    "ALREADY_REVIEWED": "You reviewed this work already.",
+    "CANNOT_REVOKE_OWN_SUPER_ADMIN": "You cannot remove your own super admin role.",
+    "CSRF_FAILED": "Refresh the page and try again.",
+    "IDEMPOTENCY_IN_PROGRESS": "We are still working on this. Wait a moment.",
+    "IDEMPOTENCY_KEY_REUSED": "Refresh the page and try again.",
+    "INSTANT_JOBS_USE_OFFERS": "You cannot apply for an instant job. You get an offer when you are on duty.",
+    "OFFER_ALREADY_SENT": "This worker has an offer for this job already.",
+    "OFFER_EXPIRED": "The time to answer this offer is over.",
+    "POSITION_ALREADY_FILLED": "Somebody else got this job first.",
+    "POSITION_NOT_OPEN": "This job does not take workers any more.",
+    "PROFILE_INCOMPLETE": "Fill in your profile first.",
+    "SESSION_NOT_FOUND": "This device is signed out already.",
+    "STALE_VERSION": "This changed in the meantime. Refresh the page."
   },
   "common2": {
     "save": "Save",
@@ -435,7 +276,10 @@
     "perUnit": "/ {unit}",
     "verifiedDemo": "Demo verified",
     "rating": "Rating",
-    "none": "—"
+    "none": "—",
+    "close": "Close",
+    "goBack": "Go back",
+    "offline": "You are offline. What you see may be old."
   },
   "jobPost": {
     "title": "Post a job",
@@ -468,7 +312,10 @@
     "photoAdded": "Photo added",
     "posting": "Posting…",
     "findNow": "Find a worker now",
-    "post": "Post job"
+    "post": "Post job",
+    "detailsHint": "What is broken or needed, what the worker should bring.",
+    "saveDraft": "Save as draft",
+    "payNote": "You pay the worker directly, in cash or by UPI. Workly takes no commission."
   },
   "jobFeed": {
     "title": "Find jobs",
@@ -479,7 +326,12 @@
     "openings": "{count, plural, one {# place} other {# places}}",
     "appliedBadge": "Applied · {status}",
     "apply": "Apply",
-    "job": "Job"
+    "job": "Job",
+    "myApplications": "My applications",
+    "emptyWait": "There is no open job in your trade and distance. Look again later.",
+    "toProfile": "Open my profile",
+    "all": "All",
+    "noneOfKind": "No job of this kind near you."
   },
   "myJobs": {
     "title": "My jobs",
@@ -487,7 +339,13 @@
     "description": "Your jobs and the workers you hired.",
     "emptyTitle": "No jobs yet",
     "emptyBody": "Post your first job. An instant job goes to the 5 best workers near you at the same time.",
-    "hiredCount": "{filled}/{openings} hired"
+    "hiredCount": "{filled}/{openings} hired",
+    "running": "Running",
+    "drafts": "Drafts",
+    "past": "Past",
+    "noneHere": "Nothing here.",
+    "toConfirm": "{name} finished “{title}”. Is it done?",
+    "check": "Check the work"
   },
   "jobDetail": {
     "cancelJob": "Cancel job",
@@ -527,7 +385,16 @@
     "you": "You",
     "bestMatch": "Best match",
     "why": "Why {name}",
-    "scoreDetail": "Score details ({score} of 100)"
+    "scoreDetail": "Score details ({score} of 100)",
+    "publish": "Publish",
+    "published": "Published. Workers can see it now.",
+    "draftNote": "This is a draft. Nobody else sees it until you publish.",
+    "deleteDraft": "Delete draft",
+    "deleteAsk": "Delete this draft?",
+    "draftDeleted": "Draft deleted.",
+    "cancelBody": "Open offers and applications end. Everybody waiting is told.",
+    "repost": "Post again",
+    "photo": "Photo of the job"
   },
   "assignments": {
     "workerTitle": "My work",
@@ -550,14 +417,81 @@
     "comment": "Comment (optional)",
     "submitReview": "Send review",
     "thanks": "Thank you for your review.",
-    "youRated": "You gave {name} {score}/5."
+    "youRated": "You gave {name} {score}/5.",
+    "live": "Running",
+    "past": "Finished",
+    "noneHere": "Nothing here.",
+    "findWork": "Find jobs",
+    "findWorkers": "Find workers",
+    "steps": {
+      "CONFIRMED": "Hired",
+      "IN_PROGRESS": "Working",
+      "COMPLETION_PENDING": "Check",
+      "COMPLETED": "Done"
+    },
+    "codeTitle": "Your start code",
+    "codeBody": "Tell it to {name} when they are at your door, not before. It proves that the right person came.",
+    "startCodeHint": "The hirer sees 6 digits on this page. Ask for them when you arrive.",
+    "started": "Work started.",
+    "runningTitle": "The work is running",
+    "runningBody": "When it is done, {name} sends you a photo and you confirm. Pay them directly.",
+    "closeWork": "Finish without a photo",
+    "closeAsk": "Is the work done?",
+    "closeBody": "This closes the work for both of you. Then you can rate each other.",
+    "closeYes": "Yes, it is done",
+    "closed": "Work completed.",
+    "waitingConfirm": "You handed the work in. {name} confirms it now. Without an answer it closes by itself.",
+    "checkTitle": "{name} says it is done",
+    "confirmWork": "Yes, the work is done",
+    "notRight": "Not right? Call them first. If you cannot agree, use Report below.",
+    "proofPhoto": "Photo of the finished work",
+    "beforePhoto": "Photo before the work",
+    "handInTitle": "Finished? Hand it in",
+    "afterPhoto": "Photo of the finished work",
+    "whatDone": "What did you do?",
+    "wasPaid": "The hirer paid me",
+    "handIn": "Hand in the work",
+    "handedIn": "Handed in. The hirer confirms it now.",
+    "payWorker": "The hirer pays you directly, in cash or by UPI.",
+    "payHirer": "Pay {name} directly, in cash or by UPI. Workly never handles the money.",
+    "directions": "Directions",
+    "cancelWork": "Cancel the work",
+    "cancelBody": "{name} is told at once.",
+    "cancelYes": "Yes, cancel",
+    "cancelled": "Work cancelled.",
+    "reviewUntil": "You can rate until {date}.",
+    "reviewClosed": "The time to rate is over."
   },
   "inbox": {
     "title": "Inbox",
     "description": "Offers, hires and reviews.",
     "emptyTitle": "No notifications yet",
     "emptyBody": "Offers, hires and reviews show here.",
-    "new": "New"
+    "new": "New",
+    "settings": "Notification settings",
+    "older": "Show older",
+    "kinds": {
+      "OFFER_RECEIVED": "New job offer",
+      "OFFER_ACCEPTED": "Your offer was accepted",
+      "OFFER_FILLED": "The job went to someone else",
+      "DISPATCH_FALLBACK": "Nobody accepted in time",
+      "APPLICATION_RECEIVED": "New application",
+      "APPLICATION_SELECTED": "You are hired",
+      "APPLICATION_REJECTED": "Not this time",
+      "APPLICATION_EXPIRED": "The job closed without an answer",
+      "ASSIGNMENT_CANCELLED": "Work cancelled",
+      "ASSIGNMENT_COMPLETED": "Work completed",
+      "COMPLETION_PENDING": "Please confirm the work",
+      "REVIEW_RECEIVED": "New review",
+      "REVIEW_REQUESTED": "Leave a review",
+      "REVIEW_RESPONSE": "Your review got an answer",
+      "JOB_EXPIRED": "Your job has ended",
+      "JOB_SUSPENDED": "Your job was taken down",
+      "REPORT_RESOLVED": "Answer to your report",
+      "VERIFICATION_DECIDED": "Verification decided",
+      "ACCOUNT_DELETION": "Your account will be deleted",
+      "WARNING": "A warning from Workly"
+    }
   },
   "offers": {
     "title": "Job offers",
@@ -576,7 +510,9 @@
     "accept": "Accept job",
     "decline": "Not now",
     "instantBand": "Instant job · first to accept gets it",
-    "waiting": "{n} waiting"
+    "waiting": "{n} waiting",
+    "openAssignment": "Open the work",
+    "closedNote": "This offer is closed. New offers show on your home page."
   },
   "time": {
     "expired": "expired",
@@ -607,7 +543,29 @@
     "locationFailed": "Location is not available. We use the centre of your locality.",
     "locationDone": "Location added",
     "useLocation": "Use my location",
-    "save": "Save profile"
+    "save": "Save profile",
+    "photo": "Your photo",
+    "bioHint": "What you do best, tools you have, languages you speak.",
+    "negotiable": "We can talk about the wage",
+    "radius": "How far you go for work",
+    "km": "{km} km",
+    "nowPublished": "Published. Hirers can find you now.",
+    "nowPaused": "Paused. Hirers cannot find you now.",
+    "publishedHint": "Hirers near you can find you and send offers.",
+    "hiddenHint": "Nobody can find you until you publish.",
+    "sections": {
+      "about": "About you",
+      "trade": "Your trade",
+      "area": "Your area"
+    },
+    "links": {
+      "preview": "See as a hirer",
+      "portfolio": "Photos of my work",
+      "availability": "Availability",
+      "history": "Work history",
+      "reviews": "Reviews",
+      "verification": "Verification"
+    }
   },
   "publicWorker": {
     "unavailable": "This profile is not available.",
@@ -615,7 +573,14 @@
     "years": "{count, plural, one {# year} other {# years}}",
     "reviews": "Reviews",
     "noReviews": "No reviews yet. New workers start at a rating of 4.0.",
-    "scoreOf": "{score} of 5"
+    "scoreOf": "{score} of 5",
+    "unavailableBody": "The worker paused it, or the link is old.",
+    "pastWork": "Past work",
+    "pastWorkPhoto": "Photo of past work",
+    "history": "Work history",
+    "today": "today",
+    "selfDeclared": "In the worker's own words. Workly did not check it.",
+    "hours": "Usually works"
   },
   "consent": {
     "title": "Before you start",
@@ -666,7 +631,17 @@
     "groupAccount": "Account",
     "groupTrust": "Trust and safety",
     "groupPrefs": "Preferences",
-    "groupAdmin": "Admin"
+    "groupAdmin": "Admin",
+    "worker": "Worker profile",
+    "workerHint": "Trade, photos, hours and past work",
+    "privacy": "Privacy",
+    "privacyHint": "Download your data or delete the account",
+    "blocked": "Blocked people",
+    "blockedHint": "See and unblock",
+    "reports": "My reports",
+    "reportsHint": "Problems you told us about",
+    "notifications": "Notifications",
+    "notificationsHint": "Choose what you want to hear about"
   },
   "demandProfile": {
     "title": "Hirer profile",
@@ -693,7 +668,12 @@
       "jobs": "Jobs",
       "verification": "Verification",
       "audit": "Audit log",
-      "roles": "Roles"
+      "roles": "Roles",
+      "analytics": "Analytics",
+      "reports": "Reports",
+      "reviews": "Reviews",
+      "match": "Matching",
+      "system": "System"
     },
     "overview": {
       "title": "Overview",
@@ -710,7 +690,8 @@
       "average_review": "Average review",
       "pending_verifications": "Verification queue",
       "suspended_users": "Suspended users",
-      "review": "Review the queue →"
+      "review": "Review the queue →",
+      "open_reports": "Open reports"
     },
     "users": {
       "title": "Users",
@@ -752,7 +733,17 @@
       "job": "Job",
       "owner": "Hirer",
       "filled": "Filled",
-      "created": "Posted"
+      "created": "Posted",
+      "places": "Places and pay",
+      "hires": "Hires",
+      "noHires": "Nobody hired yet.",
+      "reports": "Reports",
+      "noReports": "No reports.",
+      "created_at": "Created",
+      "published_at": "Published",
+      "start_at": "Starts",
+      "expires_at": "Ends",
+      "cancel_reason": "Why cancelled"
     },
     "verification": {
       "title": "Verification queue",
@@ -792,6 +783,132 @@
         "TECH_ADMIN": "Tech admin",
         "SUPER_ADMIN": "Super admin"
       }
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "What happened each day, in Indian time.",
+      "range": "Period",
+      "lastDays": "{n} days",
+      "sign_ups": "New accounts",
+      "jobs": "Jobs posted",
+      "hires": "Hires",
+      "completed": "Work finished",
+      "peak": "Best day: {n}",
+      "chartLabel": "{title}: {total} in {days} days. Use the arrow keys to read each day.",
+      "funnel": "From posted to finished",
+      "funnelHint": "Of the jobs posted in this period, how many got to each step.",
+      "steps": {
+        "published": "Posted",
+        "with_interest": "Got an offer or application",
+        "hired": "Hired somebody",
+        "completed": "Finished"
+      },
+      "trades": "Most wanted trades",
+      "trade": "Trade",
+      "places": "Places filled",
+      "noJobs": "No jobs in this period.",
+      "asTable": "All numbers as a table",
+      "day": "Day"
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "The most urgent first, then the oldest.",
+      "open": "To do",
+      "closed": "Closed",
+      "empty": "Nothing here",
+      "urgent": "Urgent",
+      "line": "About {subject}, by {reporter}",
+      "repeat": "{count, plural, one {# report} other {# reports}} about this person",
+      "wrote": "{name} wrote",
+      "about": "What it is about",
+      "firstReport": "This is the first report about this person.",
+      "notes": "Internal notes",
+      "addNote": "Add a note",
+      "noteHint": "Only admins see it.",
+      "saveNote": "Save note",
+      "noteAdded": "Note saved.",
+      "decide": "Decide",
+      "take": "Take this report",
+      "taken": "This report is yours now.",
+      "assigned": "Taken by {name}",
+      "outcome": "Decision",
+      "outcomes": {
+        "NO_ACTION": "No action",
+        "WARNING": "Send a warning",
+        "CONTENT_REMOVED": "Remove the text",
+        "JOB_SUSPENDED": "Take the job down",
+        "ACCOUNT_SUSPENDED": "Suspend the account"
+      },
+      "outcomeHints": {
+        "NO_ACTION": "The report is closed. Nothing else changes.",
+        "WARNING": "The person gets your reason as a warning.",
+        "CONTENT_REMOVED": "Nobody sees the text any more and the rating is worked out again.",
+        "JOB_SUSPENDED": "No new hires. Open offers and running work on this job end.",
+        "ACCOUNT_SUSPENDED": "The person is signed out everywhere and cannot come back until an admin allows it."
+      },
+      "reason": "Reason",
+      "reasonHint": "The person who reported reads this. 5 to 300 characters.",
+      "close": "Close the report",
+      "resolved": "Report closed."
+    },
+    "reviews": {
+      "title": "Reviews",
+      "description": "Take down what breaks the rules. A bad rating alone is no reason.",
+      "show": "Show",
+      "PUBLISHED": "Published",
+      "REMOVED": "Taken down",
+      "score": "Score",
+      "any": "Any",
+      "upTo": "{n} or lower",
+      "empty": "No reviews",
+      "about": "About",
+      "remove": "Take down",
+      "restore": "Put back",
+      "removed": "Review taken down.",
+      "restored": "Review is back."
+    },
+    "system": {
+      "title": "System",
+      "description": "Is the background work running?",
+      "ok": "The worker is running",
+      "okHint": "Offers expire, finished work is confirmed and accounts are erased on time.",
+      "down": "The worker is not running",
+      "downHint": "Start it with: python -m app.worker. Until then nothing expires and no message is sent.",
+      "queue": {
+        "PENDING": "Waiting",
+        "RUNNING": "Running",
+        "RETRY": "Trying again",
+        "SUCCEEDED": "Done",
+        "DEAD": "Gave up"
+      },
+      "tasks": "Regular tasks",
+      "names": {
+        "hiring_expire_offers": "End offers nobody answered",
+        "hiring_expire_jobs": "End old jobs",
+        "hiring_auto_confirm_completion": "Confirm finished work by itself",
+        "privacy_execute_deletions": "Erase deleted accounts",
+        "health_purge_expired": "Clear old technical data"
+      },
+      "everyMin": "every {n} min",
+      "everyHour": "every {n} h",
+      "last": "Done {when}",
+      "never": "Not yet",
+      "dead": "Jobs that gave up",
+      "noDead": "None.",
+      "tries": "{n} tries",
+      "retry": "Try again",
+      "queued": "Queued again."
+    },
+    "match": {
+      "title": "Matching",
+      "description": "How workers are ranked for a job.",
+      "weights": "What counts, and how much",
+      "rules": "Rules",
+      "dispatch": "An instant job goes to the {n} best workers, who have {min} minutes to answer.",
+      "widen": "If too few are near, the search grows {factor} times, at most {n} time(s).",
+      "prior": "A new worker starts at {rating} stars. About {n} reviews outweigh that start.",
+      "experience": "Experience counts up to {years} years.",
+      "readOnly": "You cannot change this here. It is part of the code, so every change is tested."
     }
   },
   "theme": {
@@ -809,5 +926,403 @@
     "pinArea": "Using the centre of {area}.",
     "pinSet": "Pin set on the map.",
     "failed": "Could not get your location. Tap the map instead."
+  },
+  "photo": {
+    "choose": "Take or choose a photo",
+    "change": "Tap to change it",
+    "uploading": "Uploading…",
+    "ready": "Uploaded"
+  },
+  "safety": {
+    "report": "Report",
+    "reportTitle": "Report a problem",
+    "reportHint": "Our team reads every report. The other person is not told who reported them.",
+    "what": "What happened?",
+    "choose": "Choose one",
+    "describe": "Tell us more",
+    "describeHint": "At least 10 characters",
+    "send": "Send report",
+    "reportSent": "Report sent. We will tell you what we decide.",
+    "emergency": "If you are in danger now, call 112 first.",
+    "block": "Block",
+    "blockTitle": "Block {name}?",
+    "blockBody": "You will not see each other's jobs or profile, and cannot send each other offers. They are not told.",
+    "blocked": "{name} is blocked.",
+    "unblock": "Unblock",
+    "unblocked": "{name} is not blocked any more.",
+    "blockedTitle": "Blocked people",
+    "blockedEmpty": "You have not blocked anyone",
+    "blockedEmptyBody": "You can block someone from their profile, their job or your work with them.",
+    "since": "Blocked {when}",
+    "reportsTitle": "My reports",
+    "reportsDescription": "Problems you told us about, and what we decided.",
+    "reportsEmpty": "No reports",
+    "reportsEmptyBody": "If something goes wrong, use Report on the job, the profile or the work.",
+    "youWrote": "What you wrote",
+    "answer": "Our answer",
+    "waitingTitle": "We are looking into it",
+    "waitingBody": "You get a notification when we have decided.",
+    "statuses": {
+      "OPEN": "Received",
+      "ASSIGNED": "Being checked",
+      "AWAITING_INFO": "Waiting for information",
+      "RESOLVED": "Action taken",
+      "DISMISSED": "No action"
+    },
+    "targets": {
+      "USER": "About a person",
+      "JOB": "About a job",
+      "ASSIGNMENT": "About a hire",
+      "REVIEW": "About a review",
+      "REVIEW_RESPONSE": "About an answer to a review"
+    },
+    "categories": {
+      "NON_PAYMENT": "I was not paid",
+      "NO_SHOW": "They did not come",
+      "COMPLETION_DISPUTE": "The work is not done as agreed",
+      "FAKE_JOB": "The job is fake",
+      "FRAUD": "Fraud or a trick",
+      "HARASSMENT": "Harassment",
+      "UNSAFE_CONDITIONS": "Unsafe place or work",
+      "MISCONDUCT": "Bad behaviour",
+      "DISCRIMINATION": "Discrimination",
+      "INAPPROPRIATE_CONTENT": "Offensive text or photo",
+      "PRIVACY": "Shares private information",
+      "OTHER": "Something else"
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "description": "Ratings from finished work, in both directions.",
+    "rate": "How was it with {name}?",
+    "until": "open until {date}",
+    "write": "Write a review",
+    "received": "About you",
+    "given": "By you",
+    "receivedEmpty": "No reviews yet",
+    "receivedEmptyBody": "After finished work the other person can rate you.",
+    "givenEmpty": "You have not reviewed anyone",
+    "givenEmptyBody": "You can rate the other person after finished work.",
+    "answer": "Answer",
+    "reply": "Answer in public",
+    "yourAnswer": "Your answer",
+    "answerHint": "Everybody can read it. You can answer once.",
+    "sendAnswer": "Publish answer",
+    "answerSent": "Your answer is published."
+  },
+  "applications": {
+    "title": "My applications",
+    "description": "Jobs you applied for, and what happened.",
+    "findJobs": "Find jobs",
+    "empty": "No applications yet",
+    "emptyBody": "Apply for a job and follow it here.",
+    "waiting": "Waiting",
+    "closed": "Answered",
+    "waitingEmpty": "Nothing is waiting for an answer",
+    "closedEmpty": "No answers yet",
+    "openWork": "Open the work",
+    "withdraw": "Take back",
+    "withdrawTitle": "Take this application back?",
+    "withdrawBody": "The hirer cannot select you then. You can apply again while the job is open.",
+    "withdrawn": "Application taken back."
+  },
+  "jobFacts": {
+    "away": "{km} away",
+    "arrive": "Be there within {min} minutes",
+    "starts": "Starts {date}",
+    "days": "{count, plural, one {# day} other {# days}} of work",
+    "employment": {
+      "FULL_TIME": "Full time",
+      "PART_TIME": "Part time",
+      "CONTRACT": "Contract",
+      "TEMPORARY": "Temporary"
+    },
+    "about": "About the work",
+    "photo": "Photo {n} of the job",
+    "hirer": "Hirer",
+    "someone": "A hirer",
+    "noRating": "No reviews yet",
+    "jobsDone": "{count, plural, one {# job done} other {# jobs done}}",
+    "mapNote": "About where it is. You see the address when you are hired."
+  },
+  "jobView": {
+    "message": "Message to the hirer (optional)",
+    "messageHint": "For example: similar work you have done, or when you can start.",
+    "applying": "Sending…",
+    "applied": "Applied. The hirer has your application.",
+    "waiting": "The hirer has your application. You get a notification when they answer.",
+    "withdraw": "Take back",
+    "withdrawTitle": "Take this application back?",
+    "withdrawBody": "You can apply again while the job is open.",
+    "withdrawn": "Application taken back.",
+    "closed": "This job does not take applications any more.",
+    "thisHirer": "this hirer"
+  },
+  "candidates": {
+    "title": "Applicants",
+    "empty": "No applications yet",
+    "emptyBody": "Workers near you see this job. You get a notification when somebody applies.",
+    "open": "New",
+    "hired": "Hired",
+    "closed": "Closed",
+    "openEmpty": "No open applications.",
+    "hiredEmpty": "Nobody hired from the applications yet.",
+    "closedEmpty": "Nothing here.",
+    "reject": "Not this time",
+    "rejected": "We told them it is not this time.",
+    "rejectTitle": "Turn {name} down?",
+    "rejectBody": "They get a notification, so they can look for other work."
+  },
+  "search": {
+    "title": "Find workers",
+    "description": "Workers near you, with their reviews and wage.",
+    "name": "Name or word",
+    "namePlaceholder": "Ramesh, bathroom, wiring…",
+    "trade": "Trade",
+    "anyTrade": "Any trade",
+    "area": "Near",
+    "radius": "Distance",
+    "within": "Within {km} km",
+    "rating": "Rating",
+    "anyRating": "Any rating",
+    "atLeast": "{rating} or higher",
+    "sort": "Sort by",
+    "sorts": {
+      "distance": "Nearest first",
+      "rating": "Best rating first",
+      "experience": "Most experience first"
+    },
+    "availableNow": "Available now",
+    "now": "Now",
+    "new": "New",
+    "empty": "No workers found",
+    "emptyBody": "Search a larger distance or remove a filter.",
+    "reset": "Search everything within 50 km",
+    "more": "Show more"
+  },
+  "offerTo": {
+    "button": "Offer a job",
+    "title": "Which job for {name}?",
+    "none": "You have no open job in this worker's trade. Post one first.",
+    "sent": "Offer sent. The worker gets a notification."
+  },
+  "preview": {
+    "note": "This is what hirers see.",
+    "edit": "Edit profile"
+  },
+  "workHistory": {
+    "title": "Work history",
+    "description": "Past jobs that show what you can do.",
+    "add": "Add past work",
+    "empty": "No past work yet",
+    "emptyBody": "Hirers trust a profile with past work more.",
+    "what": "What did you do?",
+    "whatPlaceholder": "Wiring for a 3-floor house",
+    "employer": "For whom (optional)",
+    "from": "From year",
+    "to": "To year",
+    "toHint": "Empty: still working there",
+    "yearsWrong": "This is before the first year.",
+    "details": "Details (optional)",
+    "save": "Add to profile",
+    "added": "Added to your profile.",
+    "remove": "Remove {title}",
+    "removeTitle": "Remove this from your profile?",
+    "removeYes": "Remove",
+    "removed": "Removed."
+  },
+  "portfolio": {
+    "title": "Photos of my work",
+    "description": "{count} of {max} photos. Hirers see them on your profile.",
+    "add": "Add a photo",
+    "empty": "No photos yet",
+    "emptyBody": "Show finished work. One good photo says more than a long text.",
+    "photo": "Photo of your work",
+    "caption": "What does it show? (optional)",
+    "captionPlaceholder": "New bathroom, Sector 45",
+    "save": "Add to profile",
+    "added": "Photo added.",
+    "remove": "Delete photo",
+    "removeTitle": "Delete this photo?",
+    "removeBody": "It disappears from your profile and is deleted for good.",
+    "removed": "Photo deleted."
+  },
+  "availability": {
+    "title": "Availability",
+    "description": "When you can work.",
+    "on": "On duty",
+    "off": "Off duty",
+    "until": "Instant jobs come to you until {time}.",
+    "offHint": "Turn on to get instant jobs near you.",
+    "howLong": "Stay on duty for",
+    "hours": "{n} hours",
+    "week": "Usual week",
+    "from": "From",
+    "to": "To",
+    "wrong": "The end must be after the start.",
+    "note": "Note for hirers (optional)",
+    "noteHint": "Shown on your profile, for example: no work on festival days.",
+    "days": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "short": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "onboarding": {
+    "title": "Set up your profile",
+    "description": "Three short steps, then hirers near you can find you.",
+    "step": "Step {n} of {of}",
+    "next": "Next",
+    "finish": "Publish and go on duty",
+    "hints": {
+      "about": "Hirers see your name and photo first.",
+      "trade": "Your skills decide which jobs reach you.",
+      "area": "Set the pin where you start from. Others only see a point about 500 m around it."
+    },
+    "doneTitle": "You are live",
+    "doneBody": "Your profile is published and you are on duty for 4 hours. Instant jobs near you now come to your home page.",
+    "toDashboard": "Go to my home page",
+    "addPhotos": "Add photos of my work"
+  },
+  "register": {
+    "title": "Join Workly",
+    "description": "All you need is a phone number. You can work and hire with the same account.",
+    "have": "You have an account?",
+    "signIn": "Sign in",
+    "worker": {
+      "title": "I want work",
+      "one": "Jobs near you, with the pay shown first",
+      "two": "Your number stays private until you are hired",
+      "three": "Reviews that help you get the next job",
+      "cta": "Find work"
+    },
+    "hire": {
+      "title": "I want to hire",
+      "one": "An instant job asks the 5 best workers nearby",
+      "two": "See skills, distance and reviews first",
+      "three": "Pay the worker directly, no commission",
+      "cta": "Post a job"
+    }
+  },
+  "notificationPrefs": {
+    "title": "Notification settings",
+    "description": "Choose what you want to hear about.",
+    "always": "Offers, running work, safety and account messages always come. Missing one could cost you a job.",
+    "groups": {
+      "APPLICATIONS": "Applications",
+      "REVIEWS": "Reviews",
+      "JOB_CLOSING": "Closed jobs"
+    },
+    "hints": {
+      "APPLICATIONS": "Somebody applied, or your application was answered",
+      "REVIEWS": "New reviews, answers and reminders to rate",
+      "JOB_CLOSING": "A job ended or somebody else got it"
+    }
+  },
+  "privacySettings": {
+    "title": "Privacy",
+    "description": "What others see, your data and your account.",
+    "sharedTitle": "What stays private",
+    "shared": {
+      "phone": "Your phone number, until a hire is confirmed.",
+      "location": "Your exact place. Others see a point about 500 m around it.",
+      "address": "A job's address, until you hire somebody for it."
+    },
+    "readPrivacy": "Privacy Notice",
+    "readTerms": "Terms",
+    "exportTitle": "Download your data",
+    "exportBody": "One file with everything we hold about you. You can do this twice a day.",
+    "export": "Download",
+    "exporting": "Collecting…",
+    "exported": "Your file is downloaded.",
+    "deleteTitle": "Delete account",
+    "deleteBody": "Your account is hidden at once and erased after 14 days. Until then you can change your mind.",
+    "delete": "Delete my account",
+    "deleteAsk": "Delete your account?",
+    "deleteAskBody": "Your profile is paused and your open jobs are cancelled now. After 14 days everything about you is erased and cannot come back.",
+    "deletionAsked": "Your account will be deleted in 14 days.",
+    "deletionOn": "Your account will be erased on {date}.",
+    "keep": "Keep my account",
+    "deletionStopped": "Your account stays. Publish your profile again to be found."
+  },
+  "policy": {
+    "updated": "Last changed {date}",
+    "privacy": {
+      "title": "Privacy Notice",
+      "lead": "What we store, who sees it, and how you get rid of it."
+    },
+    "terms": {
+      "title": "Terms",
+      "lead": "The rules for using Workly, in plain words."
+    }
+  },
+  "error": {
+    "title": "Something broke on this page",
+    "body": "Your data is safe. Try again, or go back to the start page."
+  },
+  "titles": {
+    "register": "Create your account",
+    "verifyOtp": "Enter the code",
+    "onboarding": "Set up your profile",
+    "workerProfile": "My profile",
+    "workerProfilePreview": "Profile preview",
+    "availability": "Availability",
+    "portfolio": "Portfolio",
+    "workHistory": "Work history",
+    "jobFeed": "Jobs near you",
+    "jobDetail": "Job details",
+    "myApplications": "My applications",
+    "offerDetail": "Offer",
+    "workerAssignments": "My work",
+    "assignmentDetail": "Assignment",
+    "myReviews": "Reviews",
+    "hireDashboard": "Hire",
+    "demandProfile": "Your hiring profile",
+    "workerSearch": "Find workers",
+    "publicWorker": "Worker profile",
+    "myJobs": "My jobs",
+    "jobPost": "Post a job",
+    "myJobDetail": "Job",
+    "candidates": "Applicants",
+    "hireAssignments": "Hired workers",
+    "inbox": "Notifications",
+    "myReports": "My reports",
+    "reportDetail": "Report",
+    "settings": "Settings",
+    "accountSettings": "Account",
+    "sessions": "Signed-in devices",
+    "notificationPrefs": "Notification settings",
+    "verification": "Verification",
+    "blockedUsers": "Blocked people",
+    "privacySettings": "Privacy",
+    "adminOverview": "Admin overview",
+    "adminUsers": "Users",
+    "adminUserDetail": "User",
+    "adminJobs": "Jobs",
+    "adminJobDetail": "Job",
+    "adminVerification": "Verification",
+    "adminReviews": "Reviews",
+    "adminReports": "Reports",
+    "adminReportDetail": "Report",
+    "adminAnalytics": "Analytics",
+    "adminAudit": "Audit log",
+    "adminSystem": "System",
+    "adminMatchConfigs": "Matching",
+    "adminRoles": "Admin roles",
+    "signIn": "Sign in",
+    "workerDashboard": "Home"
   }
 }

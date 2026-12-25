@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { FadeIn } from "@/components/motion/FadeIn";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -21,7 +22,7 @@ export function AdminAuditScreen() {
   return (
     <section className="space-y-6">
       <ScreenHeader title={t("title")} description={t("description")} />
-      {q.isError ? <p role="alert" className="text-danger">{L.error(q.error)}</p> : null}
+      {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.isPending ? <Skeleton className="h-64" /> : null}
       {q.isSuccess && items.length === 0 ? <EmptyState icon="shield" title={t("empty")} /> : null}
       {items.length ? (

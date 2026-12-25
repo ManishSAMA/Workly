@@ -92,6 +92,8 @@ async def _full_profile(s: AsyncSession, wp: dict, *, owner_view: bool) -> dict:
         "skills": skills,
         "available_now": bool(until and until > now),
         "available_now_until": until if until and until > now else None,
+        "weekly_schedule": avail["weekly_schedule"] if avail else {},
+        "status_note": avail["status_note"] if avail else None,
         "reputation": {
             "review_count": rep["published_review_count"] if rep else 0,
             "average_score": float(rep["average_score"]) if rep and rep["average_score"] else None,
@@ -116,8 +118,6 @@ async def _full_profile(s: AsyncSession, wp: dict, *, owner_view: bool) -> dict:
             "photo_media_id": wp["photo_media_id"],
             "publication_state": wp["publication_state"],
             "preferences": wp["preferences"],
-            "weekly_schedule": avail["weekly_schedule"] if avail else {},
-            "status_note": avail["status_note"] if avail else None,
             "version": wp["version"],
         }
     return out
@@ -154,8 +154,10 @@ async def put_profile(sm: SM, user_id: uuid.UUID, body: WorkerProfileIn) -> dict
         if body.photo_media_id:
             await media_public.require_own_media(s, body.photo_media_id, user_id, "PROFILE_PHOTO")
 
-        lat, lng = (body.lat, body.lng) if body.lat is not None else (locality["lat"], locality["lng"])
         existing = await _profile_row(s, user_id)
+        # Saving without a point keeps the pin set earlier; only a new area moves it to that area's centre.
+        keep_point = body.lat is None and existing is not None and existing["locality_id"] == body.locality_id
+        lat, lng = (body.lat, body.lng) if body.lat is not None else (locality["lat"], locality["lng"])
         worker_id = existing["id"] if existing else new_id()
         params = {
             "id": worker_id,
@@ -174,8 +176,14 @@ async def put_profile(sm: SM, user_id: uuid.UUID, body: WorkerProfileIn) -> dict
             await execute(
                 s,
                 "UPDATE worker_profiles SET display_name = :name, bio = :bio, photo_media_id = :photo, "  # noqa: S608  only fixed SQL fragments are interpolated
-                "locality_id = :loc, base_location = ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, "
-                f"display_location = {SNAP}, location_precision = :prec, service_radius_km = :radius, "
+                "locality_id = :loc, "
+                + (
+                    ""
+                    if keep_point
+                    else "base_location = ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, "
+                    f"display_location = {SNAP}, location_precision = :prec, "
+                )
+                + "service_radius_km = :radius, "
                 "preferences = CAST(:prefs AS jsonb), version = version + 1, updated_at = now() WHERE id = :id",
                 **params,
             )
