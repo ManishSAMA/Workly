@@ -1,4 +1,4 @@
-/** Friendly message for an empty list or a screen that is not built yet. */
+/** Friendly message for an empty list, with the next step as `action` when there is one. */
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
 

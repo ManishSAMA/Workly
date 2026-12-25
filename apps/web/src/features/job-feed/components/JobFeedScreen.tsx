@@ -73,7 +73,7 @@ function JobTile({ j }: { j: Row }) {
         <p className="text-sm text-muted num">{j.locality_name} · {formatDistanceKm(Number(j.distance_km))} · {t("openings", { count: j.openings - j.filled_count })}</p>
         <div className="mt-auto flex items-end justify-between gap-3">
           <p className="text-xl font-extrabold num">{L.pay(j.pay_paise, j.pay_unit)}</p>
-          {j.my_application_status ? <Badge tone="success">{t("appliedBadge", { status: L.status(j.my_application_status) })}</Badge> : null}
+          {j.my_application_status ? <Badge tone="success">{L.status(j.my_application_status)}</Badge> : null}
         </div>
       </Card>
     </Link>

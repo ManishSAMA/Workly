@@ -35,6 +35,16 @@ export function NavProgress() {
     return () => clearTimeout(timer.current);
   }, [pathname]);
 
+  // React sometimes misses that the next page has arrived (seen in about one click of fifty on a
+  // slow phone): the page then stays where it is until something else renders. This beat is that
+  // something, and it runs only while a page change is on its way.
+  const [, beat] = useState(0);
+  useEffect(() => {
+    if (state !== "going") return;
+    const id = setInterval(() => beat((n) => n + 1), 400);
+    return () => clearInterval(id);
+  }, [state]);
+
   return (
     <div
       aria-hidden="true"

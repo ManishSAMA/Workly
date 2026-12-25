@@ -82,7 +82,7 @@ function Position({ p, open, mine }: { p: Row; open: boolean; mine?: Row }) {
       {waiting ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">{t("waiting")}</p>
-          <ConfirmButton variant="ghost" title={t("withdrawTitle")} body={t("withdrawBody")} confirmLabel={t("withdraw")} onConfirm={() => withdraw.mutateAsync()}>{t("withdraw")}</ConfirmButton>
+          <ConfirmButton variant="secondary" title={t("withdrawTitle")} body={t("withdrawBody")} confirmLabel={t("withdraw")} onConfirm={() => withdraw.mutateAsync()}>{t("withdraw")}</ConfirmButton>
         </div>
       ) : null}
       {!open || left <= 0 ? <p className="text-sm text-muted">{t("closed")}</p> : null}

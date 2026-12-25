@@ -131,6 +131,8 @@ def test_instant_dispatch_first_accept_wins(api: TestClient, local_media: None) 
 
     won = api.post(f"{V1}/offers/{offer1['id']}/accept", headers=w1)
     assert won.status_code == 200, won.text
+    kinds = [n["kind"] for n in api.get(f"{V1}/notifications", headers=w1).json()["items"]]
+    assert "OFFER_FILLED" not in kinds  # only the others hear that the job is gone
     lost = api.post(f"{V1}/offers/{offer2['id']}/accept", headers=w2)
     assert lost.status_code == 409 and lost.json()["error"]["code"] in ("OFFER_FILLED", "POSITION_ALREADY_FILLED")
 

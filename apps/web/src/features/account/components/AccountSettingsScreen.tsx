@@ -9,12 +9,14 @@
 import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { StaggerList } from "@/components/motion/StaggerList";
 import { duration, ease } from "@/components/motion/tokens";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -50,9 +52,7 @@ export function AccountSettingsScreen() {
       </div>
     );
   }
-  if (me.isError || !me.data) {
-    return <p className="text-danger">{t("loadError")}</p>;
-  }
+  if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
   const data = me.data;
   const isNewcomer = data.capabilities.length === 0;
 
@@ -96,10 +96,7 @@ export function AccountSettingsScreen() {
 
   return (
     <FadeIn className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("phone", { phone: data.phone_e164 })}</p>
-      </header>
+      <ScreenHeader title={t("title")} description={t("phone", { phone: data.phone_e164 })} />
 
       <AnimatePresence>
         {isNewcomer ? (

@@ -45,6 +45,14 @@ async def _user(conn, name: str, phone: str, cap: str | None) -> uuid.UUID:
         {"id": uuid.uuid4(), "p": phone, "h": hash_phone(phone), "n": name},
     )
     user_id = row.scalar_one()
+    # Real accounts get this record from the sign-in code.
+    await conn.execute(
+        text(
+            "INSERT INTO verification_records (id, subject_user_id, kind, status, evidence_type, is_mock, decided_at) "
+            "VALUES (:id, :u, 'PHONE', 'VERIFIED', 'OTP', false, now()) ON CONFLICT (subject_user_id, kind) DO NOTHING"
+        ),
+        {"id": uuid.uuid4(), "u": user_id},
+    )
     if cap is None:
         return user_id
     await conn.execute(

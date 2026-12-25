@@ -475,7 +475,7 @@ async def refresh(
         AuthRequired(SESSION_EXPIRED): no cookie, unknown session, idle > 7 days, past absolute expiry.
         AuthRequired(SESSION_REVOKED): signed out, or an old secret replayed after the grace period.
         Forbidden(ACCOUNT_SUSPENDED): the account is suspended.
-        RateLimited(RATE_LIMITED): more than 30 refreshes an hour on this session.
+        RateLimited(RATE_LIMITED): more than 120 refreshes an hour on this session.
     """
     if body_token is not None:
         parsed = parse_refresh_cookie(body_token)

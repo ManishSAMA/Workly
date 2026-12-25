@@ -194,6 +194,8 @@ async def _hire(
             p=position_id,
         )
         for o in losers:
+            if o["worker_user_id"] == worker_id:
+                continue  # the winner's own offer; accept_offer marks it ACCEPTED next
             await notify.notify(
                 s,
                 o["worker_user_id"],

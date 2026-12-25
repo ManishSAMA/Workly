@@ -5,7 +5,7 @@
  * is listed; the API answers 403 where the caller's role does not reach.
  */
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Logo } from "@/components/layout/Logo";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -20,6 +20,12 @@ const ADMIN_LINKS = [
 export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations("admin");
   const pathname = usePathname();
+  // On a phone the links scroll sideways: bring the current one into view.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const link = nav.current?.querySelector<HTMLElement>("[aria-current=page]");
+    if (link) nav.current!.scrollLeft = link.offsetLeft - (nav.current!.clientWidth - link.offsetWidth) / 2;
+  }, [pathname]);
   return (
     <div className="min-h-dvh lg:flex">
       <aside className="border-b border-border bg-bg lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:flex-col lg:border-b-0 lg:border-r">
@@ -27,7 +33,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Logo wordmark={t("brand")} />
           <span className="lg:hidden"><LanguageSwitcher /></span>
         </div>
-        <nav aria-label={t("nav")} className="flex gap-1 overflow-x-auto p-2 lg:flex-col">
+        <nav ref={nav} aria-label={t("nav")} className="relative flex gap-1 overflow-x-auto p-2 lg:flex-col">
           {ADMIN_LINKS.map(([href, key]) => {
             const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
             return (

@@ -15,7 +15,7 @@
     "myWork": "My work",
     "inbox": "Inbox",
     "profile": "Profile",
-    "findWorkers": "Find workers",
+    "findWorkers": "Workers",
     "myJobs": "My jobs",
     "settings": "Settings",
     "role": "Choose side",
@@ -64,7 +64,7 @@
     "demoNote": "Demo mode: the code is shown on the next screen.",
     "rateLimited": "Too many codes requested. Try again in {seconds} seconds.",
     "genericError": "Something went wrong. Please try again.",
-    "agree": "By signing in you accept the <terms>Terms</terms> and the <privacy>Privacy Notice</privacy>."
+    "agree": "Read our <terms>Terms</terms> and <privacy>Privacy Notice</privacy>."
   },
   "workerDashboard": {
     "greeting": "Namaste",
@@ -115,7 +115,6 @@
   "account": {
     "title": "Your account",
     "phone": "Signed in as {phone}",
-    "loadError": "Could not load your account. Refresh to try again.",
     "welcomeTitle": "Welcome to Workly",
     "welcomeBody": "Add your name, then choose whether you want to find work, hire people, or both.",
     "nameLabel": "Your name",
@@ -157,10 +156,12 @@
   },
   "auth": {
     "guard": {
-      "workerTitle": "Add the worker role first",
-      "demandTitle": "Add the hiring role first",
-      "body": "This part of Workly needs a role on your account. It takes one tap.",
-      "cta": "Open my account"
+      "workerTitle": "Find work with this account",
+      "workerBody": "Set up a short profile and jobs near you come to your phone.",
+      "workerCta": "Start my profile",
+      "demandTitle": "Hire with this account",
+      "demandBody": "Post a job and see the best workers near you. It costs nothing.",
+      "demandCta": "Start hiring"
     }
   },
   "status": {
@@ -324,7 +325,6 @@
     "emptyTitle": "No jobs near you now",
     "emptyBody": "Publish your profile and look again later.",
     "openings": "{count, plural, one {# place} other {# places}}",
-    "appliedBadge": "Applied · {status}",
     "apply": "Apply",
     "job": "Job",
     "myApplications": "My applications",
@@ -343,9 +343,11 @@
     "running": "Running",
     "drafts": "Drafts",
     "past": "Past",
-    "noneHere": "Nothing here.",
     "toConfirm": "{name} finished “{title}”. Is it done?",
-    "check": "Check the work"
+    "check": "Check the work",
+    "draftsEmpty": "No drafts",
+    "runningEmpty": "No open jobs right now",
+    "pastEmpty": "No past jobs"
   },
   "jobDetail": {
     "cancelJob": "Cancel job",
@@ -420,7 +422,6 @@
     "youRated": "You gave {name} {score}/5.",
     "live": "Running",
     "past": "Finished",
-    "noneHere": "Nothing here.",
     "findWork": "Find jobs",
     "findWorkers": "Find workers",
     "steps": {
@@ -460,7 +461,10 @@
     "cancelYes": "Yes, cancel",
     "cancelled": "Work cancelled.",
     "reviewUntil": "You can rate until {date}.",
-    "reviewClosed": "The time to rate is over."
+    "reviewClosed": "The time to rate is over.",
+    "notPaid": "Not paid yet? Ask the hirer first. If they refuse, use Report below.",
+    "liveEmpty": "No work is running right now",
+    "pastEmpty": "No finished work yet"
   },
   "inbox": {
     "title": "Inbox",
@@ -569,7 +573,7 @@
   },
   "publicWorker": {
     "unavailable": "This profile is not available.",
-    "summary": "{locality} · Rating {rating} of 5 ({count} reviews)",
+    "summary": "{locality} · Rating {rating} of 5 ({count, plural, one {# review} other {# reviews}})",
     "years": "{count, plural, one {# year} other {# years}}",
     "reviews": "Reviews",
     "noReviews": "No reviews yet. New workers start at a rating of 4.0.",
@@ -655,7 +659,7 @@
     "locality": "Locality"
   },
   "admin": {
-    "brand": "Workly Admin",
+    "brand": "Admin",
     "nav": "Admin",
     "backToApp": "Back to the app",
     "denied": "You do not have an admin role.",
@@ -905,7 +909,7 @@
       "weights": "What counts, and how much",
       "rules": "Rules",
       "dispatch": "An instant job goes to the {n} best workers, who have {min} minutes to answer.",
-      "widen": "If too few are near, the search grows {factor} times, at most {n} time(s).",
+      "widen": "If too few are near, the search grows {factor} times, at most {n, plural, one {# time} other {# times}}.",
       "prior": "A new worker starts at {rating} stars. About {n} reviews outweigh that start.",
       "experience": "Experience counts up to {years} years.",
       "readOnly": "You cannot change this here. It is part of the code, so every change is tested."

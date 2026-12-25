@@ -1,7 +1,7 @@
 "use client";
 /**
  * System / Light / Dark (DESIGN.md: System is the default). The choice is kept in
- * localStorage["workly-theme"] and applied as <html data-theme>; THEME_SCRIPT in the root
+ * localStorage["workly-theme"] and applied as <html data-theme>; THEME_SCRIPT in the locale
  * layout applies it before the first paint, so there is no flash of the wrong theme.
  */
 import { useTranslations } from "next-intl";
@@ -12,7 +12,7 @@ const KEY = "workly-theme";
 const CHOICES = ["system", "light", "dark"] as const;
 type Choice = (typeof CHOICES)[number];
 
-/** Runs inline in <head>: sets data-theme from the saved choice ("system" leaves it unset). */
+/** Runs inline at the top of <body>: sets data-theme from the saved choice ("system" leaves it unset). */
 export const THEME_SCRIPT = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export function ThemeSwitcher() {

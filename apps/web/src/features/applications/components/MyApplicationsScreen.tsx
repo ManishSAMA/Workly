@@ -66,7 +66,7 @@ export function MyApplicationsScreen() {
                     <div className="mt-auto flex flex-wrap gap-2">
                       {a.assignment_id ? <Link href={`/worker/assignments/${a.assignment_id}`} className={buttonStyles("primary")}>{t("openWork")}</Link> : null}
                       {WAITING.includes(a.status) ? (
-                        <ConfirmButton variant="ghost" title={t("withdrawTitle")} body={t("withdrawBody")} confirmLabel={t("withdraw")} onConfirm={() => withdraw.mutateAsync(a.id)}>
+                        <ConfirmButton variant="secondary" title={t("withdrawTitle")} body={t("withdrawBody")} confirmLabel={t("withdraw")} onConfirm={() => withdraw.mutateAsync(a.id)}>
                           {t("withdraw")}
                         </ConfirmButton>
                       ) : null}

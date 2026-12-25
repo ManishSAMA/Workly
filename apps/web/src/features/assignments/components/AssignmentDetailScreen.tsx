@@ -187,6 +187,7 @@ function HandInForm({ id }: { id: string }) {
           <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} className="h-5 w-5 shrink-0 accent-brand" />
           {t("wasPaid")}
         </label>
+        <p className="text-sm text-muted">{t("notPaid")}</p>
         <Button type="submit" className="w-full sm:w-auto" disabled={!photo || !note.trim() || !paid || send.isPending}>{t("handIn")}</Button>
       </form>
     </Card>

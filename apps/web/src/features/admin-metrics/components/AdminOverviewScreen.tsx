@@ -46,7 +46,7 @@ export function AdminOverviewScreen() {
             <Card className={`h-full p-4 ${k in QUEUES && m[k] > 0 ? "border-warning" : ""}`}>
               <p className="text-xs text-muted sm:text-sm">{t(k)}</p>
               <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">
-                <AnimatedNumber value={Number(m[k] ?? 0)} format={format(k)} />
+                {m[k] == null || (k === "average_review" && !m.reviews) ? "—" : <AnimatedNumber value={Number(m[k])} format={format(k)} />}
               </p>
               {k in QUEUES && m[k] > 0 ? (
                 <Link href={QUEUES[k as keyof typeof QUEUES]} className="mt-1 inline-block text-sm font-bold underline decoration-2 underline-offset-4">{t("review")}</Link>

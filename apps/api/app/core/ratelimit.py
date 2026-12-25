@@ -29,7 +29,7 @@ LIMITS: dict[str, list[tuple[int, int]]] = {
     "otp_request_ip": [(20, 3600)],
     "otp_resend": [(1, 30)],
     "otp_verify_ip": [(60, 3600)],
-    "refresh": [(30, 3600)],
+    "refresh": [(120, 3600)],  # one per page load and tab, so 30 threw busy people out
     "search": [(60, 60)],
     "job_create": [(10, 3600), (30, 24 * 3600)],
     "application_create": [(30, 3600)],

@@ -166,7 +166,7 @@ export function MyJobDetailScreen() {
         }
         action={
           <div className="flex flex-wrap items-center gap-2">
-            {open ? null : <Badge tone={j.status === "FILLED" ? "success" : j.status === "CANCELLED" ? "danger" : "brand"}>{L.status(j.status)}</Badge>}
+            {open ? null : <Badge tone={j.status === "FILLED" ? "success" : ["CANCELLED", "SUSPENDED"].includes(j.status) ? "danger" : "brand"}>{L.status(j.status)}</Badge>}
             {j.status === "DRAFT" ? <Button onClick={() => publish.mutate()} disabled={publish.isPending}>{t("publish")}</Button> : null}
             {open || j.status === "DRAFT" ? (
               <ConfirmButton variant="secondary" title={draft ? t("deleteAsk") : t("cancelAsk")} body={draft ? undefined : t("cancelBody")} confirmLabel={draft ? t("deleteDraft") : t("cancelJob")} onConfirm={() => cancel.mutateAsync()}>

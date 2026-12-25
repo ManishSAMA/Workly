@@ -3,16 +3,18 @@
  * Route guards for the signed-in app. The server re-checks every request; these only avoid
  * showing screens that would fail.
  *
- * - RequireSignIn: while the first refresh is in flight shows a skeleton; when signed out
+ * - RequireSignIn: while the first refresh is in flight shows a skeleton; when the
+ *   server cannot be reached offers to try again; when signed out
  *   redirects to /sign-in?next=<current path>.
- * - RequireCapability: also needs the worker or hiring capability; without it offers to add
- *   it on the account page instead of showing a broken screen.
+ * - RequireCapability: also needs the worker or hiring capability; without it shows the
+ *   fallback (AddRole), which offers to add it.
  */
-import { useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
-import { Card } from "@/components/ui/Card";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { refreshSession } from "./refresh";
+import { sessionStore } from "./session-store";
 import { useSession } from "./SessionProvider";
 
 export function RequireSignIn({ children }: { children: ReactNode }) {
@@ -24,6 +26,9 @@ export function RequireSignIn({ children }: { children: ReactNode }) {
     if (status === "signed-out") router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
   }, [status, router, pathname]);
 
+  if (status === "unreachable") {
+    return <ErrorState error={new TypeError("offline")} onRetry={() => { sessionStore.setUnreachable(false); void refreshSession(); }} />;
+  }
   if (status !== "signed-in") {
     return (
       <div className="space-y-4" aria-busy="true">
@@ -36,23 +41,9 @@ export function RequireSignIn({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export function RequireCapability({ cap, children }: { cap: "worker" | "demand"; children: ReactNode }) {
+/** `fallback` is shown instead of the page while the account lacks the role. */
+export function RequireCapability({ cap, fallback, children }: { cap: "worker" | "demand"; fallback: ReactNode; children: ReactNode }) {
   const { session } = useSession();
-  const t = useTranslations("auth.guard");
   const needed = cap === "worker" ? "WORKER" : "DEMAND";
-  if (session && !session.user.capabilities.includes(needed)) {
-    return (
-      <Card className="mx-auto max-w-md p-6 text-center">
-        <h1 className="text-xl font-bold">{t(cap === "worker" ? "workerTitle" : "demandTitle")}</h1>
-        <p className="mt-2 text-sm text-muted">{t("body")}</p>
-        <Link
-          href="/settings/account"
-          className="mt-5 inline-flex min-h-touch items-center rounded-control border border-fg bg-brand px-5 text-sm font-bold text-brand-fg shadow-hard"
-        >
-          {t("cta")}
-        </Link>
-      </Card>
-    );
-  }
-  return <>{children}</>;
+  return <>{session && !session.user.capabilities.includes(needed) ? fallback : children}</>;
 }

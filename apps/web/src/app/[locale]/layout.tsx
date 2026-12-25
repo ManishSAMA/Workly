@@ -56,10 +56,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     // suppressHydrationWarning: THEME_SCRIPT may set data-theme on <html> before React hydrates.
     <html lang={locale} suppressHydrationWarning className={`${archivo.variable} ${mono.variable} ${deva.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
       <body className="font-sans">
+        {/* First in <body>, so it still runs before the first paint. In an own <head> element it made
+            React lose its place while hydrating, in about one page load of ten (error 418). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
           {t("skipToContent")}
         </a>

@@ -34,7 +34,8 @@ export type Session = {
   user: SessionUser;
 };
 
-export type SessionStatus = "unknown" | "signed-in" | "signed-out";
+/** "unreachable": the first refresh got no answer, so nobody knows yet; the page offers to try again. */
+export type SessionStatus = "unknown" | "signed-in" | "signed-out" | "unreachable";
 
 type State = { status: SessionStatus; session: Session | null };
 
@@ -63,6 +64,10 @@ export const sessionStore = {
   },
   signOut() {
     emit({ status: "signed-out", session: null });
+  },
+  /** `false` while a new attempt runs, `true` when it failed. A session that is known stays as it is. */
+  setUnreachable(failed: boolean) {
+    if (state.status === "unknown" || state.status === "unreachable") emit({ status: failed ? "unreachable" : "unknown", session: null });
   },
   subscribe(listener: () => void) {
     listeners.add(listener);

@@ -27,6 +27,9 @@ describe("homeFor", () => {
   it("sends new users to pick a role", () => {
     expect(homeFor(user([]))).toBe("/settings/account");
   });
+  it("sends an admin without a role to the admin area", () => {
+    expect(homeFor({ ...user([]), is_admin: true })).toBe("/admin");
+  });
   it("prefers the worker side, then hiring", () => {
     expect(homeFor(user(["WORKER", "DEMAND"]))).toBe("/worker/dashboard");
     expect(homeFor(user(["DEMAND"]))).toBe("/hire/dashboard");

@@ -21,7 +21,7 @@ import { useLabels } from "@/lib/i18n/useLabels";
 import { Link } from "@/i18n/navigation";
 
 const TONE: Record<string, "success" | "warning" | "brand" | "neutral" | "danger"> = {
-  OPEN: "brand", PARTIALLY_FILLED: "warning", FILLED: "success", COMPLETED: "success", CANCELLED: "danger", DRAFT: "neutral",
+  OPEN: "brand", PARTIALLY_FILLED: "warning", FILLED: "success", COMPLETED: "success", CANCELLED: "danger", SUSPENDED: "danger", DRAFT: "neutral",
 };
 const GROUPS = {
   running: ["OPEN", "PARTIALLY_FILLED", "FILLED"],
@@ -49,7 +49,7 @@ export function MyJobsScreen({ hire = false }: { hire?: boolean }) {
           return (
             <div className="space-y-4">
               <Tabs label={t("title")} value={tab} onChange={setTab} options={(Object.keys(GROUPS) as Group[]).map((g) => ({ key: g, label: t(g), count: items.filter(inGroup(g)).length }))} />
-              {shown.length === 0 ? <p className="text-muted">{t("noneHere")}</p> : null}
+              {shown.length === 0 ? <EmptyState icon="briefcase" title={t(`${tab}Empty`)} /> : null}
               <StaggerList items={shown} getKey={(j) => j.id} className="grid gap-3 md:grid-cols-2" renderItem={(j) => <JobTile j={j} />} />
             </div>
           );

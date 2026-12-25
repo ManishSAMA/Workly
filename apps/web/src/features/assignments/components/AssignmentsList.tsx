@@ -45,7 +45,7 @@ export function AssignmentsList({ role }: { role: "WORKER" | "DEMAND" }) {
                 { key: "live", label: t("live"), count: mine.filter(isLive).length },
                 { key: "past", label: t("past"), count: mine.filter((a) => !isLive(a)).length },
               ]} />
-              {shown.length === 0 ? <p className="text-muted">{t("noneHere")}</p> : null}
+              {shown.length === 0 ? <EmptyState icon="briefcase" title={t(`${tab}Empty`)} /> : null}
               <StaggerList items={shown} getKey={(a) => a.id} className="grid gap-3 md:grid-cols-2" renderItem={(a) => (
                 <Link href={`/${side}/assignments/${a.id}`} className="block h-full">
                   <Card className="lift flex h-full flex-col gap-2">

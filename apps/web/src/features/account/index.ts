@@ -2,3 +2,4 @@
 export { SettingsScreen } from "./components/SettingsScreen";
 export { AccountSettingsScreen } from "./components/AccountSettingsScreen";
 export { SessionsScreen } from "./components/SessionsScreen";
+export { AddRole } from "./components/AddRole";

@@ -45,7 +45,7 @@ export function AdminJobsScreen() {
           <Link href={`/admin/jobs/${j.id}`} className="block h-full"><Card className="lift flex h-full flex-col gap-1 py-4">
             <div className="flex items-start justify-between gap-2">
               <p className="font-semibold">{j.title}</p>
-              <Badge tone={j.status === "CANCELLED" ? "danger" : j.status === "OPEN" ? "brand" : "success"}>{L.status(j.status)}</Badge>
+              <Badge tone={["CANCELLED", "SUSPENDED"].includes(j.status) ? "danger" : j.status === "OPEN" ? "brand" : "success"}>{L.status(j.status)}</Badge>
             </div>
             <p className="text-sm text-muted">
               {L.status(j.demand_type)} · {j.locality_name} · {t("owner")}: {j.owner_name ?? "—"}

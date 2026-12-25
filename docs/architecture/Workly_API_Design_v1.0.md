@@ -696,7 +696,7 @@ Fixed-window counters in PostgreSQL `rate_limit_counters` [SAD §19.11, A-17, DB
 | `otp_resend` **[NEW name for an SAD rule]** | phone hash | 1 / 30 s | `POST /auth/otp/request` (SAD §19.10 resend cooldown) |
 | `otp_verify` | challenge | 5 attempts per challenge (stored on `otp_challenges.attempts`) | `POST /auth/otp/verify` |
 | `otp_verify_ip` **[NEW]** | IP hash | 60 / hour | `POST /auth/otp/verify` (stops cycling challenges from one IP) |
-| `refresh` | session | 30 / hour | `POST /auth/refresh` |
+| `refresh` | session | 120 / hour | `POST /auth/refresh` |
 | `search` | user | 60 / min | `GET /workers/search`, `GET /workers/{id}`, `GET /jobs` (feed), `POST /matching/preview` |
 | `job_create` | user | 10 / hour, 30 / day | `POST /jobs`, `POST /jobs/{id}/publish`, `POST /jobs/{id}/repost` |
 | `application_create` | user | 30 / hour | `POST /positions/{id}/applications` |
